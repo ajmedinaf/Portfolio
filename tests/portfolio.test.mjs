@@ -42,6 +42,7 @@ test('all referenced local public assets exist', () => {
     'public/fonts/Satoshi-Variable.woff2',
     'public/images/portrait.jpg',
     'public/images/codeguardian-architecture.png',
+    'public/notes/why-compilation-is-insufficient.html',
   ];
   for (const rel of required) {
     assert.ok(fs.existsSync(path.join(ROOT, rel)), `Missing asset: ${rel}`);

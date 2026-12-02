@@ -11,6 +11,7 @@ export const LINKS = {
     'https://github.com/medinafdzz/CodeGuardian/blob/main/examples/apache-commons-compress/README.md',
   codeguardianQuickstart:
     'https://github.com/medinafdzz/CodeGuardian/blob/main/docs/developer-quickstart.md',
+  noteCompilation: '/notes/why-compilation-is-insufficient.html',
   biprism: 'https://github.com/medinafdzz/Biprism',
   biprismRepro: 'https://github.com/medinafdzz/Biprism/blob/main/docs/reproducibility.md',
   dbutils: 'https://github.com/medinafdzz/commons-dbutils',
@@ -353,7 +354,7 @@ export const CONTENT = {
     },
     writing: {
       heading: 'Technical reports & notes',
-      subtitle: 'Repository documentation alongside planned engineering notes.',
+      subtitle: 'Repository documentation, reproducibility protocols, and empirical engineering notes.',
       items: [
         {
           status: 'Available · Technical report',
@@ -380,10 +381,12 @@ export const CONTENT = {
           cta: 'Read protocol',
         },
         {
-          status: 'In preparation · Note',
+          status: 'Available · Engineering note',
           title: 'Why compilation is insufficient for verifying AI-generated code',
           summary:
-            'Upcoming note summarizing empirical failure modes from evaluating bounded LLM patches against Java and Python test suites.',
+            'Summarizes empirical failure modes observed when evaluating bounded LLM patches against Java test suites on Apache Commons Compress 1.28.0.',
+          href: LINKS.noteCompilation,
+          cta: 'Read note',
         },
       ],
     },
@@ -758,7 +761,7 @@ export const CONTENT = {
     },
     writing: {
       heading: 'Informes técnicos y notas',
-      subtitle: 'Documentación real de los repositorios junto a notas planificadas.',
+      subtitle: 'Documentación real de repositorios, protocolos de reproducibilidad y notas empíricas.',
       items: [
         {
           status: 'Disponible · Informe técnico',
@@ -785,10 +788,12 @@ export const CONTENT = {
           cta: 'Leer protocolo',
         },
         {
-          status: 'En preparación · Nota',
+          status: 'Disponible · Nota técnica',
           title: 'Por qué compilar no basta para verificar código generado por IA',
           summary:
-            'Próxima nota resumiendo modos de fallo empíricos al evaluar parches acotados de LLMs en suites de Java y Python.',
+            'Resume los modos de fallo empíricos observados al evaluar parches acotados de LLMs en suites JUnit sobre Apache Commons Compress 1.28.0.',
+          href: LINKS.noteCompilation,
+          cta: 'Leer nota',
         },
       ],
     },
