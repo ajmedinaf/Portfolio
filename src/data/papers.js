@@ -1,100 +1,104 @@
 import { LINKS } from './content.js';
 
 /**
- * Dynamic registry of IEEE-format technical reports and research protocols.
- * To publish a new paper in the carousel, append one entry to PAPERS and place
- * its standalone HTML file under public/papers/.
+ * Editorial registry of technical reports, architecture reports, and research protocols.
+ * Add new publications here with their year, real PDF, web view, and page-1 thumbnail.
  */
-export const PAPERS = [
+export const PUBLICATIONS = [
   {
-    id: 'TR-2026-01',
-    category: 'verification',
-    date: 'Nov 2026',
-    paperHref: '/papers/beyond-compilation-llm-verification.html',
-    repoHref: LINKS.codeguardianApache,
-    figuresCount: 2,
-    equationsCount: 3,
-    equationPreview: 'FAR_compile = 3 / 4 = 0.75  ·  V(R0, Δ) = 1 (4,132 JUnit)',
+    id: 'beyond-compilation-llm-verification',
+    year: '2026',
+    pdfHref: '/papers/beyond-compilation-llm-verification.pdf',
+    webHref: '/papers/beyond-compilation-llm-verification.html',
+    thumbSrc: '/papers/thumbs/beyond-compilation-llm-verification.webp',
+    evidenceHref: LINKS.codeguardianApache,
     en: {
-      badge: 'Technical Report · Empirical',
-      title: 'Beyond Compilation: Empirical Failure Modes of Bounded LLM Code Patches Under Fail-Closed Verification',
-      abstract:
-        'Documents archived Jenkins #7 audits (3 of 4 compiling LLM patches failing JUnit), live Ollama type-error replays, Wilson confidence bounds, and isolated Docker rc3 proof across 4,132 JUnit tests on Apache Commons Compress 1.28.0.',
-      readCta: 'Read IEEE paper',
-      evidenceCta: 'Evidence repo',
+      date: 'November 2026',
+      type: 'Technical report',
+      title:
+        'Beyond Compilation: Empirical Failure Modes of Bounded LLM Code Patches Under Fail-Closed Verification',
+      summary:
+        'Examines why compiling LLM patches still introduce behavioral regressions on Apache Commons Compress 1.28.0, where three of four compiling batch edits failed existing JUnit tests, and details how isolated Docker verification catches them before human review.',
+      pdfLabel: 'Read PDF',
+      webLabel: 'Read technical report',
+      evidenceLabel: 'Supporting evidence',
+      thumbAlt: 'First page preview of Beyond Compilation technical report PDF',
     },
     es: {
-      badge: 'Informe Técnico · Empírico',
-      title: 'Beyond Compilation: Empirical Failure Modes of Bounded LLM Code Patches Under Fail-Closed Verification',
-      abstract:
-        'Documenta auditorías Jenkins #7 (3 de 4 parches compilados fallando JUnit), replays de Ollama, intervalos de Wilson y la prueba aislada Docker rc3 sobre 4.132 tests JUnit en Apache Commons Compress 1.28.0.',
-      readCta: 'Leer paper IEEE',
-      evidenceCta: 'Evidencia',
+      date: 'Noviembre 2026',
+      type: 'Informe técnico',
+      title:
+        'Beyond Compilation: Empirical Failure Modes of Bounded LLM Code Patches Under Fail-Closed Verification',
+      summary:
+        'Analiza por qué parches generados por LLMs que compilan siguen introduciendo regresiones en Apache Commons Compress 1.28.0, donde tres de cuatro cambios compilados fallaron tests JUnit, y cómo la verificación aislada en Docker los detiene antes de la revisión humana.',
+      pdfLabel: 'Leer PDF',
+      webLabel: 'Leer informe técnico',
+      evidenceLabel: 'Evidencia de soporte',
+      thumbAlt: 'Vista previa de la primera página del PDF Beyond Compilation',
     },
   },
   {
-    id: 'TR-2026-02',
-    category: 'verification',
-    date: 'Nov 2026',
-    paperHref: '/papers/local-first-credential-free-verification.html',
-    repoHref: LINKS.codeguardianQuickstart,
-    figuresCount: 1,
-    equationsCount: 3,
-    equationPreview: 'Env(P_ver) ∩ K_secrets = ∅  ∧  Net(P_ver) = ∅',
+    id: 'local-first-credential-free-verification',
+    year: '2026',
+    pdfHref: '/papers/local-first-credential-free-verification.pdf',
+    webHref: '/papers/local-first-credential-free-verification.html',
+    thumbSrc: '/papers/thumbs/local-first-credential-free-verification.webp',
+    evidenceHref: LINKS.codeguardianQuickstart,
     en: {
-      badge: 'Architecture Paper · Systems Security',
-      title: 'Local-First, Credential-Free Verification: Isolating Coding Agents via Two-Process Execution',
-      abstract:
-        'Formalizes CodeGuardian’s two-process trust boundary, AST-bounded method blast-radius ratio, SHA-256 artifact binding, and offline non-root Docker execution (UID 10001) with stripped credentials.',
-      readCta: 'Read IEEE paper',
-      evidenceCta: 'Architecture docs',
+      date: 'November 2026',
+      type: 'Architecture report',
+      title:
+        'Local-First, Credential-Free Verification: Isolating Coding Agents via Two-Process Execution',
+      summary:
+        'Documents CodeGuardian’s two-process security boundary, separating bounded diff synthesis from offline container test execution so API keys, network access, and host files stay isolated during verification.',
+      pdfLabel: 'Read PDF',
+      webLabel: 'Read architecture report',
+      evidenceLabel: 'Source documentation',
+      thumbAlt: 'First page preview of Local-First, Credential-Free Verification architecture report PDF',
     },
     es: {
-      badge: 'Paper de Arquitectura · Seguridad',
-      title: 'Local-First, Credential-Free Verification: Isolating Coding Agents via Two-Process Execution',
-      abstract:
-        'Formaliza la frontera de confianza en dos procesos de CodeGuardian, el radio de impacto acotado por método AST, el encadenado SHA-256 y la ejecución Docker offline sin credenciales (UID 10001).',
-      readCta: 'Leer paper IEEE',
-      evidenceCta: 'Documentación',
+      date: 'Noviembre 2026',
+      type: 'Informe de arquitectura',
+      title:
+        'Local-First, Credential-Free Verification: Isolating Coding Agents via Two-Process Execution',
+      summary:
+        'Documenta la frontera de seguridad en dos procesos de CodeGuardian, separando la síntesis de parches acotados de su ejecución en contenedores sin red ni credenciales para proteger el entorno local.',
+      pdfLabel: 'Leer PDF',
+      webLabel: 'Leer informe de arquitectura',
+      evidenceLabel: 'Documentación fuente',
+      thumbAlt: 'Vista previa de la primera página del PDF Local-First, Credential-Free Verification',
     },
   },
   {
-    id: 'RP-2026-03',
-    category: 'interpretability',
-    date: '2026–2027',
-    paperHref: '/papers/biprism-causal-interpretability-protocol.html',
-    repoHref: LINKS.biprismRepro,
-    figuresCount: 1,
-    equationsCount: 4,
-    equationPreview: 'L_SAE(x) = ||x − x̂||₂² + λ||z||₁  ·  Δ_patch(ℓ, t)',
+    id: 'biprism-causal-interpretability-protocol',
+    year: '2026',
+    pdfHref: '/papers/biprism-causal-interpretability-protocol.pdf',
+    webHref: '/papers/biprism-causal-interpretability-protocol.html',
+    thumbSrc: '/papers/thumbs/biprism-causal-interpretability-protocol.webp',
+    evidenceHref: LINKS.biprismRepro,
     en: {
-      badge: 'Research Protocol · Master’s Thesis',
-      title: 'Biprism: Causal Attribution and Sparse Feature Decomposition Beyond Black-Box LLM Evaluation',
-      abstract:
-        'Active master’s thesis protocol pairing residual-stream sparse autoencoders with normalized causal activation patching and dual-runtime reproducibility. Clearly separates implemented specs from planned GPU sweeps.',
-      readCta: 'Read IEEE protocol',
-      evidenceCta: 'Repro protocol',
+      date: '2026–2027',
+      type: 'Research protocol · In progress',
+      title:
+        'Biprism: Causal Attribution and Sparse Feature Decomposition Beyond Black-Box LLM Evaluation',
+      summary:
+        'Outlines the master’s thesis protocol combining sparse autoencoders and causal activation patching to inspect internal model behavior beyond output-only benchmarks. Clearly separates completed specifications from forthcoming experiments.',
+      pdfLabel: 'Read PDF',
+      webLabel: 'Read research protocol',
+      evidenceLabel: 'Reproducibility protocol',
+      thumbAlt: 'First page preview of Biprism research protocol PDF',
     },
     es: {
-      badge: 'Protocolo de Investigación · TFM',
-      title: 'Biprism: Causal Attribution and Sparse Feature Decomposition Beyond Black-Box LLM Evaluation',
-      abstract:
-        'Protocolo activo de TFM combinando sparse autoencoders sobre el residual stream con causal activation patching normalizado y reproducibilidad dual CPU/GPU, separando especificación de resultados futuros.',
-      readCta: 'Leer protocolo IEEE',
-      evidenceCta: 'Protocolo repo',
+      date: '2026–2027',
+      type: 'Protocolo de investigación · En curso',
+      title:
+        'Biprism: Causal Attribution and Sparse Feature Decomposition Beyond Black-Box LLM Evaluation',
+      summary:
+        'Define el protocolo de trabajo de fin de máster combinando sparse autoencoders y activation patching causal para estudiar representaciones internas más allá de evaluaciones de caja negra, separando la especificación actual de los experimentos futuros.',
+      pdfLabel: 'Leer PDF',
+      webLabel: 'Leer protocolo',
+      evidenceLabel: 'Protocolo de reproducibilidad',
+      thumbAlt: 'Vista previa de la primera página del PDF Biprism',
     },
   },
 ];
-
-export const PAPER_CATEGORIES = {
-  en: [
-    { id: 'all', label: 'All papers' },
-    { id: 'verification', label: 'AI Verification' },
-    { id: 'interpretability', label: 'Interpretability' },
-  ],
-  es: [
-    { id: 'all', label: 'Todos' },
-    { id: 'verification', label: 'Verificación de IA' },
-    { id: 'interpretability', label: 'Interpretabilidad' },
-  ],
-};
