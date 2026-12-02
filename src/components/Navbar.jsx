@@ -6,12 +6,12 @@ export default function Navbar({ copy, lang, setLang }) {
   const [open, setOpen] = useState(false);
 
   const navLinks = [
-    { href: '#codeguardian', idx: '/0.1', label: copy.nav.codeguardian },
-    { href: '#biprism', idx: '/0.2', label: copy.nav.biprism },
-    { href: '#recognition', idx: '/0.3', label: copy.nav.recognition },
-    { href: '#experience', idx: '/0.4', label: copy.nav.experience },
-    { href: '#capabilities', idx: '/0.5', label: copy.nav.capabilities },
-    { href: '#writing', idx: '/0.6', label: copy.nav.writing },
+    { href: '#work', label: copy.nav.work },
+    { href: '#codeguardian', label: copy.nav.codeguardian },
+    { href: '#biprism', label: copy.nav.biprism },
+    { href: '#experience', label: copy.nav.experience },
+    { href: '#capabilities', label: copy.nav.capabilities },
+    { href: '#writing', label: copy.nav.writing },
   ];
 
   return (
@@ -28,17 +28,14 @@ export default function Navbar({ copy, lang, setLang }) {
           <span>Alejandro Medina</span>
         </a>
 
-        <nav aria-label="Primary" className="hidden items-center gap-5 lg:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-6 lg:flex">
           {navLinks.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="group inline-flex items-baseline gap-1 whitespace-nowrap text-[13px] font-medium text-[#747B82] transition-colors hover:text-[#171A1D]"
+              className="whitespace-nowrap text-[13.5px] font-medium text-[#747B82] transition-colors hover:text-[#171A1D]"
             >
-              <span className="font-mono text-[10.5px] text-[#325EBA] opacity-80 group-hover:opacity-100">
-                {item.idx}
-              </span>
-              <span>{item.label}</span>
+              {item.label}
             </a>
           ))}
         </nav>
@@ -101,19 +98,17 @@ export default function Navbar({ copy, lang, setLang }) {
                   key={item.href}
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className="inline-flex items-baseline gap-2 py-1 text-base font-medium text-[#171A1D]"
+                  className="py-1 text-base font-medium text-[#171A1D]"
                 >
-                  <span className="font-mono text-xs text-[#325EBA]">{item.idx}</span>
-                  <span>{item.label}</span>
+                  {item.label}
                 </a>
               ))}
               <a
                 href="#contact"
                 onClick={() => setOpen(false)}
-                className="inline-flex items-baseline gap-2 py-1 text-base font-semibold text-[#325EBA]"
+                className="py-1 text-base font-semibold text-[#325EBA]"
               >
-                <span className="font-mono text-xs">/0.7</span>
-                <span>{copy.nav.contact}</span>
+                {copy.nav.contact}
               </a>
             </div>
           </motion.nav>

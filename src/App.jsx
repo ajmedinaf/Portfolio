@@ -9,7 +9,6 @@ import {
   EnvelopeSimple,
   GithubLogo,
   LinkedinLogo,
-  Medal,
   ShieldCheck,
   TerminalWindow,
   X,
@@ -85,16 +84,15 @@ export default function App() {
         <Navbar copy={copy} lang={lang} setLang={setLang} />
 
         <main id="main-content">
-          {/* ================= /0.0 HERO ================= */}
+          {/* ================= LAYER 1: HERO — INDEPENDENT PROFESSIONAL IDENTITY ================= */}
           <section className="border-b border-[#DCDDD6]">
             <div className="mx-auto grid max-w-container grid-cols-1 items-center gap-10 px-5 pb-16 pt-12 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:pb-20 lg:pt-16">
               <div className="min-w-0 lg:col-span-7">
-                <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-[#325EBA]">
-                  <span className="h-2 w-2 rounded-full bg-[#325EBA]" aria-hidden="true" />
-                  <span>{copy.hero.role}</span>
-                </div>
+                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#325EBA]">
+                  {copy.hero.eyebrow}
+                </p>
 
-                <h1 className="mt-5 break-words text-4xl leading-[1.07] tracking-tight text-[#171A1D] sm:text-5xl lg:text-[3.5rem]">
+                <h1 className="mt-4 break-words text-4xl leading-[1.07] tracking-tight text-[#171A1D] sm:text-5xl lg:text-[3.5rem]">
                   <span className="font-bold tracking-tight">{copy.hero.lead}</span>{' '}
                   <span className="font-editorial font-normal">{copy.hero.statement}</span>
                 </h1>
@@ -103,20 +101,20 @@ export default function App() {
                   {copy.hero.subtitle}
                 </p>
 
-                <ul className="mt-6 flex flex-wrap gap-2" aria-label="Core credentials">
-                  {copy.hero.credentials.map((cred) => (
+                <ul className="mt-6 flex flex-wrap gap-2" aria-label="Technical focus areas">
+                  {copy.hero.focusAreas.map((area) => (
                     <li
-                      key={cred}
-                      className="rounded border border-[#DCDDD6] bg-white px-2.5 py-1 font-mono text-[11px] font-medium text-[#171A1D]"
+                      key={area}
+                      className="rounded-full border border-[#DCDDD6] bg-white px-3 py-1 text-xs font-medium text-[#171A1D]"
                     >
-                      {cred}
+                      {area}
                     </li>
                   ))}
                 </ul>
 
-                <div className="mt-7 flex flex-wrap items-center gap-3">
+                <div className="mt-8 flex flex-wrap items-center gap-3">
                   <a
-                    href="#codeguardian"
+                    href="#work"
                     className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#171A1D] px-5 py-2.5 text-sm font-semibold text-[#F5F5F0] transition-opacity hover:opacity-90 active:scale-[0.98]"
                   >
                     <ArrowDown size={15} weight="bold" />
@@ -159,67 +157,131 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Recognizable Editorial Portrait Plate */}
               <div className="min-w-0 lg:col-span-5">
-                <figure className="mx-auto max-w-[390px] overflow-hidden rounded-md border border-[#DCDDD6] bg-white p-2.5 lg:ml-auto lg:mr-0">
+                <figure className="mx-auto max-w-[380px] overflow-hidden rounded-md border border-[#DCDDD6] bg-white p-2.5 lg:ml-auto lg:mr-0">
                   <div className="overflow-hidden rounded-[4px] bg-[#ECECE5]">
                     <img
                       src="/images/portrait.jpg"
-                      alt="Alejandro Medina — Software & AI Systems Engineer"
-                      width="390"
-                      height="390"
+                      alt="Alejandro Medina"
+                      width="380"
+                      height="380"
                       loading="eager"
-                      className="block aspect-square w-full object-cover object-top saturate-[0.82] contrast-[1.03]"
+                      className="block aspect-square w-full object-cover object-top"
                     />
                   </div>
-                  <figcaption className="mt-2.5 flex items-center justify-between gap-2 px-1 font-mono text-[10.5px] text-[#747B82]">
-                    <span>{copy.hero.figureCaption}</span>
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#325EBA]" />
+                  <figcaption className="mt-2.5 px-1 text-xs text-[#747B82]">
+                    {copy.hero.portraitCaption}
                   </figcaption>
                 </figure>
               </div>
             </div>
           </section>
 
-          {/* ================= 30-SECOND EVIDENCE STRIP ================= */}
-          <section className="border-b border-[#DCDDD6] bg-white">
-            <div className="mx-auto grid max-w-container grid-cols-1 divide-y divide-[#DCDDD6] px-5 sm:grid-cols-2 sm:divide-y-0 sm:px-8 lg:grid-cols-4 lg:divide-x">
-              {copy.metrics.map((metric) => (
-                <div key={metric.index} className="py-6 sm:px-5 first:sm:pl-0 last:sm:pr-0">
-                  <div className="font-mono text-[11px] font-semibold text-[#325EBA]">
-                    {metric.index}
-                  </div>
-                  <div className="mt-1.5 font-mono text-2xl font-bold tracking-tight text-[#171A1D] tabular-nums">
-                    {metric.value}
-                  </div>
-                  <div className="mt-1 text-sm font-bold text-[#171A1D]">
-                    {metric.href ? (
+          {/* ================= LAYER 2: SELECTED ACHIEVEMENTS ================= */}
+          <section aria-labelledby="achievements-heading" className="border-b border-[#DCDDD6] bg-white py-12">
+            <div className="mx-auto max-w-container px-5 sm:px-8">
+              <h2
+                id="achievements-heading"
+                className="font-mono text-xs font-semibold uppercase tracking-widest text-[#325EBA]"
+              >
+                {copy.achievements.eyebrow}
+              </h2>
+
+              <div className="mt-6 grid grid-cols-1 divide-y divide-[#DCDDD6] md:grid-cols-3 md:divide-x md:divide-y-0">
+                {copy.achievements.items.map((item) => (
+                  <div
+                    key={item.title}
+                    className="py-5 first:pt-0 last:pb-0 md:px-6 md:py-0 first:md:pl-0 last:md:pr-0"
+                  >
+                    <h3 className="text-base font-bold tracking-tight text-[#171A1D]">
+                      {item.title}
+                    </h3>
+                    <div className="mt-1 text-xs font-semibold text-[#325EBA]">
+                      {item.subtitle}
+                    </div>
+                    <p className="mt-2 text-sm leading-relaxed text-[#747B82]">{item.detail}</p>
+                    {item.href && (
                       <a
-                        href={metric.href}
+                        href={item.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 hover:text-[#325EBA]"
+                        className="mt-3 inline-flex items-center gap-1 font-mono text-xs font-semibold text-[#171A1D] underline-offset-4 hover:text-[#325EBA] hover:underline"
                       >
-                        {metric.label}
-                        <ArrowUpRight size={14} />
+                        {item.linkLabel}
+                        <ArrowUpRight size={13} />
                       </a>
-                    ) : (
-                      metric.label
                     )}
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[#747B82]">{metric.detail}</p>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </section>
 
-          {/* ================= /0.1 CODEGUARDIAN CASE STUDY ================= */}
-          <section id="codeguardian" className="scroll-mt-16 border-b border-[#DCDDD6] py-20 sm:py-24">
+          {/* ================= LAYER 3: SELECTED ENGINEERING & RESEARCH OVERVIEW ================= */}
+          <section id="work" className="scroll-mt-16 border-b border-[#DCDDD6] py-16 sm:py-20">
+            <div className="mx-auto max-w-container px-5 sm:px-8">
+              <div className="max-w-2xl">
+                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#325EBA]">
+                  {copy.overview.eyebrow}
+                </p>
+                <h2 className="mt-2.5 text-3xl font-bold tracking-tight text-[#171A1D] sm:text-4xl">
+                  {copy.overview.title}
+                </h2>
+                <p className="mt-2.5 text-base leading-relaxed text-[#747B82]">
+                  {copy.overview.subtitle}
+                </p>
+              </div>
+
+              <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+                {copy.overview.cards.map((card) => (
+                  <article
+                    key={card.id}
+                    className="flex flex-col justify-between rounded-md border border-[#DCDDD6] bg-white p-7"
+                  >
+                    <div>
+                      <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#325EBA]">
+                        {card.status}
+                      </div>
+                      <h3 className="mt-2 text-2xl font-bold tracking-tight text-[#171A1D]">
+                        {card.name}
+                      </h3>
+                      <div className="mt-0.5 font-editorial text-base text-[#747B82]">
+                        {card.focus}
+                      </div>
+                      <p className="mt-3 text-sm leading-relaxed text-[#747B82]">{card.summary}</p>
+                    </div>
+                    <div className="mt-6 flex items-center gap-4 border-t border-[#DCDDD6] pt-4 text-xs font-semibold">
+                      <a
+                        href={card.jumpHref}
+                        className="inline-flex items-center gap-1 text-[#171A1D] hover:text-[#325EBA]"
+                      >
+                        {card.jumpLabel}
+                        <ArrowDown size={13} />
+                      </a>
+                      <a
+                        href={card.repoHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-mono text-[#747B82] hover:text-[#171A1D]"
+                      >
+                        <GithubLogo size={14} />
+                        {card.repoLabel}
+                        <ArrowUpRight size={13} />
+                      </a>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* ================= CODEGUARDIAN DEEP-DIVE CASE STUDY ================= */}
+          <section id="codeguardian" className="scroll-mt-16 border-b border-[#DCDDD6] bg-white py-20 sm:py-24">
             <div className="mx-auto max-w-container px-5 sm:px-8">
               <div className="flex flex-wrap items-end justify-between gap-6">
                 <div className="max-w-2xl">
-                  <p className="font-mono text-xs font-semibold tracking-wider text-[#325EBA]">
-                    {copy.codeguardian.index}
+                  <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#325EBA]">
+                    {copy.codeguardian.eyebrow}
                   </p>
                   <h2 className="mt-3 text-3xl leading-[1.1] tracking-tight text-[#171A1D] sm:text-4xl">
                     <span className="font-bold">{copy.codeguardian.lead}</span>{' '}
@@ -234,7 +296,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setBlueprintOpen(true)}
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#BFC1B8] bg-white px-4 py-2 text-xs font-semibold text-[#171A1D] transition-colors hover:border-[#171A1D]"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#BFC1B8] bg-[#F5F5F0] px-4 py-2 text-xs font-semibold text-[#171A1D] transition-colors hover:border-[#171A1D]"
                   >
                     <Blueprint size={15} className="text-[#325EBA]" />
                     {copy.codeguardian.openBlueprint}
@@ -252,6 +314,18 @@ export default function App() {
                 </div>
               </div>
 
+              {/* Project-specific quantitative highlights (kept inside CodeGuardian) */}
+              <div className="mt-10 grid grid-cols-1 divide-y divide-[#DCDDD6] rounded-md border border-[#DCDDD6] bg-[#F5F5F0] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                {copy.codeguardian.highlights.map((h) => (
+                  <div key={h.label} className="p-5">
+                    <div className="font-mono text-xl font-bold text-[#171A1D] tabular-nums">
+                      {h.value}
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-[#747B82]">{h.label}</p>
+                  </div>
+                ))}
+              </div>
+
               {/* Sticky GSAP + Canvas 4-stage interactive pipeline */}
               <div className="mt-12">
                 <PipelineScrubber
@@ -260,9 +334,9 @@ export default function App() {
                 />
               </div>
 
-              {/* Quantitative Empirical Evidence Table */}
-              <div className="mt-14 rounded-md border border-[#DCDDD6] bg-white">
-                <div className="border-b border-[#DCDDD6] px-6 py-4">
+              {/* Empirical Evidence Table */}
+              <div className="mt-14 rounded-md border border-[#DCDDD6] bg-[#F5F5F0]">
+                <div className="border-b border-[#DCDDD6] bg-white px-6 py-4">
                   <h3 className="text-base font-bold text-[#171A1D]">
                     {copy.codeguardian.evidenceTitle}
                   </h3>
@@ -270,7 +344,7 @@ export default function App() {
                     {copy.codeguardian.evidenceNote}
                   </p>
                 </div>
-                <div className="divide-y divide-[#DCDDD6]">
+                <div className="divide-y divide-[#DCDDD6] bg-white">
                   {copy.codeguardian.evidenceRows.map((row) => (
                     <div
                       key={row.run}
@@ -288,7 +362,7 @@ export default function App() {
 
               {/* Trade-offs & Reproducibility */}
               <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
-                <div className="rounded-md border border-[#DCDDD6] bg-white p-6 lg:col-span-7">
+                <div className="rounded-md border border-[#DCDDD6] bg-[#F5F5F0] p-6 lg:col-span-7">
                   <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#171A1D]">
                     {copy.codeguardian.tradeoffsTitle}
                   </h3>
@@ -338,20 +412,19 @@ export default function App() {
             </div>
           </section>
 
-          {/* ================= /0.2 BIPRISM RESEARCH DIRECTION ================= */}
-          <section id="biprism" className="scroll-mt-16 border-b border-[#DCDDD6] bg-white py-20 sm:py-24">
+          {/* ================= BIPRISM ONGOING RESEARCH ================= */}
+          <section id="biprism" className="scroll-mt-16 border-b border-[#DCDDD6] py-20 sm:py-24">
             <div className="mx-auto max-w-container px-5 sm:px-8">
               <div className="flex flex-wrap items-end justify-between gap-6">
                 <div className="max-w-2xl">
-                  <p className="font-mono text-xs font-semibold tracking-wider text-[#325EBA]">
-                    {copy.biprism.index}
+                  <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#325EBA]">
+                    {copy.biprism.eyebrow}
                   </p>
                   <h2 className="mt-3 text-3xl leading-[1.1] tracking-tight text-[#171A1D] sm:text-4xl">
                     <span className="font-bold">{copy.biprism.lead}</span>{' '}
                     <span className="font-editorial font-normal">{copy.biprism.statement}</span>
                   </h2>
                   <p className="mt-3 text-base leading-relaxed text-[#747B82]">
-                    <strong className="text-[#171A1D]">{copy.biprism.tagline}</strong>{' '}
                     {copy.biprism.summary}
                   </p>
                 </div>
@@ -361,7 +434,7 @@ export default function App() {
                     href={LINKS.biprismRepro}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#BFC1B8] bg-[#F5F5F0] px-4 py-2 text-xs font-semibold text-[#171A1D] hover:border-[#171A1D]"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#BFC1B8] bg-white px-4 py-2 text-xs font-semibold text-[#171A1D] hover:border-[#171A1D]"
                   >
                     {copy.biprism.reproLink}
                     <ArrowUpRight size={13} />
@@ -384,16 +457,16 @@ export default function App() {
                   {copy.biprism.statusColumns.map((col) => (
                     <div
                       key={col.label}
-                      className="rounded-md border border-[#DCDDD6] bg-[#F5F5F0] p-5"
+                      className="rounded-md border border-[#DCDDD6] bg-white p-5"
                     >
                       <div
-                        className={`font-mono text-[11px] font-bold tracking-wider ${
+                        className={`font-mono text-[11px] font-bold uppercase tracking-wider ${
                           col.tone === 'cobalt' ? 'text-[#325EBA]' : 'text-[#747B82]'
                         }`}
                       >
                         {col.label}
                       </div>
-                      <ul className="mt-3 space-y-2 text-sm leading-relaxed text-[#171A1D]">
+                      <ul className="mt-3 space-y-2 text-sm leading-relaxed">
                         {col.items.map((item) => (
                           <li key={item} className="flex items-start gap-2">
                             <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#171A1D]" />
@@ -404,8 +477,8 @@ export default function App() {
                     </div>
                   ))}
 
-                  <div className="rounded-md border border-[#325EBA]/35 bg-[#325EBA]/[0.04] p-5">
-                    <div className="font-mono text-[11px] font-bold tracking-wider text-[#325EBA]">
+                  <div className="rounded-md border border-[#325EBA]/35 bg-white p-5">
+                    <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#325EBA]">
                       {copy.biprism.hypothesisLabel}
                     </div>
                     <p className="mt-2 text-sm leading-relaxed text-[#171A1D]">
@@ -421,55 +494,11 @@ export default function App() {
             </div>
           </section>
 
-          {/* ================= /0.3 DEDICATED ACADEMIC RECOGNITION ================= */}
-          <section id="recognition" className="scroll-mt-16 border-b border-[#DCDDD6] py-20 sm:py-24">
-            <div className="mx-auto max-w-container px-5 sm:px-8">
-              <div className="grid grid-cols-1 gap-10 rounded-md border border-[#DCDDD6] bg-white p-7 sm:p-10 lg:grid-cols-12">
-                <div className="lg:col-span-6">
-                  <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-[#325EBA]">
-                    <Medal size={16} />
-                    <span>{copy.recognition.index}</span>
-                  </div>
-                  <h2 className="mt-3 text-3xl leading-[1.1] tracking-tight text-[#171A1D]">
-                    <span className="font-bold">{copy.recognition.lead}</span>{' '}
-                    <span className="font-editorial font-normal">{copy.recognition.statement}</span>
-                  </h2>
-                  <p className="mt-4 text-sm leading-relaxed text-[#747B82] sm:text-base">
-                    {copy.recognition.body}
-                  </p>
-                  <a
-                    href={LINKS.resolution}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-[#171A1D] px-5 py-2.5 text-xs font-semibold text-[#F5F5F0] transition-opacity hover:opacity-90"
-                  >
-                    {copy.recognition.cta}
-                    <ArrowUpRight size={14} />
-                  </a>
-                </div>
-
-                <dl className="divide-y divide-[#DCDDD6] border-t border-[#DCDDD6] lg:col-span-6 lg:border-l lg:border-t-0 lg:pl-8">
-                  {copy.recognition.facts.map((fact) => (
-                    <div
-                      key={fact.label}
-                      className="flex flex-col justify-between gap-1 py-3.5 sm:flex-row sm:items-baseline sm:gap-4"
-                    >
-                      <dt className="shrink-0 font-mono text-xs text-[#747B82]">{fact.label}</dt>
-                      <dd className="text-sm font-semibold text-[#171A1D] sm:text-right">
-                        {fact.value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            </div>
-          </section>
-
-          {/* ================= /0.4 EXPERIENCE & FORMATION ================= */}
+          {/* ================= PROFESSIONAL EXPERIENCE & EDUCATION ================= */}
           <section id="experience" className="scroll-mt-16 border-b border-[#DCDDD6] bg-white py-20 sm:py-24">
             <div className="mx-auto max-w-container px-5 sm:px-8">
-              <p className="font-mono text-xs font-semibold tracking-wider text-[#325EBA]">
-                {copy.experience.index}
+              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#325EBA]">
+                {copy.experience.eyebrow}
               </p>
               <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#171A1D] sm:text-4xl">
                 {copy.experience.title}
@@ -542,12 +571,12 @@ export default function App() {
             </div>
           </section>
 
-          {/* ================= /0.5 EVIDENCE-BACKED CAPABILITIES ================= */}
+          {/* ================= EVIDENCE-BACKED CAPABILITIES ================= */}
           <section id="capabilities" className="scroll-mt-16 border-b border-[#DCDDD6] py-20 sm:py-24">
             <div className="mx-auto max-w-container px-5 sm:px-8">
               <div className="max-w-2xl">
-                <p className="font-mono text-xs font-semibold tracking-wider text-[#325EBA]">
-                  {copy.capabilities.index}
+                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#325EBA]">
+                  {copy.capabilities.eyebrow}
                 </p>
                 <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#171A1D] sm:text-4xl">
                   {copy.capabilities.title}
@@ -560,16 +589,11 @@ export default function App() {
               <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
                 {copy.capabilities.tiers.map((tier) => (
                   <div
-                    key={tier.code}
+                    key={tier.title}
                     className="rounded-md border border-[#DCDDD6] bg-white p-6"
                   >
-                    <div className="flex items-baseline justify-between gap-2">
-                      <h3 className="text-base font-bold text-[#171A1D]">{tier.title}</h3>
-                      <span className="font-mono text-xs font-semibold text-[#325EBA]">
-                        {tier.code}
-                      </span>
-                    </div>
-                    <p className="mt-1 font-mono text-[11px] text-[#747B82]">{tier.basis}</p>
+                    <h3 className="text-base font-bold text-[#171A1D]">{tier.title}</h3>
+                    <p className="mt-1 text-xs text-[#747B82]">{tier.basis}</p>
                     <div className="mt-4 flex flex-wrap gap-2">
                       {tier.items.map((item) => (
                         <span
@@ -586,12 +610,12 @@ export default function App() {
             </div>
           </section>
 
-          {/* ================= /0.6 TECHNICAL REPORTS & RESEARCH NOTES ================= */}
+          {/* ================= TECHNICAL REPORTS & RESEARCH NOTES ================= */}
           <section id="writing" className="scroll-mt-16 border-b border-[#DCDDD6] bg-white py-20 sm:py-24">
             <div className="mx-auto max-w-container px-5 sm:px-8">
               <div className="max-w-2xl">
-                <p className="font-mono text-xs font-semibold tracking-wider text-[#325EBA]">
-                  {copy.writing.index}
+                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#325EBA]">
+                  {copy.writing.eyebrow}
                 </p>
                 <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#171A1D] sm:text-4xl">
                   {copy.writing.title}
@@ -609,7 +633,7 @@ export default function App() {
                   >
                     <div>
                       <div
-                        className={`font-mono text-[10.5px] font-bold tracking-wider ${
+                        className={`font-mono text-[11px] font-semibold uppercase tracking-wider ${
                           doc.href ? 'text-[#325EBA]' : 'text-[#747B82]'
                         }`}
                       >
@@ -637,11 +661,11 @@ export default function App() {
             </div>
           </section>
 
-          {/* ================= /0.7 CONTACT CLOSING BAND ================= */}
+          {/* ================= CONTACT CLOSING BAND ================= */}
           <section id="contact" className="scroll-mt-16 bg-[#171A1D] py-20 text-[#F5F5F0] sm:py-24">
             <div className="mx-auto max-w-container px-5 sm:px-8">
-              <p className="font-mono text-xs font-semibold tracking-wider text-[#8FB0F0]">
-                {copy.contact.index}
+              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[#8FB0F0]">
+                {copy.contact.eyebrow}
               </p>
               <h2 className="mt-3 max-w-3xl text-3xl leading-[1.12] tracking-tight sm:text-4xl">
                 <span className="font-bold">{copy.contact.lead}</span>{' '}

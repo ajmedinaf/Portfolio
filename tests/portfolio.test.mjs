@@ -8,12 +8,22 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 
 test('bilingual content parity between EN and ES', () => {
   assert.deepEqual(Object.keys(CONTENT.en), Object.keys(CONTENT.es));
-  assert.equal(CONTENT.en.metrics.length, CONTENT.es.metrics.length);
+  assert.equal(CONTENT.en.achievements.items.length, 3);
+  assert.equal(CONTENT.es.achievements.items.length, 3);
+  assert.equal(CONTENT.en.overview.cards.length, 2);
+  assert.equal(CONTENT.es.overview.cards.length, 2);
   assert.equal(CONTENT.en.codeguardian.stages.length, 4);
   assert.equal(CONTENT.es.codeguardian.stages.length, 4);
   assert.equal(CONTENT.en.capabilities.tiers.length, 4);
   assert.equal(CONTENT.es.capabilities.tiers.length, 4);
   assert.equal(CONTENT.en.writing.items.length, CONTENT.es.writing.items.length);
+});
+
+test('hero remains independent of employer, university, awards, and project metrics', () => {
+  for (const lang of ['en', 'es']) {
+    const heroBlob = JSON.stringify(CONTENT[lang].hero);
+    assert.doesNotMatch(heroBlob, /Indra|ATM|Oviedo|UAX|9[.,]82|4[.,]132|Cátedra/i);
+  }
 });
 
 test('all referenced local public assets exist', () => {
