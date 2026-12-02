@@ -25,7 +25,7 @@ export const CONTENT = {
       projects: 'Projects',
       experience: 'Experience',
       skills: 'Skills',
-      writing: 'Notes',
+      writing: 'Papers',
       contact: 'Contact',
       menu: 'Open menu',
       close: 'Close menu',
@@ -353,42 +353,16 @@ export const CONTENT = {
       ],
     },
     writing: {
-      heading: 'Technical reports & notes',
-      subtitle: 'Repository documentation, reproducibility protocols, and empirical engineering notes.',
-      items: [
-        {
-          status: 'Available · Technical report',
-          title: 'Apache Commons Compress 1.28.0: Reproducible verification evidence',
-          summary:
-            'Documents the isolated Docker rc3 proof (4,132 JUnit tests), the Jenkins #7 audit (3 of 4 compiling patches failing tests), and the negative Ollama compile rejection.',
-          href: LINKS.codeguardianApache,
-          cta: 'Read report',
-        },
-        {
-          status: 'Available · Documentation',
-          title: 'CodeGuardian local-first architecture and consent model',
-          summary:
-            'Covers two-process credential isolation, SHA-256 binary verification, hardware-aware Ollama tiering, and fail-closed verification.',
-          href: LINKS.codeguardianQuickstart,
-          cta: 'Read documentation',
-        },
-        {
-          status: 'Available · Research plan',
-          title: 'Biprism: Interpretability and reproducibility protocol',
-          summary:
-            'Outlines the master’s thesis hypothesis, candidate SAE and activation-patching protocols, and separated dev/research runtimes.',
-          href: LINKS.biprismRepro,
-          cta: 'Read protocol',
-        },
-        {
-          status: 'Available · Engineering note',
-          title: 'Why compilation is insufficient for verifying AI-generated code',
-          summary:
-            'Summarizes empirical failure modes observed when evaluating bounded LLM patches against Java test suites on Apache Commons Compress 1.28.0.',
-          href: LINKS.noteCompilation,
-          cta: 'Read note',
-        },
-      ],
+      eyebrow: 'IEEE-format technical reports & protocols',
+      heading: 'Papers & technical notes',
+      subtitle:
+        'Step-by-step engineering reports, mathematical formulations, and empirical diagrams documenting each project.',
+      prevLabel: 'Previous papers',
+      nextLabel: 'Next papers',
+      filterAria: 'Filter papers by topic',
+      carouselAria: 'Technical papers carousel',
+      figuresUnit: 'figures',
+      equationsUnit: 'equations',
     },
     contact: {
       heading: 'Contact',
@@ -432,7 +406,7 @@ export const CONTENT = {
       projects: 'Proyectos',
       experience: 'Experiencia',
       skills: 'Skills',
-      writing: 'Notas',
+      writing: 'Papers',
       contact: 'Contacto',
       menu: 'Abrir menú',
       close: 'Cerrar menú',
@@ -760,42 +734,16 @@ export const CONTENT = {
       ],
     },
     writing: {
-      heading: 'Informes técnicos y notas',
-      subtitle: 'Documentación real de repositorios, protocolos de reproducibilidad y notas empíricas.',
-      items: [
-        {
-          status: 'Disponible · Informe técnico',
-          title: 'Apache Commons Compress 1.28.0: Evidencia reproducible de verificación',
-          summary:
-            'Documenta la prueba Docker rc3 (4.132 tests JUnit), la auditoría Jenkins #7 (3 de 4 parches compilados fallando tests) y el rechazo en compilación con Ollama.',
-          href: LINKS.codeguardianApache,
-          cta: 'Leer informe',
-        },
-        {
-          status: 'Disponible · Documentación',
-          title: 'Arquitectura local-first y modelo de consentimiento de CodeGuardian',
-          summary:
-            'Detalla el aislamiento en dos procesos, verificación SHA-256 de binarios, selección de modelos en Ollama y verificación fail-closed.',
-          href: LINKS.codeguardianQuickstart,
-          cta: 'Leer documentación',
-        },
-        {
-          status: 'Disponible · Plan de investigación',
-          title: 'Biprism: Protocolo de interpretabilidad y reproducibilidad',
-          summary:
-            'Describe la hipótesis del TFM, los protocolos candidatos de SAE y activation patching y la separación entre desarrollo y acelerador.',
-          href: LINKS.biprismRepro,
-          cta: 'Leer protocolo',
-        },
-        {
-          status: 'Disponible · Nota técnica',
-          title: 'Por qué compilar no basta para verificar código generado por IA',
-          summary:
-            'Resume los modos de fallo empíricos observados al evaluar parches acotados de LLMs en suites JUnit sobre Apache Commons Compress 1.28.0.',
-          href: LINKS.noteCompilation,
-          cta: 'Leer nota',
-        },
-      ],
+      eyebrow: 'Informes técnicos y protocolos en formato IEEE',
+      heading: 'Papers y notas técnicas',
+      subtitle:
+        'Informes paso a paso, formulaciones matemáticas y diagramas empíricos que documentan cada proyecto.',
+      prevLabel: 'Papers anteriores',
+      nextLabel: 'Siguientes papers',
+      filterAria: 'Filtrar papers por área',
+      carouselAria: 'Carrusel de papers técnicos',
+      figuresUnit: 'gráficas',
+      equationsUnit: 'ecuaciones',
     },
     contact: {
       heading: 'Contacto',

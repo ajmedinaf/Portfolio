@@ -12,6 +12,7 @@ import {
 import Navbar from './components/Navbar';
 import PipelineScrubber from './components/PipelineScrubber';
 import InterpretabilityCanvas from './components/InterpretabilityCanvas';
+import PapersSection from './components/PapersSection';
 import PrivacyModal from './components/PrivacyModal';
 import { CONTENT, LINKS } from './data/content';
 import {
@@ -585,58 +586,8 @@ export default function App() {
             </div>
           </section>
 
-          {/* ================= TECHNICAL REPORTS & NOTES ================= */}
-          <section
-            id="writing"
-            className="scroll-mt-16 border-b border-[var(--border)] bg-[var(--surface)] py-20 sm:py-24"
-          >
-            <div className="mx-auto max-w-container px-5 sm:px-8">
-              <div className="max-w-2xl">
-                <h2 className="text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">
-                  {copy.writing.heading}
-                </h2>
-                <p className="mt-2.5 text-base leading-relaxed text-[var(--ink-secondary)]">
-                  {copy.writing.subtitle}
-                </p>
-              </div>
-
-              <div className="mt-10 divide-y divide-[var(--border)] border-y border-[var(--border)]">
-                {copy.writing.items.map((doc) => (
-                  <article
-                    key={doc.title}
-                    className="grid grid-cols-1 gap-3 py-6 md:grid-cols-12 md:items-baseline md:gap-6"
-                  >
-                    <div
-                      className={`text-xs font-medium md:col-span-3 ${
-                        doc.href ? 'text-[var(--accent)]' : 'text-[var(--ink-secondary)]'
-                      }`}
-                    >
-                      {doc.status}
-                    </div>
-                    <div className="md:col-span-7">
-                      <h3 className="text-base font-semibold text-[var(--ink)]">{doc.title}</h3>
-                      <p className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                        {doc.summary}
-                      </p>
-                    </div>
-                    <div className="md:col-span-2 md:text-right">
-                      {doc.href && (
-                        <a
-                          href={doc.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-[var(--ink)] underline-offset-4 hover:text-[var(--accent)] hover:underline"
-                        >
-                          {doc.cta}
-                          <ArrowUpRight size={13} />
-                        </a>
-                      )}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </section>
+          {/* ================= TECHNICAL REPORTS & PAPERS ================= */}
+          <PapersSection copy={copy} lang={lang} />
 
           {/* ================= CONTACT ================= */}
           <section id="contact" className="scroll-mt-16 py-20 sm:py-24">

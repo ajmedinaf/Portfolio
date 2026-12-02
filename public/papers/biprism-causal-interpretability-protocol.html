@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Biprism: Causal Attribution and Sparse Feature Decomposition Protocol — Alejandro Medina</title>
+    <meta
+      name="description"
+      content="IEEE-format master's thesis research protocol for Biprism: residual stream analysis, sparse autoencoders, and causal activation patching."
+    />
+    <meta name="theme-color" content="#0C0E11" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="stylesheet" href="/papers/ieee.css" />
+  </head>
+  <body>
+    <nav class="topbar" aria-label="Paper navigation">
+      <div class="topbar-inner">
+        <a href="/#writing">&larr; Back to portfolio</a>
+        <div class="topbar-meta">
+          <span class="badge">RP-2026-03</span>
+          <span>Research Protocol (In Progress) &middot; IEEE Format</span>
+          <a
+            href="https://github.com/medinafdzz/Biprism/blob/main/docs/reproducibility.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Reproducibility repo &nearr;</a
+          >
+        </div>
+      </div>
+    </nav>
+
+    <article class="paper">
+      <header class="paper-header">
+        <div class="paper-kicker">Research Protocol &middot; Master&rsquo;s Thesis Direction (In Progress)</div>
+        <h1>Biprism: Causal Attribution and Sparse Feature Decomposition Beyond Black-Box LLM Evaluation</h1>
+        <div class="authors">Alejandro Medina</div>
+        <div class="affiliation">
+          M.Sc. in Artificial Intelligence (In Progress) &middot; medinafdzz.is-a.dev &middot; 2026&ndash;2027
+        </div>
+
+        <div class="abstract-box">
+          <p>
+            <strong><em>Abstract</em>&mdash;</strong>Standard safety and reliability benchmarks
+            evaluate large language models solely through input&ndash;output behavior. Such
+            black-box evaluations cannot distinguish genuine internal reasoning from superficial
+            heuristics or fragile memorization. This research protocol formalizes the ongoing
+            master&rsquo;s thesis direction behind <strong>Biprism</strong>: pairing sparse
+            autoencoder (SAE) feature decomposition with causal activation patching across the
+            transformer residual stream. We state the mathematical formulation, planned
+            intervention metrics, and dual-runtime reproducibility protocol separating local
+            specification from remote GPU execution. <em>Note:</em> this document is an active
+            research protocol; experimental results on target models are forthcoming and not yet
+            claimed.
+          </p>
+          <p class="keywords">
+            <strong><em>Index Terms</em>&mdash;</strong>Mechanistic interpretability, sparse
+            autoencoders, causal activation patching, residual stream, AI safety evaluation,
+            Biprism.
+          </p>
+        </div>
+      </header>
+
+      <div class="ieee-columns">
+        <h2>I. Motivation &amp; Research Hypothesis</h2>
+        <p>
+          Two transformer models can achieve identical accuracy on a black-box benchmark while
+          relying on fundamentally different internal circuits—one generalizing robustly and the
+          other exploiting spurious prompt cues. When deployed in high-stakes or adversarial
+          contexts, behavioral test suites alone fail to expose latent failure mechanisms.
+        </p>
+        <p>
+          <strong>Open Hypothesis:</strong> Inspecting and causally intervening on intermediate
+          residual-stream features extracted via sparse autoencoders can surface safety-relevant
+          internal computations that remain invisible to output-only evaluation.
+        </p>
+
+        <h2>II. Mathematical Formulation</h2>
+        <h3>A. Transformer Residual Stream Decomposition</h3>
+        <p>
+          Following the residual-stream view of decoder-only transformers [2], the hidden state
+          <strong>x</strong><sup>(&ell;)</sup> &isin; &Ropf;<sup><em>d</em></sup> at layer &ell;
+          accumulates additive contributions from attention heads and MLP blocks:
+        </p>
+
+        <div class="eq">
+          <div class="eq-body">
+            <strong>x</strong><sup>(&ell;+1)</sup> =
+            <strong>x</strong><sup>(&ell;)</sup> +
+            Attn<sup>(&ell;)</sup>(LN(<strong>x</strong><sup>(&ell;)</sup>)) +
+            MLP<sup>(&ell;)</sup>(LN(<strong>x</strong><sup>(&ell;)</sup> + Attn<sup>(&ell;)</sup>))
+          </div>
+          <span class="eq-num">(1)</span>
+        </div>
+
+        <h3>B. Sparse Autoencoder (SAE) Feature Decomposition</h3>
+        <p>
+          Because individual neurons exhibit polysemanticity under superposition, Biprism plans to
+          project residual activations <strong>x</strong> &isin; &Ropf;<sup><em>d</em></sup> into
+          an overcomplete sparse feature basis <strong>z</strong> &isin; &Ropf;<sup><em>m</em></sup>
+          (<em>m</em> &gt; <em>d</em>):
+        </p>
+
+        <div class="eq">
+          <div class="eq-body">
+            <strong>z</strong> = ReLU(<strong>W</strong><sub>enc</sub>(<strong>x</strong> &minus; <strong>b</strong><sub>pre</sub>) + <strong>b</strong><sub>enc</sub>),
+            &nbsp;&nbsp;
+            <strong>x&#770;</strong> = <strong>W</strong><sub>dec</sub><strong>z</strong> + <strong>b</strong><sub>pre</sub>
+          </div>
+          <span class="eq-num">(2)</span>
+        </div>
+
+        <p>
+          trained under an L2 reconstruction plus L1 sparsity objective with penalty &lambda; &gt; 0:
+        </p>
+
+        <div class="eq">
+          <div class="eq-body">
+            &Lscr;<sub>SAE</sub>(<strong>x</strong>) =
+            &parallel;<strong>x</strong> &minus; <strong>x&#770;</strong>&parallel;<sub>2</sub><sup>2</sup> +
+            &lambda; &parallel;<strong>z</strong>&parallel;<sub>1</sub>
+          </div>
+          <span class="eq-num">(3)</span>
+        </div>
+
+        <h3>C. Normalized Causal Patching Effect</h3>
+        <p>
+          To test whether an activation at layer &ell; and token position <em>t</em> is causally
+          necessary rather than merely correlated, we measure normalized logit-difference recovery
+          between a clean prompt <em>p</em><sub>clean</sub> and a corrupted counterfactual
+          <em>p</em><sub>corrupt</sub>:
+        </p>
+
+        <div class="eq">
+          <div class="eq-body">
+            &Delta;<sub>patch</sub>(&ell;, <em>t</em>) =
+            <span class="frac">
+              <span>LD(patched<sub>&ell;,<em>t</em></sub>) &minus; LD(<em>p</em><sub>corrupt</sub>)</span>
+              <span>LD(<em>p</em><sub>clean</sub>) &minus; LD(<em>p</em><sub>corrupt</sub>)</span>
+            </span>
+          </div>
+          <span class="eq-num">(4)</span>
+        </div>
+
+        <p>
+          where LD(<em>p</em>) = logit(<em>y</em><sub>target</sub> | <em>p</em>) &minus;
+          logit(<em>y</em><sub>foil</sub> | <em>p</em>). Values near 1.0 indicate strong causal
+          restoration; values near 0.0 indicate causal irrelevance.
+        </p>
+
+        <figure class="span-all">
+          <svg viewBox="0 0 880 240" role="img" aria-label="Biprism causal activation patching and SAE pipeline schematic">
+            <text x="16" y="22" fill="currentColor" font-family="Satoshi, sans-serif" font-size="13" font-weight="700">
+              Biprism Planned Causal Attribution Pipeline (Clean / Corrupt Activation Patching + SAE)
+            </text>
+
+            <!-- Clean pass -->
+            <rect x="20" y="52" width="165" height="58" rx="4" fill="#181c23" stroke="#6d98f0" />
+            <text x="34" y="75" fill="#6d98f0" font-family="monospace" font-size="11" font-weight="700">Clean Prompt p_clean</text>
+            <text x="34" y="94" fill="#9ea6b2" font-family="Satoshi, sans-serif" font-size="11">Cache x^(l, t) activations</text>
+
+            <!-- Corrupt pass -->
+            <rect x="20" y="140" width="165" height="58" rx="4" fill="#181c23" stroke="#e06c75" />
+            <text x="34" y="163" fill="#e06c75" font-family="monospace" font-size="11" font-weight="700">Corrupt p_corrupt</text>
+            <text x="34" y="182" fill="#9ea6b2" font-family="Satoshi, sans-serif" font-size="11">Counterfactual baseline</text>
+
+            <!-- Arrows to Intervention -->
+            <line x1="185" y1="81" x2="250" y2="118" stroke="#6d98f0" stroke-width="1.5" />
+            <line x1="185" y1="169" x2="250" y2="132" stroke="#e06c75" stroke-width="1.5" />
+
+            <!-- Intervention block -->
+            <rect x="252" y="86" width="195" height="78" rx="5" fill="#181c23" stroke="#e5c07b" />
+            <text x="266" y="110" fill="#e5c07b" font-family="monospace" font-size="11" font-weight="700">Patch / SAE Ablation</text>
+            <text x="266" y="129" fill="currentColor" font-family="Satoshi, sans-serif" font-size="11">Replace x^(l, t) or feature z_i</text>
+            <text x="266" y="147" fill="#9ea6b2" font-family="monospace" font-size="10">Sweep layers L0..L_max</text>
+
+            <line x1="447" y1="125" x2="495" y2="125" stroke="#6d98f0" stroke-width="1.5" />
+            <polygon points="495,120 505,125 495,130" fill="#6d98f0" />
+
+            <!-- Logit diff -->
+            <rect x="506" y="86" width="168" height="78" rx="5" fill="#181c23" stroke="#394252" />
+            <text x="520" y="110" fill="currentColor" font-family="Satoshi, sans-serif" font-size="11.5" font-weight="700">Logit-Diff Recovery</text>
+            <text x="520" y="130" fill="#6d98f0" font-family="monospace" font-size="11">&Delta;_patch(l, t) &isin; R</text>
+            <text x="520" y="148" fill="#9ea6b2" font-family="Satoshi, sans-serif" font-size="10.5">Compare vs. random control</text>
+
+            <line x1="674" y1="125" x2="710" y2="125" stroke="#56b68b" stroke-width="1.5" />
+            <polygon points="710,120 720,125 710,130" fill="#56b68b" />
+
+            <!-- Attribution map -->
+            <rect x="722" y="86" width="140" height="78" rx="5" fill="#181c23" stroke="#56b68b" />
+            <text x="735" y="110" fill="#56b68b" font-family="Satoshi, sans-serif" font-size="11.5" font-weight="700">Causal Map</text>
+            <text x="735" y="129" fill="currentColor" font-family="Satoshi, sans-serif" font-size="10.5">Layer &times; Token matrix</text>
+            <text x="735" y="147" fill="#9ea6b2" font-family="monospace" font-size="10">Seeded + reproducible</text>
+          </svg>
+          <figcaption>
+            <strong>Fig. 1.</strong> Planned Biprism causal attribution pipeline pairing
+            clean/corrupt activation patching with sparse autoencoder feature interventions.
+          </figcaption>
+        </figure>
+
+        <h2>III. Implementation Status &amp; Reproducibility Protocol</h2>
+        <p>
+          To keep research claims strictly separated from completed engineering, Table I records
+          what is implemented today in the Biprism repository versus planned thesis milestones.
+        </p>
+
+        <div class="span-all">
+          <table>
+            <caption>Table I &mdash; Biprism Current Scope vs. Planned Experimental Milestones</caption>
+            <thead>
+              <tr>
+                <th>Stage</th>
+                <th>Status</th>
+                <th>Artifact / Verification Target</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Repository &amp; dual-runtime layout</strong></td>
+                <td>Implemented today</td>
+                <td>Separated local CPU dev environment (<code>uv</code>, <code>ruff</code>) and remote GPU research profile.</td>
+              </tr>
+              <tr>
+                <td><strong>Reproducibility specification</strong></td>
+                <td>Implemented today</td>
+                <td>Deterministic seed policy, prompt-pair schema, and artifact logging documented in <code>docs/reproducibility.md</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Residual-stream patching sweeps</strong></td>
+                <td>Planned (M.Sc. thesis)</td>
+                <td>Open-weight transformer sweeps computing &Delta;<sub>patch</sub>(&ell;, <em>t</em>) with randomized baselines.</td>
+              </tr>
+              <tr>
+                <td><strong>SAE feature steering &amp; ablation</strong></td>
+                <td>Planned (M.Sc. thesis)</td>
+                <td>Sparse feature selectivity, reconstruction fidelity, and causal faithfulness benchmarks.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>IV. Planned Validation Criteria</h2>
+        <p>
+          Every future Biprism experiment must report: (1) exact model revision and quantization,
+          (2) random-baseline controls alongside targeted patching interventions, (3) sensitivity
+          to SAE sparsity penalty &lambda;, and (4) negative results where internal features fail to
+          predict output failures.
+        </p>
+
+        <h2>References</h2>
+        <ol class="refs">
+          <li>
+            A. Medina, &ldquo;Biprism: Mechanistic Interpretability Research Repository &amp;
+            Reproducibility Protocol,&rdquo; GitHub, 2026. [Online]. Available:
+            <a href="https://github.com/medinafdzz/Biprism" target="_blank" rel="noopener noreferrer"
+              >https://github.com/medinafdzz/Biprism</a
+            >
+          </li>
+          <li>
+            N. Elhage et al., &ldquo;A Mathematical Framework for Transformer Circuits,&rdquo;
+            <em>Transformer Circuits Thread</em>, 2021.
+          </li>
+          <li>
+            T. Bricken et al., &ldquo;Towards Monosemanticity: Decomposing Language Models With
+            Dictionary Learning,&rdquo; <em>Transformer Circuits Thread</em>, 2023.
+          </li>
+        </ol>
+      </div>
+
+      <footer class="paper-footer">
+        <span>RP-2026-03 &middot; &copy; 2026 Alejandro Medina (MIT License)</span>
+        <span>Research Protocol (In Progress) &middot; Print-ready IEEE format</span>
+      </footer>
+    </article>
+  </body>
+</html>

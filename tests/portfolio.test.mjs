@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { CONTENT, LINKS } from '../src/data/content.js';
+import { PAPERS } from '../src/data/papers.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -16,7 +17,14 @@ test('bilingual content parity between EN and ES', () => {
   assert.equal(CONTENT.es.codeguardian.stages.length, 4);
   assert.equal(CONTENT.en.capabilities.tiers.length, 4);
   assert.equal(CONTENT.es.capabilities.tiers.length, 4);
-  assert.equal(CONTENT.en.writing.items.length, CONTENT.es.writing.items.length);
+  assert.ok(PAPERS.length >= 3);
+  for (const paper of PAPERS) {
+    assert.ok(paper.en.title && paper.es.title, `Missing localized title for ${paper.id}`);
+    assert.ok(
+      fs.existsSync(path.join(ROOT, 'public', paper.paperHref.replace(/^\//, ''))),
+      `Missing paper HTML for ${paper.id}: ${paper.paperHref}`
+    );
+  }
 });
 
 test('hero stays independent and restrained (max 3 focus areas, no employer/awards/metrics)', () => {
