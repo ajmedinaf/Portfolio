@@ -136,13 +136,6 @@ export default function App() {
                     {copy.hero.cvCta}
                   </a>
                   <a
-                    href={LINKS.email}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap px-2.5 text-sm font-semibold text-[var(--accent)] underline-offset-4 hover:underline"
-                  >
-                    <EnvelopeSimple size={16} />
-                    {copy.hero.emailCta}
-                  </a>
-                  <a
                     href={LINKS.github}
                     target="_blank"
                     rel="noopener noreferrer"

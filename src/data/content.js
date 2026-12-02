@@ -21,11 +21,9 @@ export const CONTENT = {
   en: {
     skip: 'Skip to content',
     nav: {
-      work: 'Work',
-      codeguardian: 'CodeGuardian',
-      biprism: 'Biprism',
+      projects: 'Projects',
       experience: 'Experience',
-      capabilities: 'Capabilities',
+      skills: 'Skills',
       writing: 'Notes',
       contact: 'Contact',
       menu: 'Open menu',
@@ -45,7 +43,6 @@ export const CONTENT = {
       ],
       primaryCta: 'View projects',
       cvCta: 'Download CV',
-      emailCta: 'Email',
       portraitAlt: 'Black-and-white outdoor portrait of Alejandro Medina',
     },
     achievements: {
@@ -278,7 +275,7 @@ export const CONTENT = {
       ],
     },
     capabilities: {
-      heading: 'Technical capabilities',
+      heading: 'Technical skills',
       subtitle:
         'Grouped by verified usage, separating production competencies from active research and planned learning.',
       tiers: [
@@ -429,11 +426,9 @@ export const CONTENT = {
   es: {
     skip: 'Saltar al contenido',
     nav: {
-      work: 'Proyectos',
-      codeguardian: 'CodeGuardian',
-      biprism: 'Biprism',
+      projects: 'Proyectos',
       experience: 'Experiencia',
-      capabilities: 'Capacidades',
+      skills: 'Skills',
       writing: 'Notas',
       contact: 'Contacto',
       menu: 'Abrir menú',
@@ -453,7 +448,6 @@ export const CONTENT = {
       ],
       primaryCta: 'Ver proyectos',
       cvCta: 'Descargar CV',
-      emailCta: 'Correo',
       portraitAlt: 'Retrato en blanco y negro de Alejandro Medina en exterior',
     },
     achievements: {
@@ -686,7 +680,7 @@ export const CONTENT = {
       ],
     },
     capabilities: {
-      heading: 'Capacidades técnicas',
+      heading: 'Skills técnicas',
       subtitle:
         'Agrupadas por uso verificado, separando competencias en producción de investigación activa y aprendizaje planificado.',
       tiers: [
