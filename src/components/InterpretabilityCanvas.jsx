@@ -119,6 +119,22 @@ export default function InterpretabilityCanvas({ copy, theme }) {
     setHoverCell({ layer: l, token: t });
   };
 
+  const handleKeyDown = (event) => {
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      setHoverCell((c) => ({ ...c, token: Math.min(TOKENS - 1, c.token + 1) }));
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      setHoverCell((c) => ({ ...c, token: Math.max(0, c.token - 1) }));
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setHoverCell((c) => ({ ...c, layer: Math.min(LAYERS - 1, c.layer + 1) }));
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setHoverCell((c) => ({ ...c, layer: Math.max(0, c.layer - 1) }));
+    }
+  };
+
   const activeVal = cellValue(hoverCell.layer, hoverCell.token, mode);
 
   return (
@@ -148,7 +164,7 @@ export default function InterpretabilityCanvas({ copy, theme }) {
             aria-pressed={mode === 'intervention'}
             className={`min-h-[30px] rounded-full px-3 font-medium transition-colors ${
               mode === 'intervention'
-                ? 'bg-[var(--accent)] text-[#0C0E11] font-semibold'
+                ? 'bg-[var(--accent)] font-semibold text-[#0C0E11]'
                 : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
             }`}
           >
@@ -157,15 +173,39 @@ export default function InterpretabilityCanvas({ copy, theme }) {
         </div>
       </div>
 
+      {/* Explicit scale & axis legend (WWDC22 110340: Design an effective chart) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-2 font-mono text-[10.5px] text-[var(--ink-secondary)]">
+        <span>Y: Transformer layers (L0–L7) · X: Token position</span>
+        <span className="inline-flex items-center gap-2">
+          <span>{mode === 'intervention' ? '-0.35' : '0.00'}</span>
+          <span
+            aria-hidden="true"
+            className="inline-block h-2 w-20 rounded-sm"
+            style={{
+              background:
+                mode === 'intervention'
+                  ? 'linear-gradient(90deg, rgba(158,166,178,0.4) 0%, rgba(158,166,178,0.08) 30%, var(--accent) 100%)'
+                  : 'linear-gradient(90deg, rgba(158,166,178,0.12) 0%, var(--ink) 100%)',
+            }}
+          />
+          <span>{mode === 'intervention' ? '+0.95 Δ' : '1.00'}</span>
+        </span>
+      </div>
+
       <canvas
         ref={canvasRef}
+        tabIndex={0}
         onMouseMove={handleMove}
+        onKeyDown={handleKeyDown}
         role="img"
         aria-label={copy.aria}
-        className="block h-[260px] w-full cursor-crosshair"
+        className="block h-[260px] w-full cursor-crosshair focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]"
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5 font-mono text-[11px] text-[var(--ink-secondary)]">
+      <div
+        aria-live="polite"
+        className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5 font-mono text-[11px] text-[var(--ink-secondary)]"
+      >
         <span>
           Layer <strong className="text-[var(--ink)]">L{hoverCell.layer}</strong>, token{' '}
           <strong className="text-[var(--ink)]">{TOKEN_LABELS[hoverCell.token]}</strong>:{' '}

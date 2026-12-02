@@ -45,7 +45,7 @@ export const CONTENT = {
       ],
       primaryCta: 'View projects',
       cvCta: 'Download CV',
-      emailCta: 'Send email',
+      emailCta: 'Email',
       portraitAlt: 'Black-and-white outdoor portrait of Alejandro Medina',
     },
     achievements: {
@@ -453,7 +453,7 @@ export const CONTENT = {
       ],
       primaryCta: 'Ver proyectos',
       cvCta: 'Descargar CV',
-      emailCta: 'Enviar correo',
+      emailCta: 'Correo',
       portraitAlt: 'Retrato en blanco y negro de Alejandro Medina en exterior',
     },
     achievements: {

@@ -6,7 +6,6 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
   const [open, setOpen] = useState(false);
 
   const navLinks = [
-    { href: '#work', label: copy.nav.work },
     { href: '#codeguardian', label: copy.nav.codeguardian },
     { href: '#biprism', label: copy.nav.biprism },
     { href: '#experience', label: copy.nav.experience },

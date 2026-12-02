@@ -118,7 +118,7 @@ export default function App() {
                   ))}
                 </ul>
 
-                <div className="mt-8 flex flex-wrap items-center gap-3">
+                <div className="mt-8 flex flex-wrap items-center gap-x-2.5 gap-y-2">
                   <a
                     href="#work"
                     className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full bg-[var(--ink)] px-5 text-sm font-semibold text-[var(--bg)] transition-opacity hover:opacity-90 active:scale-[0.98]"
@@ -137,7 +137,7 @@ export default function App() {
                   </a>
                   <a
                     href={LINKS.email}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap px-3 text-sm font-semibold text-[var(--accent)] underline-offset-4 hover:underline"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap px-2.5 text-sm font-semibold text-[var(--accent)] underline-offset-4 hover:underline"
                   >
                     <EnvelopeSimple size={16} />
                     {copy.hero.emailCta}
@@ -171,7 +171,7 @@ export default function App() {
                     width="380"
                     height="420"
                     loading="eager"
-                    className="block aspect-[4/4.35] w-full object-cover object-[center_22%]"
+                    className="block aspect-[4/4.35] w-full object-cover object-[center_22%] dark:brightness-[0.86] dark:contrast-[1.06]"
                   />
                 </div>
               </div>
