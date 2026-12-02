@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ShieldCheck, X } from '@phosphor-icons/react';
 import { LINKS } from '../data/content';
 
-export default function PrivacyModal({ copy, open, onClose }) {
+export default function PrivacyModal({ copy, open, preferencesEnabled, onTogglePreferences, onClose }) {
   useEffect(() => {
     if (!open) return undefined;
     const onKeyDown = (event) => {
@@ -62,6 +62,23 @@ export default function PrivacyModal({ copy, open, onClose }) {
                 </div>
               ))}
             </div>
+
+            <label className="mt-5 flex cursor-pointer items-start justify-between gap-4 rounded border border-[#DCDDD6] bg-[#F5F5F0] p-3.5">
+              <div>
+                <div className="text-xs font-semibold text-[#171A1D]">
+                  {copy.privacy.prefToggleLabel}
+                </div>
+                <p className="mt-0.5 text-xs leading-relaxed text-[#747B82]">
+                  {copy.privacy.prefToggleNote}
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={preferencesEnabled}
+                onChange={(e) => onTogglePreferences(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[#325EBA]"
+              />
+            </label>
 
             <div className="mt-6 flex items-center justify-between border-t border-[#DCDDD6] pt-4">
               <a
