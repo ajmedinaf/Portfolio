@@ -1,18 +1,15 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-    './index.html',
-    './src/**/*.{js,ts,jsx,tsx}',
-  ],
+  darkMode: 'class',
+  content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
-    fontFamily: {
-      sans: ['Satoshi'],
-      serif: ['Satoshi'],
-      mono: ['Satoshi'],
-    },
     extend: {
-      screens: {
-        xs: '475px',
+      fontFamily: {
+        sans: ['Satoshi', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+        mono: ['Cascadia Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
+      },
+      maxWidth: {
+        container: '1200px',
       },
     },
   },

@@ -1,7 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 48">
-  <g transform="rotate(-10 22 24)" stroke="#ffb15c" fill="#101720">
-    <path d="M17 6h10a11 11 0 0 1 11 11v10a15 15 0 0 1-15 15h-2A15 15 0 0 1 6 27V17A11 11 0 0 1 17 6Z" stroke-width="1.8"/>
-    <rect x="15" y="19" width="14" height="10" rx="5" stroke-width="1.3"/>
-    <g fill="#ffb15c" stroke="none"><circle cx="19.5" cy="24" r="1.5"/><circle cx="25.5" cy="24" r="1.5"/></g>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="12" fill="#090b0d"/>
+  <rect x="4" y="4" width="56" height="56" rx="9" fill="none" stroke="#252c35" stroke-width="1.5"/>
+  <text x="32" y="40" text-anchor="middle" font-family="Georgia, serif" font-size="23" fill="#f2f4f7" letter-spacing="1.5">AM</text>
 </svg>

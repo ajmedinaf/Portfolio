@@ -1,57 +1,40 @@
 {
   "name": "portfolio",
   "private": true,
-  "version": "0.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview",
-    "test": "node --test tests/navigation.test.mjs tests/render-budget.test.mjs tests/model-assets.test.mjs tests/graphics-profile.test.mjs tests/robot-pose.test.mjs",
-    "test:e2e": "playwright test"
+    "preview": "vite preview"
   },
   "dependencies": {
-    "@react-three/drei": "^10.7.9",
-    "@react-three/fiber": "^9.8.2",
-    "gsap": "^3.15.1",
+    "@phosphor-icons/react": "^2.1.7",
+    "motion": "^12.12.1",
     "react": "^19.1.1",
-    "react-dom": "^19.1.1",
-    "three": "^0.187.0"
+    "react-dom": "^19.1.1"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
-    "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.64.1",
+    "@eslint/js": "^9.26.0",
     "@types/react": "^19.1.16",
     "@types/react-dom": "^19.1.9",
-    "@vitejs/plugin-react": "^5.2.0",
+    "@vitejs/plugin-react": "^5.0.0",
     "autoprefixer": "^10.4.21",
-    "eslint": "^10.8.0",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.3",
-    "globals": "^17.8.0",
-    "postcss": "^8.5.23",
+    "eslint": "^9.26.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.20",
+    "globals": "^16.1.0",
+    "postcss": "^8.5.3",
     "tailwindcss": "^3.4.18",
-    "vite": "^7.3.6"
+    "vite": "^6.3.5"
   },
-  "description": "Portfolio profesional de Alejandro Medina, ingeniero de software con experiencia en backend, sistemas y calidad, orientado a IA aplicada y aplicaciones con LLM.",
+  "description": "Alejandro Medina — Software Engineer specializing in safety-critical systems, AI control, and deterministic verification.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/medinafdzz/Portfolio.git"
   },
-  "keywords": [
-    "portfolio",
-    "software-engineering",
-    "applied-ai",
-    "llm-applications",
-    "developer-tools",
-    "ci-cd"
-  ],
   "author": "Alejandro Medina",
   "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/medinafdzz/Portfolio/issues"
-  },
   "homepage": "https://medinafdzz.is-a.dev/"
 }

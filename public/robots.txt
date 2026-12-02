@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://medinafdzz.is-a.dev/sitemap.xml
