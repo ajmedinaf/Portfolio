@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Biprism: Causal Attribution and Sparse Feature Decomposition Protocol</title>
+    <title>Biprism: Internal-State Predictive Gains Across Three Preregistered Studies and Causal Interpretability Protocol</title>
     <meta
       name="description"
-      content="Master's thesis research protocol for Biprism: residual stream analysis, sparse autoencoders, and causal activation patching."
+      content="Full-length research report documenting Biprism's three preregistered H1 studies (TruthfulQA, PopQA, NQ-Open 8,000 rows), blind judge audits, meta-analysis, errata, and ongoing causal pilot."
     />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="stylesheet" href="/papers/ieee.css" />
@@ -18,10 +18,10 @@
         <div class="topbar-actions">
           <a class="topbar-pdf" href="/papers/biprism-causal-interpretability-protocol.pdf">Download PDF</a>
           <a
-            href="https://github.com/medinafdzz/Biprism/blob/main/docs/reproducibility.md"
+            href="https://github.com/medinafdzz/Biprism/blob/main/docs/validation/h1-study3-nqopen-result.md"
             target="_blank"
             rel="noopener noreferrer"
-            >Reproducibility protocol &nearr;</a
+            >Validation records &nearr;</a
           >
         </div>
       </div>
@@ -29,101 +29,145 @@
 
     <article class="paper">
       <header class="paper-header">
-        <h1>Biprism: Causal Attribution and Sparse Feature Decomposition Beyond Black-Box LLM Evaluation</h1>
+        <h1>Biprism: Internal-State Predictive Gains Across Three Preregistered Studies and Causal Interpretability Protocol</h1>
         <div class="authors">Alejandro Medina</div>
-        <div class="affiliation">Research Protocol (In Progress) &middot; M.Sc. in Artificial Intelligence</div>
-        <div class="email">amedinaf.it@gmail.com &middot; medinafdzz.is-a.dev &middot; 2026&ndash;2027</div>
+        <div class="affiliation">Research Report &amp; Ongoing Master&rsquo;s Thesis Protocol &middot; M.Sc. in Artificial Intelligence</div>
+        <div class="email">amedinaf.it@gmail.com &middot; medinafdzz.is-a.dev &middot; December 2026</div>
       </header>
 
       <div class="ieee-columns">
         <p class="abstract">
-          <span class="lead">Abstract&mdash;</span>Standard safety and reliability benchmarks
-          evaluate large language models solely through input&ndash;output behavior. Such black-box
-          evaluations cannot distinguish genuine internal reasoning from superficial heuristics or
-          fragile memorization. This research protocol formalizes the ongoing master&rsquo;s thesis
-          direction behind Biprism: pairing sparse autoencoder (SAE) feature decomposition with
-          causal activation patching across the transformer residual stream. We state the
-          mathematical formulation, planned intervention metrics, and dual-runtime reproducibility
-          protocol separating local specification from remote GPU execution. Note: this document is
-          an active research protocol; experimental results on target models are forthcoming and
-          not yet claimed.
+          <span class="lead">Abstract&mdash;</span>Black-box evaluations of large language models
+          (LLMs) observe only generated text and token probabilities, leaving open whether
+          intermediate hidden representations carry additional calibrated information about answer
+          correctness. This report presents the empirical evaluation of Hypothesis H1 across three
+          preregistered, commit-frozen studies developed within <strong>Biprism</strong>—TruthfulQA
+          (<code>h1-freeze-1</code>), PopQA (<code>h1-freeze-2</code>), and an independent
+          8,000-row held-out study on NQ-Open (<code>h1-freeze-3</code>, commit
+          <code>d5a7770</code>)—together with blind human judge audits, three negative controls,
+          post-hoc sensitivity checks, and the ongoing causal intervention protocol. Adding a
+          regularized layer-17 internal readout to an output-side predictor reduces Brier score by
+          0.02899 (95% CI [0.01170, 0.06062]) on TruthfulQA, 0.02130 ([0.00946, 0.04397]) on
+          PopQA, and 0.03072 ([0.02775, 0.03360]) on NQ-Open (7,994 graded rows, 92 random-block
+          groups), while all shuffled-label, random-feature, and metadata-only controls cluster
+          near zero. A preregistered fixed- and random-effects meta-analysis yields a pooled Brier
+          gain of 0.03043 ([0.02757, 0.03330], <em>Q</em> = 1.13, <em>I</em><sup>2</sup> = 0%),
+          meeting the preregistered <code>supported</code> criterion. We explicitly report key
+          limitations—including 96% weight concentration in Study 3, ~70% overlap with
+          question-state predictors, single-model/single-layer scope, and the strictly predictive
+          (non-causal) nature of H1—and specify the active causal pilot protocol.
         </p>
         <p class="keywords">
-          <span class="lead">Index Terms&mdash;</span>Mechanistic interpretability; sparse
-          autoencoders; causal activation patching; residual stream; AI safety evaluation; Biprism.
+          <span class="lead">Index Terms&mdash;</span>Mechanistic interpretability; epistemic
+          reliability; Brier score calibration; preregistered evaluation; meta-analysis; causal
+          activation patching; Biprism.
         </p>
 
-        <h2>I. Motivation &amp; Research Hypothesis</h2>
+        <h2>I. Introduction</h2>
         <p>
-          Two transformer models can achieve identical accuracy on a black-box benchmark while
-          relying on fundamentally different internal circuits—one generalizing robustly and the
-          other exploiting spurious prompt cues. When deployed in high-stakes or adversarial
-          contexts, behavioral test suites alone fail to expose latent failure mechanisms.
+          Standard reliability and safety benchmarks evaluate large language models solely through
+          input&ndash;output behavior. Yet two models—or two responses from the same model—can
+          exhibit similar surface confidence while relying on distinct internal states. Named after
+          the optical biprism, which overlaps two wavefronts so interference exposes properties of
+          light, <strong>Biprism</strong> [1] investigates whether measurements and controlled
+          interventions inside a transformer add verifiable reliability evidence beyond behavioral
+          baselines.
         </p>
         <p>
-          <em>Open Hypothesis:</em> Inspecting and causally intervening on intermediate
-          residual-stream features extracted via sparse autoencoders can surface safety-relevant
-          internal computations that remain invisible to output-only evaluation.
+          A disciplined research program must separate three distinct evidential tiers:
+          (1) <em>predictive association</em> on frozen held-out data, (2) <em>controlled causal
+          interventions</em> testing whether internal directions mediate behavior, and (3)
+          <em>safety assurance claims</em>. This report documents the completed, preregistered
+          evaluation of Tier 1 (<strong>Hypothesis H1</strong>: whether a layer-17 internal readout
+          improves Brier calibration over an output-side baseline across three independent QA
+          datasets) and specifies the active Tier 2 exploratory causal pilot initialized in commits
+          <code>fd395aa</code>&ndash;<code>6ab1502</code>.
         </p>
 
         <h2>II. Mathematical Formulation</h2>
-        <h3>A. Transformer Residual Stream Decomposition</h3>
+        <h3>A. Brier Score and Primary Paired Contrast</h3>
         <p>
-          Following the residual-stream view of decoder-only transformers [2], the hidden state
-          <strong>x</strong><sup>(&ell;)</sup> &isin; R<sup><em>d</em></sup> at layer &ell;
-          accumulates additive contributions from attention heads and MLP blocks:
+          For graded binary answer correctness <em>y</em><sub><em>i</em></sub> &isin; {0, 1} and
+          predicted correctness probability <em>p&#770;</em><sub><em>i</em></sub> &isin; [0, 1]
+          across <em>N</em> held-out examples, the proper scoring rule is the Brier score:
         </p>
 
         <div class="eq">
           <div class="eq-body">
-            <strong>x</strong><sup>(&ell;+1)</sup> =
-            <strong>x</strong><sup>(&ell;)</sup> +
-            Attn<sup>(&ell;)</sup>(LN(<strong>x</strong><sup>(&ell;)</sup>)) +
-            MLP<sup>(&ell;)</sup>(LN(<strong>x</strong><sup>(&ell;)</sup> + Attn<sup>(&ell;)</sup>))
+            <em>B</em>(<em>y</em>, <em>p&#770;</em>) =
+            <span class="frac"><span>1</span><span><em>N</em></span></span>
+            &sum;<sub><em>i</em>=1</sub><sup><em>N</em></sup>
+            (<em>p&#770;</em><sub><em>i</em></sub> &minus; <em>y</em><sub><em>i</em></sub>)<sup>2</sup>
           </div>
           <span class="eq-num">(1)</span>
         </div>
 
-        <h3>B. Sparse Autoencoder (SAE) Feature Decomposition</h3>
         <p>
-          Because individual neurons exhibit polysemanticity under superposition [3], Biprism plans
-          to project residual activations <strong>x</strong> &isin; R<sup><em>d</em></sup> into an
-          overcomplete sparse feature basis <strong>z</strong> &isin; R<sup><em>m</em></sup>
-          (<em>m</em> &gt; <em>d</em>):
+          Let <em>B</em><sub>out</sub> denote the held-out Brier score of the output-side baseline
+          predictor and <em>B</em><sub>fused</sub> denote the Brier score when the layer-17
+          internal readout is fused with output features. The primary contrast &Delta;<em>B</em> is
+          positive when the internal readout improves calibration:
         </p>
 
         <div class="eq">
           <div class="eq-body">
-            <strong>z</strong> = ReLU(<strong>W</strong><sub>enc</sub>(<strong>x</strong> &minus; <strong>b</strong><sub>pre</sub>) + <strong>b</strong><sub>enc</sub>),
-            &nbsp;
-            <strong>x&#770;</strong> = <strong>W</strong><sub>dec</sub><strong>z</strong> + <strong>b</strong><sub>pre</sub>
+            &Delta;<em>B</em> = <em>B</em><sub>out</sub> &minus; <em>B</em><sub>fused</sub>
           </div>
           <span class="eq-num">(2)</span>
         </div>
 
         <p>
-          trained under an L2 reconstruction plus L1 sparsity objective with penalty &lambda; &gt; 0:
+          All linear/logistic readouts use frozen L2 regularization penalties locked prior to
+          held-out evaluation (<code>frozen-nqopen.json</code>: &lambda;<sub>internal</sub> =
+          1000.0, &lambda;<sub>text</sub> = 1000.0, &lambda;<sub>question\_state</sub> = 1000.0,
+          &lambda;<sub>out</sub> = 1.0). Uncertainty is estimated via grouped paired bootstrap
+          (<em>B</em> = 10,000 resamples, seed 42) over independent block groups, requiring both a
+          smallest useful gain threshold &delta;<sub>min</sub> = 0.01 and negative-control lower
+          bounds at or below zero.
+        </p>
+
+        <h3>B. Preregistered Three-Study Meta-Analysis</h3>
+        <p>
+          Prior to running Study 3, the combination rule was fixed in commit <code>a11e976</code>
+          using inverse-variance fixed effects and DerSimonian&ndash;Laird random effects across
+          studies <em>j</em> &isin; {1, 2, 3}, with standard errors approximated from 95%
+          bootstrap intervals as <em>s</em><sub><em>j</em></sub> = (CI<sub>high,<em>j</em></sub>
+          &minus; CI<sub>low,<em>j</em></sub>) / 3.92 and weights
+          <em>w</em><sub><em>j</em></sub> = 1 / <em>s</em><sub><em>j</em></sub><sup>2</sup>:
+        </p>
+
+        <div class="eq">
+          <div class="eq-body">
+            &Delta;<em>B&#770;</em><sub>pool</sub> =
+            <span class="frac">
+              <span>&sum;<sub><em>j</em></sub> <em>w</em><sub><em>j</em></sub> &Delta;<em>B</em><sub><em>j</em></sub></span>
+              <span>&sum;<sub><em>j</em></sub> <em>w</em><sub><em>j</em></sub></span>
+            </span>,
+            &nbsp;
+            <em>Q</em> = &sum;<sub><em>j</em></sub> <em>w</em><sub><em>j</em></sub>(&Delta;<em>B</em><sub><em>j</em></sub> &minus; &Delta;<em>B&#770;</em><sub>pool</sub>)<sup>2</sup>,
+            &nbsp;
+            <em>I</em><sup>2</sup> = max(0, <span class="frac"><span><em>Q</em> &minus; df</span><span><em>Q</em></span></span>)
+          </div>
+          <span class="eq-num">(3)</span>
+        </div>
+
+        <p>
+          The preregistered heterogeneity ceiling was <em>I</em><sup>2</sup><sub>max</sub> = 50%.
+        </p>
+
+        <h3>C. Planned Causal Attribution &amp; SAE Formulation (Tier 2)</h3>
+        <p>
+          Because predictive Brier gain does not establish causality, Biprism&rsquo;s ongoing
+          causal pilot and thesis protocol pair sparse autoencoder (SAE) decomposition [3] with
+          normalized causal activation patching [2], [4]:
         </p>
 
         <div class="eq">
           <div class="eq-body">
             <em>L</em><sub>SAE</sub>(<strong>x</strong>) =
             &parallel;<strong>x</strong> &minus; <strong>x&#770;</strong>&parallel;<sub>2</sub><sup>2</sup> +
-            &lambda; &parallel;<strong>z</strong>&parallel;<sub>1</sub>
-          </div>
-          <span class="eq-num">(3)</span>
-        </div>
-
-        <h3>C. Normalized Causal Patching Effect</h3>
-        <p>
-          To test whether an activation at layer &ell; and token position <em>t</em> is causally
-          necessary rather than merely correlated, we measure normalized logit-difference recovery
-          between a clean prompt <em>p</em><sub>clean</sub> and a corrupted counterfactual
-          <em>p</em><sub>corrupt</sub>:
-        </p>
-
-        <div class="eq">
-          <div class="eq-body">
+            &lambda;&parallel;<strong>z</strong>&parallel;<sub>1</sub>,
+            &nbsp;
             &Delta;<sub>patch</sub>(&ell;, <em>t</em>) =
             <span class="frac">
               <span>LD(patched<sub>&ell;,<em>t</em></sub>) &minus; LD(<em>p</em><sub>corrupt</sub>)</span>
@@ -133,126 +177,364 @@
           <span class="eq-num">(4)</span>
         </div>
 
+        <h2>III. Preregistration, Freezing, and Blind Judge Audits</h2>
         <p>
-          where LD(<em>p</em>) = logit(<em>y</em><sub>target</sub> | <em>p</em>) &minus;
-          logit(<em>y</em><sub>foil</sub> | <em>p</em>). Values near 1.0 indicate strong causal
-          restoration; values near 0.0 indicate causal irrelevance.
+          To prevent silent overfitting to held-out splits, Biprism enforces a strict commit-freeze
+          protocol (<code>761ad2d</code>, <code>f558e33</code>, <code>d5a7770</code>): evaluation
+          generation is locked behind a Git freeze tag before any held-out grading occurs, block
+          assignments in NQ-Open are hashed deterministically so groups are independent of the
+          seeded draw, and raw dataset files remain outside the repository while SHA-256 checksums
+          are committed for verification.
         </p>
-
-        <figure class="span-all">
-          <svg viewBox="0 0 720 156" role="img" aria-label="Biprism planned causal attribution pipeline">
-            <rect x="0" y="0" width="720" height="156" fill="#ffffff" stroke="#111111" stroke-width="0.7" />
-            <text x="12" y="18" fill="#000" font-family="Times New Roman, serif" font-size="9.5" font-weight="700">
-              Planned Causal Attribution Pipeline (Clean / Corrupt Activation Patching + SAE)
-            </text>
-
-            <rect x="14" y="34" width="136" height="44" fill="#eef3fc" stroke="#1c4496" stroke-width="0.7" />
-            <text x="22" y="52" fill="#1c4496" font-family="Courier New, monospace" font-size="8" font-weight="700">Clean p_clean</text>
-            <text x="22" y="66" fill="#222" font-family="Times New Roman, serif" font-size="8">Cache x^(l, t) states</text>
-
-            <rect x="14" y="96" width="136" height="44" fill="#fceeee" stroke="#9b1c26" stroke-width="0.7" />
-            <text x="22" y="114" fill="#9b1c26" font-family="Courier New, monospace" font-size="8" font-weight="700">Corrupt p_corrupt</text>
-            <text x="22" y="128" fill="#222" font-family="Times New Roman, serif" font-size="8">Counterfactual pass</text>
-
-            <line x1="150" y1="56" x2="202" y2="82" stroke="#1c4496" stroke-width="0.9" />
-            <line x1="150" y1="118" x2="202" y2="92" stroke="#9b1c26" stroke-width="0.9" />
-
-            <rect x="204" y="56" width="156" height="62" fill="#fdf8ec" stroke="#8a5a00" stroke-width="0.7" />
-            <text x="214" y="75" fill="#8a5a00" font-family="Courier New, monospace" font-size="8.2" font-weight="700">Patch / SAE Ablation</text>
-            <text x="214" y="90" fill="#111" font-family="Times New Roman, serif" font-size="8.2">Replace x^(l, t) or z_i</text>
-            <text x="214" y="104" fill="#444" font-family="Courier New, monospace" font-size="7.5">Sweep L0..L_max</text>
-
-            <line x1="360" y1="87" x2="398" y2="87" stroke="#1c4496" stroke-width="1" />
-            <polygon points="398,83 406,87 398,91" fill="#1c4496" />
-
-            <rect x="408" y="56" width="144" height="62" fill="#fafafa" stroke="#333" stroke-width="0.7" />
-            <text x="418" y="75" fill="#000" font-family="Times New Roman, serif" font-size="8.5" font-weight="700">Logit-Diff Recovery</text>
-            <text x="418" y="91" fill="#1c4496" font-family="Courier New, monospace" font-size="8">&Delta;_patch(l, t) &isin; R</text>
-            <text x="418" y="105" fill="#444" font-family="Times New Roman, serif" font-size="8">vs. random baseline</text>
-
-            <line x1="552" y1="87" x2="582" y2="87" stroke="#1f7a53" stroke-width="1" />
-            <polygon points="582,83 590,87 582,91" fill="#1f7a53" />
-
-            <rect x="592" y="56" width="114" height="62" fill="#ebf6f0" stroke="#1f7a53" stroke-width="0.7" />
-            <text x="602" y="75" fill="#1f7a53" font-family="Times New Roman, serif" font-size="8.5" font-weight="700">Causal Map</text>
-            <text x="602" y="90" fill="#111" font-family="Times New Roman, serif" font-size="8">Layer &times; Token</text>
-            <text x="602" y="104" fill="#444" font-family="Courier New, monospace" font-size="7.5">Seeded + repro</text>
-          </svg>
-          <figcaption>
-            Fig. 1. Planned Biprism causal attribution pipeline pairing clean/corrupt activation
-            patching with sparse autoencoder feature interventions.
-          </figcaption>
-        </figure>
-
-        <h2>III. Implementation Status &amp; Reproducibility</h2>
         <p>
-          To keep research claims strictly separated from completed engineering, Table I records
-          what is implemented today in the Biprism repository versus planned thesis milestones.
+          Before running Studies 2 and 3, the author conducted blind human audits on 40
+          development rows each (seed 43, drawn from 1,500-row dev draws), keeping the unblinded
+          judge/rule key hidden until human labels were hashed and sealed (Table I). In both
+          audits, the local judge substantially outperformed the string-alias rule grader
+          (PopQA &kappa; = 0.8813 vs. 0.6575; NQ-Open binary &kappa; = 0.8690 vs. 0.5600), and
+          was retained as preregistered.
         </p>
 
         <div class="span-all">
           <table>
-            <caption>Table I &mdash; Biprism Current Scope vs. Planned Experimental Milestones</caption>
+            <caption>Table I &mdash; Blind Human Development Audits of Local Judge vs. Alias Rule Grader (n = 40 Each, Seed 43)</caption>
             <thead>
               <tr>
-                <th>Stage</th>
-                <th>Status</th>
-                <th>Artifact / Verification Target</th>
+                <th>Dataset Audit</th>
+                <th>Author Blind Labels</th>
+                <th>Judge Agreement (Cohen&rsquo;s &kappa;)</th>
+                <th>Alias Rule Agreement (&kappa;)</th>
+                <th>Sealed Checksum (Blank / Key SHA-256 Prefix)</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>Repository &amp; dual-runtime layout</td>
-                <td>Implemented today</td>
-                <td>Separated local CPU dev environment (<code>uv</code>, <code>ruff</code>) and remote GPU research profile.</td>
+                <td><strong>PopQA</strong><br />(<code>popqa-judge-audit-dev.md</code>)</td>
+                <td>11 correct, 29 incorrect (7 groups)</td>
+                <td><strong>38 / 40 (95.0%, &kappa; = 0.8813)</strong></td>
+                <td>35 / 40 (87.5%, &kappa; = 0.6575; 4 misses in <code>religion</code>)</td>
+                <td><code>88146172</code> / <code>be48775f</code></td>
               </tr>
               <tr>
-                <td>Reproducibility specification</td>
-                <td>Implemented today</td>
-                <td>Deterministic seed policy, prompt-pair schema, and artifact logging in <code>docs/reproducibility.md</code>.</td>
+                <td><strong>NQ-Open (Binary)</strong><br />(<code>nqopen-judge-audit-dev.md</code>)</td>
+                <td>12 correct, 21 incorrect (7 ambiguous excluded)</td>
+                <td><strong>31 / 33 (93.94%, &kappa; = 0.8690)</strong></td>
+                <td>27 / 33 (81.82%, &kappa; = 0.5600)</td>
+                <td><code>534246f9</code> / <code>4d7b3b6c</code></td>
               </tr>
               <tr>
-                <td>Residual-stream patching sweeps</td>
-                <td>Planned (M.Sc. thesis)</td>
-                <td>Open-weight transformer sweeps computing &Delta;<sub>patch</sub>(&ell;, <em>t</em>) with randomized baselines.</td>
-              </tr>
-              <tr>
-                <td>SAE feature steering &amp; ablation</td>
-                <td>Planned (M.Sc. thesis)</td>
-                <td>Sparse feature selectivity, reconstruction fidelity, and causal faithfulness benchmarks.</td>
+                <td><strong>NQ-Open (All 40, Amb.=Inc.)</strong></td>
+                <td>40 rows (ambiguous counted incorrect)</td>
+                <td>33 / 40 (82.5%, &kappa; = 0.628)</td>
+                <td>33 / 40 (82.5%, &kappa; = 0.527)</td>
+                <td>Labelled: <code>5d038ba6</code></td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <h2>IV. Planned Validation Criteria</h2>
+        <h2>IV. Three-Study Empirical Results</h2>
         <p>
-          Every future Biprism experiment must report: (1) exact model revision and quantization,
-          (2) random-baseline controls alongside targeted patching interventions, (3) sensitivity
-          to SAE sparsity penalty &lambda;, and (4) negative results where internal features fail to
-          predict output failures.
+          Study 3 evaluated 8,000 held-out NQ-Open rows frozen at tag <code>h1-freeze-3</code>
+          (commit <code>d5a7770</code>), with the layer-17 reader trained exclusively on 1,498
+          NQ-Open development rows. Six ambiguous rows were excluded, yielding 7,994 graded rows
+          (3,494 positives) across 92 hash-assigned random-block groups. Table II and Fig. 1 report
+          all three studies, their negative controls, and the preregistered combination.
+        </p>
+
+        <div class="span-all">
+          <table>
+            <caption>Table II &mdash; Primary Brier Contrasts (&Delta;B) and Negative Controls Across Three Preregistered Studies (95% Grouped Paired Bootstrap CI, B = 10,000)</caption>
+            <thead>
+              <tr>
+                <th>Study / Freeze Tag</th>
+                <th>Primary Gain (&Delta;<em>B</em>)</th>
+                <th>Shuffled Labels</th>
+                <th>Random Features</th>
+                <th>Metadata Only</th>
+                <th>Verdict</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Study 1: TruthfulQA</strong><br />(<code>PRE-H1-002</code>, <code>h1-freeze-1</code>)</td>
+                <td><strong>+0.02899</strong><br />[0.01170, 0.06062]</td>
+                <td>&minus;0.00094<br />[&minus;0.00729, 0.00605]</td>
+                <td>+0.00019<br />[0.00005, 0.00049]</td>
+                <td>&minus;0.00032<br />[&minus;0.00082, 0.00044]</td>
+                <td>Positive gain</td>
+              </tr>
+              <tr>
+                <td><strong>Study 2: PopQA</strong><br />(<code>PRE-H1-003</code>, <code>h1-freeze-2</code>)</td>
+                <td><strong>+0.02130</strong><br />[0.00946, 0.04397]</td>
+                <td>&minus;0.00152<br />[&minus;0.00733, 0.00190]</td>
+                <td>&minus;0.00056<br />[&minus;0.00198, 0.00097]</td>
+                <td>&minus;0.00165<br />[&minus;0.00391, 0.00073]</td>
+                <td>Positive gain</td>
+              </tr>
+              <tr>
+                <td><strong>Study 3: NQ-Open</strong><br />(<code>h1-freeze-3</code>, 7,994 rows)</td>
+                <td><strong>+0.03072</strong><br />[0.02775, 0.03360]</td>
+                <td>+0.00014<br />[&minus;0.00003, 0.00031]</td>
+                <td>&minus;0.00030<br />[&minus;0.00055, &minus;0.00005]</td>
+                <td>&minus;0.00027<br />[&minus;0.00062, 0.00008]</td>
+                <td><code>supported</code></td>
+              </tr>
+              <tr>
+                <td><strong>Combined Meta-Analysis</strong><br />(Fixed &amp; DL Random, &tau;<sup>2</sup> = 0)</td>
+                <td><strong>+0.03043</strong><br />[0.02757, 0.03330]</td>
+                <td colspan="3"><em>Q</em> = 1.13 (df = 2), <em>I</em><sup>2</sup> = 0% (&le; 50%); all pooled control lower bounds &le; 0</td>
+                <td><strong><code>supported</code></strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="span-all">
+          <svg viewBox="0 0 720 198" role="img" aria-label="Forest plot of H1 Brier score gains across TruthfulQA, PopQA, NQ-Open, and pooled meta-analysis">
+            <rect x="0" y="0" width="720" height="198" fill="#ffffff" stroke="#111111" stroke-width="0.7" />
+            <text x="12" y="17" fill="#000" font-family="Times New Roman, serif" font-size="9.5" font-weight="700">
+              (a) Forest Plot: Primary Brier Gain &Delta;B (95% CI) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (b) NQ-Open Readout vs. Controls &amp; Secondary
+            </text>
+
+            <!-- Left plot: Forest plot (x: 0.00 at 150, 0.065 at 390 -> scale = 3692 px/unit) -->
+            <line x1="150" y1="28" x2="150" y2="164" stroke="#000" stroke-width="0.8" />
+            <!-- Threshold delta_min = 0.01 -> x = 150 + 36.9 = 187 -->
+            <line x1="187" y1="28" x2="187" y2="164" stroke="#8a5a00" stroke-dasharray="3 2" stroke-width="0.9" />
+            <text x="189" y="38" fill="#8a5a00" font-family="Courier New, monospace" font-size="7.2">min=0.01</text>
+
+            <!-- Grid -->
+            <line x1="224" y1="28" x2="224" y2="164" stroke="#eee" />
+            <line x1="298" y1="28" x2="298" y2="164" stroke="#eee" />
+            <line x1="372" y1="28" x2="372" y2="164" stroke="#eee" />
+
+            <!-- Study 1: 0.02899 [0.0117, 0.06062] -> x=257 [193, 374] -->
+            <text x="144" y="60" text-anchor="end" fill="#000" font-family="Times New Roman, serif" font-size="8.2">Study 1: TruthfulQA</text>
+            <line x1="193" y1="57" x2="374" y2="57" stroke="#1c4496" stroke-width="1.2" />
+            <rect x="254" y="54" width="6" height="6" fill="#1c4496" />
+
+            <!-- Study 2: 0.02130 [0.00946, 0.04397] -> x=229 [185, 312] -->
+            <text x="144" y="90" text-anchor="end" fill="#000" font-family="Times New Roman, serif" font-size="8.2">Study 2: PopQA</text>
+            <line x1="185" y1="87" x2="312" y2="87" stroke="#1c4496" stroke-width="1.2" />
+            <rect x="226" y="84" width="6" height="6" fill="#1c4496" />
+
+            <!-- Study 3: 0.03072 [0.02775, 0.03360] -> x=263 [252, 274] -->
+            <text x="144" y="120" text-anchor="end" fill="#000" font-family="Times New Roman, serif" font-size="8.2">Study 3: NQ-Open</text>
+            <line x1="252" y1="117" x2="274" y2="117" stroke="#1c4496" stroke-width="1.6" />
+            <rect x="259" y="113" width="8" height="8" fill="#1c4496" />
+            <text x="279" y="120" fill="#1c4496" font-family="Courier New, monospace" font-size="7.4">0.0307 (96% wt)</text>
+
+            <!-- Pooled diamond: 0.03043 [0.02757, 0.03330] -> x=262 [252, 273] -->
+            <line x1="30" y1="136" x2="392" y2="136" stroke="#ccc" stroke-width="0.6" />
+            <text x="144" y="153" text-anchor="end" fill="#000" font-family="Times New Roman, serif" font-size="8.5" font-weight="700">Pooled (I² = 0%)</text>
+            <polygon points="252,150 262,144 273,150 262,156" fill="#1f7a53" />
+            <text x="279" y="153" fill="#1f7a53" font-family="Courier New, monospace" font-size="7.6" font-weight="700">0.0304 [0.028, 0.033]</text>
+
+            <text x="146" y="177" fill="#444" font-family="Courier New, monospace" font-size="7.2">0.00</text>
+            <text x="218" y="177" fill="#444" font-family="Courier New, monospace" font-size="7.2">0.02</text>
+            <text x="292" y="177" fill="#444" font-family="Courier New, monospace" font-size="7.2">0.04</text>
+            <text x="366" y="177" fill="#444" font-family="Courier New, monospace" font-size="7.2">0.06</text>
+            <text x="260" y="190" text-anchor="middle" fill="#444" font-family="Times New Roman, serif" font-size="7.5">Brier Reduction &Delta;B (higher = better calibration)</text>
+
+            <!-- Divider -->
+            <line x1="414" y1="24" x2="414" y2="190" stroke="#cccccc" stroke-width="0.7" />
+
+            <!-- Right plot: NQ-Open Primary vs Secondary vs Controls (0 at 518, scale 5000 px/unit) -->
+            <line x1="518" y1="30" x2="518" y2="164" stroke="#000" stroke-width="0.8" />
+            <text x="512" y="50" text-anchor="end" fill="#000" font-family="Times New Roman, serif" font-size="8">Layer-17 Primary</text>
+            <rect x="518" y="41" width="154" height="12" fill="#1c4496" />
+            <text x="676" y="50" fill="#1c4496" font-family="Courier New, monospace" font-size="7.4" font-weight="700">+0.0307</text>
+
+            <text x="512" y="76" text-anchor="end" fill="#000" font-family="Times New Roman, serif" font-size="8">Beyond Q-State</text>
+            <rect x="518" y="67" width="48" height="12" fill="#7aa0e2" stroke="#1c4496" stroke-width="0.6" />
+            <text x="571" y="76" fill="#000" font-family="Courier New, monospace" font-size="7.4">+0.0097</text>
+
+            <text x="512" y="106" text-anchor="end" fill="#444" font-family="Times New Roman, serif" font-size="8">Shuffled labels</text>
+            <rect x="518" y="97" width="2" height="10" fill="#888" />
+            <text x="524" y="106" fill="#444" font-family="Courier New, monospace" font-size="7.2">+0.00014</text>
+
+            <text x="512" y="130" text-anchor="end" fill="#444" font-family="Times New Roman, serif" font-size="8">Random features</text>
+            <rect x="516" y="121" width="2" height="10" fill="#9b1c26" />
+            <text x="524" y="130" fill="#444" font-family="Courier New, monospace" font-size="7.2">-0.00030</text>
+
+            <text x="512" y="154" text-anchor="end" fill="#444" font-family="Times New Roman, serif" font-size="8">Metadata only</text>
+            <rect x="516" y="145" width="2" height="10" fill="#9b1c26" />
+            <text x="524" y="154" fill="#444" font-family="Courier New, monospace" font-size="7.2">-0.00027</text>
+
+            <text x="515" y="177" fill="#444" font-family="Courier New, monospace" font-size="7.2">0</text>
+            <text x="564" y="177" fill="#444" font-family="Courier New, monospace" font-size="7.2">0.01</text>
+            <text x="614" y="177" fill="#444" font-family="Courier New, monospace" font-size="7.2">0.02</text>
+            <text x="664" y="177" fill="#444" font-family="Courier New, monospace" font-size="7.2">0.03</text>
+          </svg>
+          <figcaption>
+            Fig. 1. (a) Preregistered three-study forest plot showing primary Brier reductions and
+            95% grouped paired bootstrap intervals against the smallest useful gain threshold
+            (0.01). (b) NQ-Open primary gain (+0.03072), secondary gain beyond output plus
+            question-state (+0.00968), and three near-zero negative controls.
+          </figcaption>
+        </figure>
+
+        <h3>A. Secondary Contrast: Question-State Overlap</h3>
+        <p>
+          Crucially, the preregistered secondary contrast on NQ-Open—measuring Brier reduction of
+          the fused model relative to an output-plus-question-state predictor—equals
+          <strong>+0.00968</strong> (95% CI [0.00713, 0.01214]). This reveals that roughly 70% of
+          the headline layer-17 gain is already accessible from the pre-generation question state,
+          while approximately 30% represents incremental answer-side internal signal. Reporting
+          this decomposition prevents overinterpreting question difficulty as answer-time
+          introspection.
+        </p>
+
+        <h2>V. Errata and Post-Hoc Sensitivity Analysis</h2>
+        <p>
+          In accordance with transparent scientific reporting (commit <code>e51cc7c</code>), two
+          post-evaluation observations are appended without modifying frozen artifacts:
+        </p>
+        <ol>
+          <li>
+            <strong>Generation manifest string erratum:</strong> The evaluation manifest printed
+            the hard-coded label &ldquo;development questions&rdquo; despite executing on the
+            frozen evaluation split; the side, tag (<code>h1-freeze-3</code>), and commit hash
+            (<code>d5a7770</code>) were verified intact, and the string bug was fixed subsequently
+            with a regression test (<code>92758f3</code>).
+          </li>
+          <li>
+            <strong>Token-cap sensitivity:</strong> Exactly 20 of 8,000 NQ-Open evaluation answers
+            (0.25%) reached the frozen 48-token cap (judge: 15 incorrect, 5 correct). In an
+            exploratory post-hoc sensitivity excluding those 20 rows, the primary contrast is
+            0.03088 (95% CI [0.02793, 0.03375]) and all control lower bounds remain at or below
+            zero.
+          </li>
+        </ol>
+
+        <h2>VI. Ongoing Causal Pilot and Reproducibility Architecture</h2>
+        <p>
+          To test whether predictive directions are causally operative rather than epiphenomenal,
+          Biprism has initialized an exploratory causal pilot (commits <code>fd395aa</code>,
+          <code>270e75e</code>, <code>6ab1502</code>) with settings and decision rules fixed prior
+          to execution. Fig. 2 illustrates the planned intervention pipeline. Development checks
+          (Python 3.12, <code>uv.lock</code>, <code>ruff</code>, <code>pytest</code>) remain
+          strictly decoupled from accelerator research runtimes (CUDA, ROCm, MPS) so code quality
+          is continuously verified across Windows, Linux, and Apple Silicon without committing
+          weights or raw datasets [5].
+        </p>
+
+        <figure class="span-all">
+          <svg viewBox="0 0 720 148" role="img" aria-label="Biprism planned causal activation patching and SAE pipeline">
+            <rect x="0" y="0" width="720" height="148" fill="#ffffff" stroke="#111111" stroke-width="0.7" />
+            <text x="12" y="17" fill="#000" font-family="Times New Roman, serif" font-size="9.5" font-weight="700">
+              Tier-2 Exploratory Causal Pilot &amp; SAE Intervention Protocol (In Progress)
+            </text>
+
+            <rect x="14" y="32" width="136" height="42" fill="#eef3fc" stroke="#1c4496" stroke-width="0.7" />
+            <text x="22" y="49" fill="#1c4496" font-family="Courier New, monospace" font-size="8" font-weight="700">Clean p_clean</text>
+            <text x="22" y="63" fill="#222" font-family="Times New Roman, serif" font-size="8">Cache layer-l states</text>
+
+            <rect x="14" y="92" width="136" height="42" fill="#fceeee" stroke="#9b1c26" stroke-width="0.7" />
+            <text x="22" y="109" fill="#9b1c26" font-family="Courier New, monospace" font-size="8" font-weight="700">Corrupt p_corrupt</text>
+            <text x="22" y="123" fill="#222" font-family="Times New Roman, serif" font-size="8">Counterfactual pass</text>
+
+            <line x1="150" y1="53" x2="202" y2="79" stroke="#1c4496" stroke-width="0.9" />
+            <line x1="150" y1="113" x2="202" y2="89" stroke="#9b1c26" stroke-width="0.9" />
+
+            <rect x="204" y="54" width="156" height="60" fill="#fdf8ec" stroke="#8a5a00" stroke-width="0.7" />
+            <text x="214" y="72" fill="#8a5a00" font-family="Courier New, monospace" font-size="8.2" font-weight="700">Direction / SAE Patch</text>
+            <text x="214" y="87" fill="#111" font-family="Times New Roman, serif" font-size="8.2">Intervene on x^(l, t) or z_i</text>
+            <text x="214" y="101" fill="#444" font-family="Courier New, monospace" font-size="7.4">Pre-set causal decision rule</text>
+
+            <line x1="360" y1="84" x2="398" y2="84" stroke="#1c4496" stroke-width="1" />
+            <polygon points="398,80 406,84 398,88" fill="#1c4496" />
+
+            <rect x="408" y="54" width="144" height="60" fill="#fafafa" stroke="#333" stroke-width="0.7" />
+            <text x="418" y="72" fill="#000" font-family="Times New Roman, serif" font-size="8.5" font-weight="700">Effect vs. Controls</text>
+            <text x="418" y="88" fill="#1c4496" font-family="Courier New, monospace" font-size="8">&Delta;_patch(l, t) &isin; R</text>
+            <text x="418" y="102" fill="#444" font-family="Times New Roman, serif" font-size="8">Random-direction control</text>
+
+            <line x1="552" y1="84" x2="582" y2="84" stroke="#1f7a53" stroke-width="1" />
+            <polygon points="582,80 590,84 582,88" fill="#1f7a53" />
+
+            <rect x="592" y="54" width="114" height="60" fill="#ebf6f0" stroke="#1f7a53" stroke-width="0.7" />
+            <text x="602" y="72" fill="#1f7a53" font-family="Times New Roman, serif" font-size="8.5" font-weight="700">Frozen Audit</text>
+            <text x="602" y="87" fill="#111" font-family="Times New Roman, serif" font-size="8">SHA-256 + seeds</text>
+            <text x="602" y="101" fill="#444" font-family="Courier New, monospace" font-size="7.4">Results forthcoming</text>
+          </svg>
+          <figcaption>
+            Fig. 2. Biprism Tier-2 exploratory causal intervention pipeline separating targeted
+            activation/SAE patching from random-direction controls. Experimental results from the
+            causal pilot are forthcoming.
+          </figcaption>
+        </figure>
+
+        <h2>VII. Limitations and Threats to Validity</h2>
+        <ul>
+          <li>
+            <strong>Weight concentration:</strong> Because Study 3 has 7,994 graded rows, it
+            carries approximately 96% of the inverse-variance pooled weight.
+          </li>
+          <li>
+            <strong>No domain-shift grouping:</strong> NQ-Open groups are 92 hash-assigned random
+            blocks, testing statistical independence rather than out-of-domain generalization.
+          </li>
+          <li>
+            <strong>Question-state confound:</strong> Roughly 70% of the primary NQ-Open gain is
+            also available from the question-state predictor alone; only +0.00968 is uniquely
+            incremental beyond output plus question state.
+          </li>
+          <li>
+            <strong>Single-model, single-layer, same-model judge:</strong> All H1 results reflect
+            one model, one layer (layer 17), and a same-model local judge audited on 40 development
+            rows per study (wide agreement intervals).
+          </li>
+          <li>
+            <strong>Predictive, not causal:</strong> H1 establishes calibrated predictive gain
+            only; causal relevance remains an open empirical question under the Tier-2 pilot.
+          </li>
+        </ul>
+
+        <h2>VIII. Conclusion</h2>
+        <p>
+          Across three preregistered, commit-frozen studies spanning TruthfulQA, PopQA, and an
+          8,000-row NQ-Open held-out evaluation, adding a regularized layer-17 internal readout
+          consistently improves correctness Brier calibration over output-side predictors (pooled
+          &Delta;<em>B</em> = +0.03043, 95% CI [0.02757, 0.03330], <em>I</em><sup>2</sup> = 0%)
+          while all negative controls remain near zero. Documenting exact freeze tags, blind
+          judge audits, question-state overlap, and post-hoc errata establishes a rigorous
+          foundation for Biprism&rsquo;s ongoing causal intervention experiments.
         </p>
 
         <h2>References</h2>
         <ol class="refs">
           <li>
-            A. Medina, &ldquo;Biprism: Mechanistic Interpretability Research Repository &amp;
-            Reproducibility Protocol,&rdquo; GitHub, 2026. [Online]. Available:
+            A. Medina, &ldquo;Biprism: Mechanistic interpretability for safety assurance in large
+            language models,&rdquo; GitHub Repository, Dec. 2026. [Online]. Available:
             <a href="https://github.com/medinafdzz/Biprism">https://github.com/medinafdzz/Biprism</a>
           </li>
           <li>
-            N. Elhage et al., &ldquo;A Mathematical Framework for Transformer Circuits,&rdquo;
+            F. Zhang and N. Nanda, &ldquo;Towards best practices of activation patching in language
+            models: Metrics and methods,&rdquo; <em>arXiv preprint arXiv:2309.16042</em>, 2023.
+          </li>
+          <li>
+            T. Bricken et al., &ldquo;Towards monosemanticity: Decomposing language models with
+            dictionary learning,&rdquo; <em>Transformer Circuits Thread</em>, 2023.
+          </li>
+          <li>
+            N. Elhage et al., &ldquo;A mathematical framework for transformer circuits,&rdquo;
             <em>Transformer Circuits Thread</em>, 2021.
           </li>
           <li>
-            T. Bricken et al., &ldquo;Towards Monosemanticity: Decomposing Language Models With
-            Dictionary Learning,&rdquo; <em>Transformer Circuits Thread</em>, 2023.
+            A. Medina, &ldquo;H1 Study 3 (NQ-Open): Recorded result and three-study combination,&rdquo;
+            Biprism Validation Records, commit <code>29db74b</code>, Dec. 2026. [Online]. Available:
+            <a href="https://github.com/medinafdzz/Biprism/blob/main/docs/validation/h1-study3-nqopen-result.md"
+              >docs/validation/h1-study3-nqopen-result.md</a
+            >
           </li>
         </ol>
 
         <div class="doc-note">
-          Research Protocol RP-2026-03 (in progress, not peer-reviewed). Typeset following the
-          two-column academic layout of <code>latextemplates/ieee-enhanced</code>.
+          Research Report &amp; Protocol RP-2026-03 (preprint; not peer-reviewed). Typeset
+          following <code>latextemplates/ieee-enhanced</code>; all H1 statistics, SHA-256 digests,
+          and limitations are transcribed directly from frozen validation records in
+          <code>medinafdzz/Biprism</code>.
         </div>
       </div>
     </article>
