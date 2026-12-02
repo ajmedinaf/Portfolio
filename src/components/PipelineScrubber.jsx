@@ -6,14 +6,48 @@ gsap.registerPlugin(ScrollTrigger);
 
 const TOTAL_FRAMES = 120;
 
-function drawBlueprintFrame(canvas, progress) {
+function paletteFor(theme) {
+  if (theme === 'dark') {
+    return {
+      bg: '#13161B',
+      grid: '#1B2028',
+      headerBg: '#0C0E11',
+      border: '#262C35',
+      ink: '#F2F2ED',
+      muted: '#9EA6B2',
+      accent: '#6D98F0',
+      nodeIdle: '#161A20',
+      nodeActive: '#1A2029',
+      panelBg: '#0E1115',
+      badgeIdle: '#262C35',
+      badgeTextOnAccent: '#0C0E11',
+    };
+  }
+  return {
+    bg: '#FFFFFF',
+    grid: '#EFEFE9',
+    headerBg: '#F5F5F0',
+    border: '#DCDDD6',
+    ink: '#171A1D',
+    muted: '#565D65',
+    accent: '#325EBA',
+    nodeIdle: '#F5F5F0',
+    nodeActive: '#FFFFFF',
+    panelBg: '#F5F5F0',
+    badgeIdle: '#DCDDD6',
+    badgeTextOnAccent: '#FFFFFF',
+  };
+}
+
+function drawBlueprintFrame(canvas, progress, theme) {
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
+  const pal = paletteFor(theme);
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const cssW = canvas.clientWidth || 720;
-  const cssH = canvas.clientHeight || 420;
+  const cssH = canvas.clientHeight || 400;
   if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
     canvas.width = Math.round(cssW * dpr);
     canvas.height = Math.round(cssH * dpr);
@@ -28,14 +62,12 @@ function drawBlueprintFrame(canvas, progress) {
   const activeStage = Math.min(3, Math.floor(p * 4));
   const frameNum = Math.min(TOTAL_FRAMES, Math.max(1, Math.round(p * TOTAL_FRAMES)));
 
-  // Background
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = pal.bg;
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle technical coordinate grid
-  ctx.strokeStyle = '#EFEFE9';
+  ctx.strokeStyle = pal.grid;
   ctx.lineWidth = 1;
-  const step = 28;
+  const step = 32;
   for (let x = step; x < w; x += step) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
@@ -49,54 +81,51 @@ function drawBlueprintFrame(canvas, progress) {
     ctx.stroke();
   }
 
-  // Header metadata bar inside canvas
-  ctx.fillStyle = '#F5F5F0';
+  ctx.fillStyle = pal.headerBg;
   ctx.fillRect(0, 0, w, 34);
-  ctx.strokeStyle = '#DCDDD6';
+  ctx.strokeStyle = pal.border;
   ctx.beginPath();
   ctx.moveTo(0, 34);
   ctx.lineTo(w, 34);
   ctx.stroke();
 
-  ctx.fillStyle = '#171A1D';
+  ctx.fillStyle = pal.ink;
   ctx.font = '600 10.5px "Cascadia Mono", Consolas, monospace';
-  ctx.fillText('FIG. 01 · CODEGUARDIAN EXECUTION & ISOLATION PIPELINE', 16, 21);
+  ctx.fillText('CodeGuardian execution pipeline', 16, 21);
 
-  ctx.fillStyle = '#325EBA';
-  const counter = `FRAME ${String(frameNum).padStart(3, '0')} / ${TOTAL_FRAMES}  ·  STAGE 0${activeStage + 1}/04`;
+  ctx.fillStyle = pal.accent;
+  const counter = `Step ${activeStage + 1} of 4 · Frame ${String(frameNum).padStart(3, '0')}`;
   const cw = ctx.measureText(counter).width;
   ctx.fillText(counter, w - cw - 16, 21);
 
-  // Layout geometry for 4 nodes
-  const padX = Math.max(18, w * 0.045);
+  const padX = Math.max(18, w * 0.04);
   const gap = Math.max(12, w * 0.025);
   const nodeW = (w - padX * 2 - gap * 3) / 4;
-  const nodeH = 112;
-  const topY = 78;
+  const nodeH = 108;
+  const topY = 74;
 
   const nodes = [
-    { idx: '01', title: 'STATIC SCAN', sub1: 'OpenGrep / Sonar', sub2: 'Pinned Git HEAD', dashed: false },
-    { idx: '02', title: 'BOUNDED LLM', sub1: 'Ollama / OpenAI', sub2: 'No Write · No Exec', dashed: true },
-    { idx: '03', title: 'DOCKER SANDBOX', sub1: 'UID 10001 · No Net', sub2: 'Read-Only Root', dashed: false },
-    { idx: '04', title: 'HUMAN PROOF', sub1: '4,132 JUnit Tests', sub2: 'No Auto-Merge', dashed: false },
+    { idx: '01', title: 'Static scan', sub1: 'OpenGrep / Sonar', sub2: 'Pinned Git HEAD', dashed: false },
+    { idx: '02', title: 'Bounded LLM', sub1: 'Ollama / OpenAI', sub2: 'No write, no exec', dashed: true },
+    { idx: '03', title: 'Docker sandbox', sub1: 'UID 10001, no net', sub2: 'Read-only root', dashed: false },
+    { idx: '04', title: 'Human review', sub1: '4,132 JUnit tests', sub2: 'No auto-merge', dashed: false },
   ];
 
-  // Draw connecting arrows with animated cobalt progress
   for (let i = 0; i < 3; i++) {
     const x1 = padX + i * (nodeW + gap) + nodeW;
     const x2 = x1 + gap;
     const y = topY + nodeH / 2;
     const segProgress = Math.max(0, Math.min(1, (p - i * 0.25) / 0.25));
 
-    ctx.strokeStyle = '#DCDDD6';
-    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = pal.border;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.moveTo(x1, y);
     ctx.lineTo(x2, y);
     ctx.stroke();
 
     if (segProgress > 0) {
-      ctx.strokeStyle = '#325EBA';
+      ctx.strokeStyle = pal.accent;
       ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.moveTo(x1, y);
@@ -105,53 +134,45 @@ function drawBlueprintFrame(canvas, progress) {
     }
   }
 
-  // Draw 4 stage nodes
   nodes.forEach((node, i) => {
     const x = padX + i * (nodeW + gap);
     const stageStart = i * 0.25;
-    const localP = Math.max(0, Math.min(1, (p - stageStart) / 0.22));
     const isCurrent = i === activeStage;
     const isReached = p >= stageStart - 0.02;
 
-    const lift = isCurrent ? -4 * Math.sin(localP * Math.PI * 0.5) : 0;
-    const ny = topY + lift;
-
     ctx.save();
-    ctx.fillStyle = isCurrent ? '#FFFFFF' : isReached ? '#FAFBF9' : '#F5F5F0';
-    ctx.strokeStyle = isCurrent ? '#325EBA' : isReached ? '#171A1D' : '#DCDDD6';
-    ctx.lineWidth = isCurrent ? 2 : 1.25;
+    ctx.fillStyle = isCurrent ? pal.nodeActive : pal.nodeIdle;
+    ctx.strokeStyle = isCurrent ? pal.accent : isReached ? pal.ink : pal.border;
+    ctx.lineWidth = isCurrent ? 1.8 : 1.1;
     if (node.dashed) ctx.setLineDash([5, 4]);
     ctx.beginPath();
-    ctx.roundRect(x, ny, nodeW, nodeH, 6);
+    ctx.roundRect(x, topY, nodeW, nodeH, 6);
     ctx.fill();
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Stage index pill
-    ctx.fillStyle = isCurrent ? '#325EBA' : isReached ? '#171A1D' : '#DCDDD6';
-    ctx.fillRect(x + 12, ny + 12, 24, 16);
-    ctx.fillStyle = isReached || isCurrent ? '#FFFFFF' : '#747B82';
+    ctx.fillStyle = isCurrent ? pal.accent : isReached ? pal.ink : pal.badgeIdle;
+    ctx.fillRect(x + 12, topY + 12, 24, 16);
+    ctx.fillStyle = isCurrent ? pal.badgeTextOnAccent : isReached ? pal.bg : pal.muted;
     ctx.font = '700 9.5px "Cascadia Mono", Consolas, monospace';
-    ctx.fillText(node.idx, x + 17, ny + 23.5);
+    ctx.fillText(node.idx, x + 17, topY + 23.5);
 
-    // Titles
-    ctx.fillStyle = isReached || isCurrent ? '#171A1D' : '#747B82';
-    ctx.font = '700 11px "Satoshi", sans-serif';
-    ctx.fillText(node.title, x + 12, ny + 52, nodeW - 24);
+    ctx.fillStyle = isReached || isCurrent ? pal.ink : pal.muted;
+    ctx.font = '700 11.5px "Satoshi", sans-serif';
+    ctx.fillText(node.title, x + 12, topY + 52, nodeW - 24);
 
-    ctx.fillStyle = '#747B82';
+    ctx.fillStyle = pal.muted;
     ctx.font = '500 10px "Cascadia Mono", Consolas, monospace';
-    ctx.fillText(node.sub1, x + 12, ny + 74, nodeW - 24);
-    ctx.fillText(node.sub2, x + 12, ny + 92, nodeW - 24);
+    ctx.fillText(node.sub1, x + 12, topY + 72, nodeW - 24);
+    ctx.fillText(node.sub2, x + 12, topY + 89, nodeW - 24);
     ctx.restore();
   });
 
-  // Lower verification telemetry panel (interpolates per stage)
-  const panelY = topY + nodeH + 34;
-  const panelH = h - panelY - 22;
-  ctx.fillStyle = '#F5F5F0';
-  ctx.strokeStyle = '#DCDDD6';
-  ctx.lineWidth = 1.2;
+  const panelY = topY + nodeH + 30;
+  const panelH = h - panelY - 20;
+  ctx.fillStyle = pal.panelBg;
+  ctx.strokeStyle = pal.border;
+  ctx.lineWidth = 1.1;
   ctx.beginPath();
   ctx.roundRect(padX, panelY, w - padX * 2, panelH, 6);
   ctx.fill();
@@ -159,78 +180,88 @@ function drawBlueprintFrame(canvas, progress) {
 
   const stageSpecs = [
     {
-      label: 'STAGE 01 · DETERMINISTIC DETECTION & REVISION PINNING',
+      label: 'Step 1 · Deterministic detection and revision pinning',
       metrics: [
-        ['SCANNER', 'OpenGrep (offline rules) / SonarQube'],
-        ['REVISION', 'Isolated detached HEAD · hooks disabled'],
-        ['BOUNDARY', 'CodeGuardian pins exact file, line & AST scope'],
+        ['Scanner', 'OpenGrep offline rules (or optional SonarQube)'],
+        ['Revision', 'Isolated detached HEAD with Git hooks disabled'],
+        ['Boundary', 'CodeGuardian fixes exact file, line, and function scope'],
       ],
     },
     {
-      label: 'STAGE 02 · QUARANTINED LLM PATCH SYNTHESIS',
+      label: 'Step 2 · Quarantined patch synthesis',
       metrics: [
-        ['PRIVILEGES', 'Zero host write · Zero code execution'],
-        ['INFERENCE', 'Local Ollama (RAM/VRAM tiered) / opt-in OpenAI'],
-        ['STATIC GATE', 'AST & signature check → atomic review.json'],
+        ['Privileges', 'No host file writes and no code execution'],
+        ['Inference', 'Local Ollama (RAM/VRAM tiered) or opt-in OpenAI'],
+        ['Static gate', 'AST and signature checks before writing review.json'],
       ],
     },
     {
-      label: 'STAGE 03 · CREDENTIAL-FREE DOCKER VERIFICATION',
+      label: 'Step 3 · Credential-free Docker verification',
       metrics: [
-        ['ENV WIPE', 'del environment before spawning verify.py'],
-        ['SANDBOX', 'UID 10001 · --read-only · --network none · --cap-drop ALL'],
-        ['GATES', 'Clean baseline compile+tests required before candidate'],
+        ['Env wipe', 'API tokens cleared before spawning verify.py'],
+        ['Sandbox', 'UID 10001, read-only root, no network, cap-drop ALL'],
+        ['Baseline', 'Clean compile and test pass required before candidate'],
       ],
     },
     {
-      label: 'STAGE 04 · EMPIRICAL EVIDENCE & HUMAN APPROVAL',
+      label: 'Step 4 · Empirical proof and human acceptance',
       metrics: [
-        ['APACHE PROOF', '4,132 JUnit tests · 0 failures · 0 errors (offline)'],
-        ['REJECTIONS', '3 of 4 compiling patches failed JUnit → blocked'],
-        ['AUTHORITY', 'Original tree untouched · no auto-PR / auto-merge'],
+        ['Apache run', '4,132 JUnit tests passed with 0 failures offline'],
+        ['Rejections', '3 of 4 compiling batch patches failed tests and stopped'],
+        ['Control', 'Original checkout untouched; no automatic merges'],
       ],
     },
   ];
 
   const spec = stageSpecs[activeStage];
-  ctx.fillStyle = '#325EBA';
+  ctx.fillStyle = pal.accent;
   ctx.font = '700 10.5px "Cascadia Mono", Consolas, monospace';
   ctx.fillText(spec.label, padX + 16, panelY + 24);
 
-  // Animated progress bar inside telemetry panel
   const barX = padX + 16;
   const barY = panelY + 34;
   const barW = w - padX * 2 - 32;
-  ctx.fillStyle = '#DCDDD6';
-  ctx.fillRect(barX, barY, barW, 3);
-  ctx.fillStyle = '#325EBA';
-  ctx.fillRect(barX, barY, barW * p, 3);
+  ctx.fillStyle = pal.border;
+  ctx.fillRect(barX, barY, barW, 2.5);
+  ctx.fillStyle = pal.accent;
+  ctx.fillRect(barX, barY, barW * p, 2.5);
 
   spec.metrics.forEach(([k, v], idx) => {
     const ry = panelY + 62 + idx * 28;
     if (ry > panelY + panelH - 10) return;
-    ctx.fillStyle = '#747B82';
-    ctx.font = '700 10px "Cascadia Mono", Consolas, monospace';
+    ctx.fillStyle = pal.muted;
+    ctx.font = '600 10px "Cascadia Mono", Consolas, monospace';
     ctx.fillText(k, barX, ry);
-    ctx.fillStyle = '#171A1D';
+    ctx.fillStyle = pal.ink;
     ctx.font = '500 11.5px "Satoshi", sans-serif';
-    ctx.fillText(v, barX + 112, ry, barW - 116);
+    ctx.fillText(v, barX + 96, ry, barW - 100);
   });
 
   ctx.restore();
 }
 
-export default function PipelineScrubber({ stages, labels }) {
+export default function PipelineScrubber({ stages, labels, theme }) {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
   const progressRef = useRef(0.05);
+  const themeRef = useRef(theme);
   const [activeStage, setActiveStage] = useState(0);
 
   useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    drawBlueprintFrame(canvasRef.current, reduced ? 0.99 : progressRef.current);
+    themeRef.current = theme;
+    drawBlueprintFrame(canvasRef.current, progressRef.current, theme);
+  }, [theme]);
 
-    const onResize = () => drawBlueprintFrame(canvasRef.current, progressRef.current);
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      progressRef.current = 0.99;
+      drawBlueprintFrame(canvasRef.current, 0.99, themeRef.current);
+    } else {
+      drawBlueprintFrame(canvasRef.current, progressRef.current, themeRef.current);
+    }
+
+    const onResize = () => drawBlueprintFrame(canvasRef.current, progressRef.current, themeRef.current);
     window.addEventListener('resize', onResize);
 
     if (reduced || !containerRef.current) {
@@ -245,7 +276,7 @@ export default function PipelineScrubber({ stages, labels }) {
         scrub: 0.45,
         onUpdate: (self) => {
           progressRef.current = self.progress;
-          drawBlueprintFrame(canvasRef.current, self.progress);
+          drawBlueprintFrame(canvasRef.current, self.progress, themeRef.current);
           const nextStage = Math.min(3, Math.floor(self.progress * 4));
           setActiveStage((prev) => (prev === nextStage ? prev : nextStage));
         },
@@ -262,53 +293,51 @@ export default function PipelineScrubber({ stages, labels }) {
     const targetP = Math.min(0.98, index * 0.25 + 0.12);
     progressRef.current = targetP;
     setActiveStage(index);
-    drawBlueprintFrame(canvasRef.current, targetP);
+    drawBlueprintFrame(canvasRef.current, targetP, themeRef.current);
   };
 
   return (
     <div ref={containerRef} className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-      {/* Left progressive narrative chapters */}
-      <div className="space-y-4 lg:col-span-5 lg:py-4">
+      <div className="space-y-3 lg:col-span-5" role="tablist" aria-label="Verification stages">
         {stages.map((stage, index) => {
           const isActive = index === activeStage;
           return (
             <button
               key={stage.index}
               type="button"
+              role="tab"
+              aria-selected={isActive}
               onClick={() => jumpToStage(index)}
-              className={`block w-full rounded-md border p-5 text-left transition-all duration-200 ${
+              className={`block min-h-[44px] w-full rounded-md border p-4 text-left transition-colors ${
                 isActive
-                  ? 'border-[#325EBA] bg-white shadow-sm'
-                  : 'border-[#DCDDD6] bg-[#F5F5F0]/60 opacity-75 hover:opacity-100'
+                  ? 'border-[var(--accent)] bg-[var(--surface)]'
+                  : 'border-[var(--border)] bg-transparent hover:border-[var(--border-strong)] hover:bg-[var(--surface)]/50'
               }`}
             >
               <div className="flex items-center justify-between gap-2 font-mono text-xs">
-                <span className={isActive ? 'font-bold text-[#325EBA]' : 'text-[#747B82]'}>
+                <span className={isActive ? 'font-semibold text-[var(--accent)]' : 'text-[var(--ink-secondary)]'}>
                   {stage.index}
                 </span>
-                <span className="text-[11px] text-[#747B82]">{stage.tag}</span>
+                <span className="text-[11px] text-[var(--ink-secondary)]">{stage.tag}</span>
               </div>
-              <h3 className="mt-2 text-base font-bold text-[#171A1D]">{stage.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#747B82]">{stage.body}</p>
+              <h3 className="mt-1.5 text-base font-semibold text-[var(--ink)]">{stage.title}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">{stage.body}</p>
             </button>
           );
         })}
       </div>
 
-      {/* Right sticky Canvas frame scrubber (Apple-style) */}
       <div className="lg:col-span-7">
         <div className="lg:sticky lg:top-24">
-          <div className="overflow-hidden rounded-md border border-[#DCDDD6] bg-white">
+          <div className="overflow-hidden rounded-md border border-[var(--border)] bg-[var(--surface)]">
             <canvas
               ref={canvasRef}
-              className="block h-[360px] w-full sm:h-[400px]"
+              className="block h-[360px] w-full sm:h-[390px]"
+              role="img"
               aria-label={labels.canvasAria}
             />
           </div>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#747B82]">
-            <span>{labels.scrollHint}</span>
-            <span>CodeGuardian v1.0.0 · Apache Commons Compress 1.28.0</span>
-          </div>
+          <p className="mt-2.5 text-xs text-[var(--ink-secondary)]">{labels.scrollHint}</p>
         </div>
       </div>
     </div>

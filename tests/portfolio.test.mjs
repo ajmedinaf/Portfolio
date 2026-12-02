@@ -19,11 +19,17 @@ test('bilingual content parity between EN and ES', () => {
   assert.equal(CONTENT.en.writing.items.length, CONTENT.es.writing.items.length);
 });
 
-test('hero remains independent of employer, university, awards, and project metrics', () => {
+test('hero stays independent and restrained (max 3 focus areas, no employer/awards/metrics)', () => {
   for (const lang of ['en', 'es']) {
+    assert.ok(CONTENT[lang].hero.focusAreas.length <= 3, `Too many focus areas in ${lang}`);
     const heroBlob = JSON.stringify(CONTENT[lang].hero);
-    assert.doesNotMatch(heroBlob, /Indra|ATM|Oviedo|UAX|9[.,]82|4[.,]132|Cátedra/i);
+    assert.doesNotMatch(heroBlob, /Indra|ATM|Oviedo|UAX|9[.,]82|4[.,]132|Cátedra|we can trust/i);
   }
+});
+
+test('dark mode is default in index.html', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert.match(html, /<html[^>]+class="dark"/);
 });
 
 test('all referenced local public assets exist', () => {

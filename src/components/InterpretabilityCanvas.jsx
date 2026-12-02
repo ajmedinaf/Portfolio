@@ -4,7 +4,6 @@ const LAYERS = 8;
 const TOKENS = 12;
 const TOKEN_LABELS = ['<bos>', 'def', 'verify', '(', 'patch', ')', ':', 'run', 'docker', '--no-net', 'assert', 'pass'];
 
-// Deterministic illustrative activation values for baseline vs causal patching delta
 function cellValue(layer, token, mode) {
   const base =
     0.18 +
@@ -13,14 +12,13 @@ function cellValue(layer, token, mode) {
     0.08 * Math.sin(layer * 1.7 + token * 0.9);
   const clampedBase = Math.max(0.05, Math.min(0.95, base));
   if (mode === 'baseline') return clampedBase;
-  // Causal intervention delta highlights safety-relevant circuit at layers 4-6, tokens 7-10
   const circuit =
     0.88 * Math.exp(-((layer - 5.0) ** 2) / 2.2) * Math.exp(-((token - 8.8) ** 2) / 3.6) -
     0.18 * Math.exp(-((layer - 1.5) ** 2) / 2.0) * Math.exp(-((token - 2.0) ** 2) / 3.0);
   return Math.max(-0.35, Math.min(0.95, circuit));
 }
 
-export default function InterpretabilityCanvas({ copy }) {
+export default function InterpretabilityCanvas({ copy, theme }) {
   const canvasRef = useRef(null);
   const [mode, setMode] = useState('intervention');
   const [hoverCell, setHoverCell] = useState({ layer: 5, token: 9 });
@@ -31,20 +29,22 @@ export default function InterpretabilityCanvas({ copy }) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const isDark = theme === 'dark';
+
     const draw = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = canvas.clientWidth || 640;
-      const h = canvas.clientHeight || 270;
+      const h = canvas.clientHeight || 260;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.save();
       ctx.scale(dpr, dpr);
 
-      ctx.fillStyle = '#FFFFFF';
+      ctx.fillStyle = isDark ? '#13161B' : '#FFFFFF';
       ctx.fillRect(0, 0, w, h);
 
       const left = 46;
-      const top = 26;
+      const top = 24;
       const right = 18;
       const bottom = 36;
       const gridW = w - left - right;
@@ -54,7 +54,7 @@ export default function InterpretabilityCanvas({ copy }) {
 
       for (let l = 0; l < LAYERS; l++) {
         const rowY = top + (LAYERS - 1 - l) * cellH;
-        ctx.fillStyle = '#747B82';
+        ctx.fillStyle = isDark ? '#9EA6B2' : '#565D65';
         ctx.font = '600 9.5px "Cascadia Mono", Consolas, monospace';
         ctx.fillText(`L${l}`, 14, rowY + cellH * 0.62);
 
@@ -62,26 +62,31 @@ export default function InterpretabilityCanvas({ copy }) {
           const val = cellValue(l, t, mode);
           const x = left + t * cellW;
           if (mode === 'baseline') {
-            const alpha = Math.max(0.06, Math.min(0.88, val));
-            ctx.fillStyle = `rgba(23, 26, 29, ${alpha.toFixed(2)})`;
+            const alpha = Math.max(0.08, Math.min(0.88, val));
+            ctx.fillStyle = isDark
+              ? `rgba(242, 242, 237, ${(alpha * 0.65).toFixed(2)})`
+              : `rgba(23, 26, 29, ${alpha.toFixed(2)})`;
           } else if (val >= 0) {
-            const alpha = Math.max(0.06, Math.min(0.92, val));
-            ctx.fillStyle = `rgba(50, 94, 186, ${alpha.toFixed(2)})`;
+            const alpha = Math.max(0.08, Math.min(0.92, val));
+            ctx.fillStyle = isDark
+              ? `rgba(109, 152, 240, ${alpha.toFixed(2)})`
+              : `rgba(50, 94, 186, ${alpha.toFixed(2)})`;
           } else {
-            ctx.fillStyle = `rgba(116, 123, 130, ${Math.min(0.45, Math.abs(val)).toFixed(2)})`;
+            ctx.fillStyle = isDark
+              ? `rgba(158, 166, 178, ${Math.min(0.35, Math.abs(val)).toFixed(2)})`
+              : `rgba(86, 93, 101, ${Math.min(0.4, Math.abs(val)).toFixed(2)})`;
           }
           ctx.fillRect(x + 1.5, rowY + 1.5, cellW - 3, cellH - 3);
 
           if (hoverCell.layer === l && hoverCell.token === t) {
-            ctx.strokeStyle = '#171A1D';
+            ctx.strokeStyle = isDark ? '#F2F2ED' : '#171A1D';
             ctx.lineWidth = 1.6;
             ctx.strokeRect(x + 1.5, rowY + 1.5, cellW - 3, cellH - 3);
           }
         }
       }
 
-      // Token labels on X axis
-      ctx.fillStyle = '#747B82';
+      ctx.fillStyle = isDark ? '#9EA6B2' : '#565D65';
       ctx.font = '500 9px "Cascadia Mono", Consolas, monospace';
       for (let t = 0; t < TOKENS; t++) {
         const x = left + t * cellW + 3;
@@ -94,7 +99,7 @@ export default function InterpretabilityCanvas({ copy }) {
     draw();
     window.addEventListener('resize', draw);
     return () => window.removeEventListener('resize', draw);
-  }, [mode, hoverCell]);
+  }, [mode, hoverCell, theme]);
 
   const handleMove = (event) => {
     const canvas = canvasRef.current;
@@ -103,7 +108,7 @@ export default function InterpretabilityCanvas({ copy }) {
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
     const left = 46;
-    const top = 26;
+    const top = 24;
     const right = 18;
     const bottom = 36;
     const gridW = rect.width - left - right;
@@ -117,17 +122,22 @@ export default function InterpretabilityCanvas({ copy }) {
   const activeVal = cellValue(hoverCell.layer, hoverCell.token, mode);
 
   return (
-    <div className="overflow-hidden rounded-md border border-[#DCDDD6] bg-white">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DCDDD6] bg-[#F5F5F0] px-4 py-2.5">
-        <span className="font-mono text-[11px] font-semibold text-[#171A1D]">
-          FIG. 02 · {copy.title}
-        </span>
-        <div className="inline-flex rounded border border-[#DCDDD6] bg-white p-0.5 font-mono text-[11px]">
+    <div className="overflow-hidden rounded-md border border-[var(--border)] bg-[var(--surface)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5">
+        <span className="text-xs font-semibold text-[var(--ink)]">{copy.title}</span>
+        <div
+          className="inline-flex rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5 text-xs"
+          role="group"
+          aria-label="Visualization mode"
+        >
           <button
             type="button"
             onClick={() => setMode('baseline')}
-            className={`rounded px-2.5 py-1 transition-colors ${
-              mode === 'baseline' ? 'bg-[#171A1D] text-white' : 'text-[#747B82] hover:text-[#171A1D]'
+            aria-pressed={mode === 'baseline'}
+            className={`min-h-[30px] rounded-full px-3 font-medium transition-colors ${
+              mode === 'baseline'
+                ? 'bg-[var(--ink)] text-[var(--bg)]'
+                : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
             }`}
           >
             {copy.baselineBtn}
@@ -135,8 +145,11 @@ export default function InterpretabilityCanvas({ copy }) {
           <button
             type="button"
             onClick={() => setMode('intervention')}
-            className={`rounded px-2.5 py-1 transition-colors ${
-              mode === 'intervention' ? 'bg-[#325EBA] text-white' : 'text-[#747B82] hover:text-[#171A1D]'
+            aria-pressed={mode === 'intervention'}
+            className={`min-h-[30px] rounded-full px-3 font-medium transition-colors ${
+              mode === 'intervention'
+                ? 'bg-[var(--accent)] text-[#0C0E11] font-semibold'
+                : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
             }`}
           >
             {copy.interventionBtn}
@@ -147,15 +160,16 @@ export default function InterpretabilityCanvas({ copy }) {
       <canvas
         ref={canvasRef}
         onMouseMove={handleMove}
-        className="block h-[260px] w-full cursor-crosshair"
+        role="img"
         aria-label={copy.aria}
+        className="block h-[260px] w-full cursor-crosshair"
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#DCDDD6] bg-[#F5F5F0] px-4 py-2 font-mono text-[11px] text-[#747B82]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5 font-mono text-[11px] text-[var(--ink-secondary)]">
         <span>
-          PROBE: <strong className="text-[#171A1D]">L{hoverCell.layer}</strong> ·{' '}
-          <strong className="text-[#171A1D]">{TOKEN_LABELS[hoverCell.token]}</strong> ·{' '}
-          <strong className="text-[#325EBA]">
+          Layer <strong className="text-[var(--ink)]">L{hoverCell.layer}</strong>, token{' '}
+          <strong className="text-[var(--ink)]">{TOKEN_LABELS[hoverCell.token]}</strong>:{' '}
+          <strong className="text-[var(--accent)]">
             {mode === 'intervention' && activeVal >= 0 ? '+' : ''}
             {activeVal.toFixed(2)}
           </strong>

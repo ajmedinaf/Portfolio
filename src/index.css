@@ -18,23 +18,50 @@
   font-display: swap;
 }
 
+/* Light mode — Research & Engineering palette (WCAG 2.2 AA calibrated) */
 :root {
-  --canvas: #F5F5F0;
+  --bg: #F5F5F0;
   --surface: #FFFFFF;
   --surface-subtle: #ECECE5;
-  --graphite: #171A1D;
-  --steel: #747B82;
   --border: #DCDDD6;
   --border-strong: #BFC1B8;
-  --cobalt: #325EBA;
-  --cobalt-soft: rgba(50, 94, 186, 0.09);
+  --ink: #171A1D;
+  --ink-secondary: #565D65;
+  --accent: #325EBA;
+  --accent-soft: rgba(50, 94, 186, 0.1);
+  --header-bg: rgba(245, 245, 240, 0.9);
+  --code-bg: #14171B;
+  --code-ink: #E6E8EC;
+}
+
+/* Dark mode (default) — Deep neutral graphite with calibrated Cobalt */
+html.dark {
+  --bg: #0C0E11;
+  --surface: #13161B;
+  --surface-subtle: #1A1F26;
+  --border: #262C35;
+  --border-strong: #3C4452;
+  --ink: #F2F2ED;
+  --ink-secondary: #9EA6B2;
+  --accent: #6D98F0;
+  --accent-soft: rgba(109, 152, 240, 0.14);
+  --header-bg: rgba(12, 14, 17, 0.88);
+  --code-bg: #090B0E;
+  --code-ink: #E2E6EC;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  html.dark {
+    --header-bg: var(--bg);
+  }
 }
 
 html {
   scroll-behavior: smooth;
   font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  background-color: var(--canvas);
-  color: var(--graphite);
+  background-color: var(--bg);
+  color: var(--ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -44,9 +71,10 @@ html {
 }
 
 body {
-  background-color: var(--canvas);
-  color: var(--graphite);
+  background-color: var(--bg);
+  color: var(--ink);
   overflow-x: clip;
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 .font-editorial {
@@ -58,7 +86,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--cobalt);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
-  border-radius: 3px;
+  border-radius: 4px;
 }
