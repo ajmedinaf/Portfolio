@@ -3,7 +3,6 @@ import { AnimatePresence, MotionConfig, motion, useScroll, useSpring } from 'mot
 import {
   ArrowUpRight,
   Blueprint,
-  CheckCircle,
   DownloadSimple,
   EnvelopeSimple,
   GithubLogo,
@@ -12,6 +11,8 @@ import {
   X,
 } from '@phosphor-icons/react';
 import Navbar from './components/Navbar';
+import PipelineScrubber from './components/PipelineScrubber';
+import InterpretabilityCanvas from './components/InterpretabilityCanvas';
 import CookieBanner from './components/CookieBanner';
 import PrivacyModal from './components/PrivacyModal';
 import { CONTENT, LINKS } from './data/content';
@@ -22,32 +23,21 @@ import {
   setPreferenceCookie,
 } from './lib/consent';
 
-const EASE = [0.22, 1, 0.36, 1];
-
 export default function App() {
   const [consent, setConsent] = useState(() => getStoredConsent());
   const [showCookieBanner, setShowCookieBanner] = useState(() => getStoredConsent() === null);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [blueprintOpen, setBlueprintOpen] = useState(false);
-
   const [lang, setLangState] = useState(() => getPreferenceCookie('lang') || 'en');
-  const [theme, setThemeState] = useState(() => getPreferenceCookie('theme') || 'dark');
-  const [activeProjectId, setActiveProjectId] = useState('codeguardian');
 
   const copy = CONTENT[lang];
-  const activeProject =
-    copy.work.projects.find((item) => item.id === activeProjectId) || copy.work.projects[0];
 
   const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 220, damping: 32, restDelta: 0.001 });
+  const scaleX = useSpring(scrollYProgress, { stiffness: 220, damping: 34, restDelta: 0.001 });
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle('dark', theme === 'dark');
-    root.lang = lang;
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#090b0d' : '#f6f7f9');
-  }, [theme, lang]);
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   useEffect(() => {
     if (!blueprintOpen) return undefined;
@@ -63,60 +53,51 @@ export default function App() {
     setPreferenceCookie('lang', nextLang);
   };
 
-  const setTheme = (nextTheme) => {
-    setThemeState(nextTheme);
-    setPreferenceCookie('theme', nextTheme);
-  };
-
   const handleSaveConsent = (preferencesEnabled) => {
     const saved = saveConsent(preferencesEnabled);
     setConsent(saved);
     setShowCookieBanner(false);
     if (preferencesEnabled) {
       setPreferenceCookie('lang', lang);
-      setPreferenceCookie('theme', theme);
     }
   };
 
   return (
     <MotionConfig reducedMotion="user">
-      <div id="top" className="min-h-[100dvh] bg-[var(--bg)] text-[var(--text)]">
+      <div id="top" className="min-h-[100dvh] bg-[#F5F5F0] text-[#171A1D]">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-[var(--text)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--bg)]"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[#171A1D] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#F5F5F0]"
         >
           {copy.skip}
         </a>
 
-        {/* GPU-composited scroll progress hairline */}
+        {/* Cobalt hairline scroll progress */}
         <motion.div
           style={{ scaleX }}
           aria-hidden="true"
-          className="fixed left-0 right-0 top-0 z-50 h-[2px] origin-left bg-[var(--accent)]"
+          className="fixed left-0 right-0 top-0 z-50 h-[2px] origin-left bg-[#325EBA]"
         />
 
-        <Navbar copy={copy} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} />
+        <Navbar copy={copy} lang={lang} setLang={setLang} />
 
         <main id="main-content">
-          {/* ================= HERO ================= */}
-          <section className="bg-architectural-grid border-b border-[var(--border)]">
-            <div className="mx-auto grid max-w-container grid-cols-1 items-center gap-10 px-5 pb-16 pt-14 sm:px-8 lg:grid-cols-12 lg:gap-12 lg:pb-20 lg:pt-20">
-              <motion.div
-                initial={{ opacity: 0.01, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, ease: EASE }}
-                className="min-w-0 lg:col-span-7"
-              >
-                <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
-                  <span className="h-2 w-2 rounded-full bg-[var(--accent)]" aria-hidden="true" />
-                  {copy.hero.eyebrow}
+          {/* ================= /0.0 HERO (Anthropic 40% + Palantir 25%) ================= */}
+          <section className="border-b border-[#DCDDD6]">
+            <div className="mx-auto grid max-w-container grid-cols-1 items-center gap-10 px-5 pb-16 pt-12 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:pb-20 lg:pt-16">
+              <div className="min-w-0 lg:col-span-7">
+                <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-[#747B82]">
+                  <span className="h-2 w-2 rounded-full bg-[#325EBA]" aria-hidden="true" />
+                  <span>{copy.hero.index}</span>
                 </div>
 
-                <h1 className="mt-4 break-words text-3xl font-bold leading-[1.08] tracking-tight text-[var(--text)] sm:text-5xl lg:text-[3.35rem]">
-                  {copy.hero.title}
+                {/* Anthropic editorial move: sans-bold lead phrase flowing directly into serif statement */}
+                <h1 className="mt-5 break-words text-4xl leading-[1.08] tracking-tight text-[#171A1D] sm:text-5xl lg:text-[3.4rem]">
+                  <span className="font-bold tracking-tight">{copy.hero.lead}</span>{' '}
+                  <span className="font-editorial font-normal">{copy.hero.statement}</span>
                 </h1>
 
-                <p className="mt-5 max-w-[56ch] text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
+                <p className="mt-5 max-w-[54ch] text-base leading-relaxed text-[#747B82] sm:text-lg">
                   {copy.hero.subtitle}
                 </p>
 
@@ -125,109 +106,77 @@ export default function App() {
                     href={LINKS.cv}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-md bg-[var(--text)] px-5 py-2.5 text-sm font-semibold text-[var(--bg)] transition-opacity hover:opacity-90 active:scale-[0.98]"
+                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#171A1D] px-5 py-2.5 text-sm font-semibold text-[#F5F5F0] transition-opacity hover:opacity-90 active:scale-[0.98]"
                   >
-                    <DownloadSimple size={17} weight="bold" />
+                    <DownloadSimple size={16} weight="bold" />
                     {copy.hero.primaryCta}
                   </a>
                   <a
                     href={LINKS.email}
-                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-md border border-[var(--border-strong)] bg-[var(--surface)] px-5 py-2.5 text-sm font-semibold text-[var(--text)] transition-colors hover:border-[var(--text-muted)] active:scale-[0.98]"
+                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#BFC1B8] bg-white px-5 py-2.5 text-sm font-semibold text-[#171A1D] transition-colors hover:border-[#171A1D] active:scale-[0.98]"
                   >
-                    <EnvelopeSimple size={17} weight="regular" />
+                    <EnvelopeSimple size={16} />
                     {copy.hero.secondaryCta}
                   </a>
+                  <a
+                    href={LINKS.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-2 font-mono text-xs font-semibold text-[#747B82] hover:text-[#325EBA]"
+                  >
+                    <GithubLogo size={16} />
+                    GitHub
+                  </a>
+                  <a
+                    href={LINKS.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap px-2 py-2 font-mono text-xs font-semibold text-[#747B82] hover:text-[#325EBA]"
+                  >
+                    <LinkedinLogo size={16} />
+                    LinkedIn
+                  </a>
                 </div>
-              </motion.div>
+              </div>
 
-              {/* Right Engineering Dossier + Portrait */}
-              <motion.div
-                initial={{ opacity: 0.01, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.32, delay: 0.05, ease: EASE }}
-                className="min-w-0 lg:col-span-5"
-              >
-                <div className="overflow-hidden rounded-lg border border-[var(--border-strong)] bg-[var(--surface)]">
-                  <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3 font-mono text-[11px] text-[var(--text-muted)]">
-                    <span className="font-semibold tracking-wider text-[var(--text)]">
-                      {copy.hero.dossierTitle}
-                    </span>
-                    <span>{copy.hero.dossierStatus}</span>
-                  </div>
-
-                  <div className="flex items-center gap-4 border-b border-[var(--border)] p-4 sm:p-5">
+              {/* Editorial B&W Portrait Plate */}
+              <div className="min-w-0 lg:col-span-5">
+                <figure className="overflow-hidden rounded-md border border-[#DCDDD6] bg-white p-2.5">
+                  <div className="overflow-hidden rounded-[4px] bg-[#171A1D]">
                     <img
-                      src="/images/portrait.jpg"
+                      src="/images/portrait-bw.jpg"
                       alt="Alejandro Medina"
-                      width="88"
-                      height="88"
                       loading="eager"
-                      className="h-20 w-20 shrink-0 rounded-lg border border-[var(--border)] object-cover sm:h-[88px] sm:w-[88px]"
+                      className="block aspect-[4/4.35] w-full object-cover object-[center_22%] contrast-[1.04]"
                     />
-                    <div className="min-w-0">
-                      <div className="text-base font-bold tracking-tight text-[var(--text)]">
-                        Alejandro Medina
-                      </div>
-                      <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                        Software Engineer · M.S. Artificial Intelligence
-                      </div>
-                      <div className="mt-2.5 flex items-center gap-3">
-                        <a
-                          href={LINKS.github}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-mono text-xs text-[var(--text-secondary)] hover:text-[var(--text)]"
-                        >
-                          <GithubLogo size={15} />
-                          GitHub
-                        </a>
-                        <a
-                          href={LINKS.linkedin}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-mono text-xs text-[var(--text-secondary)] hover:text-[var(--text)]"
-                        >
-                          <LinkedinLogo size={15} />
-                          LinkedIn
-                        </a>
-                      </div>
-                    </div>
                   </div>
-
-                  <dl className="divide-y divide-[var(--border)] px-4 py-1 sm:px-5">
-                    {copy.hero.dossierRows.map((row) => (
-                      <div
-                        key={row.label}
-                        className="flex items-baseline justify-between gap-4 py-2.5 text-xs"
-                      >
-                        <dt className="shrink-0 font-mono text-[var(--text-muted)]">{row.label}</dt>
-                        <dd className="text-right font-medium text-[var(--text)]">{row.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
-              </motion.div>
+                  <figcaption className="mt-2.5 flex items-center justify-between gap-2 px-1 font-mono text-[10.5px] text-[#747B82]">
+                    <span>{copy.hero.figureCaption}</span>
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#325EBA]" />
+                  </figcaption>
+                </figure>
+              </div>
             </div>
           </section>
 
-          {/* ================= VERIFIED METRICS STRIP ================= */}
-          <section className="border-b border-[var(--border)] bg-[var(--surface)]/50">
-            <div className="mx-auto grid max-w-container grid-cols-1 divide-y divide-[var(--border)] px-5 sm:grid-cols-2 sm:divide-y-0 sm:px-8 lg:grid-cols-4 lg:divide-x">
+          {/* ================= EMPIRICAL EVIDENCE STRIP (Vercel 15% + Palantir) ================= */}
+          <section className="border-b border-[#DCDDD6] bg-white">
+            <div className="mx-auto grid max-w-container grid-cols-1 divide-y divide-[#DCDDD6] px-5 sm:grid-cols-2 sm:divide-y-0 sm:px-8 lg:grid-cols-4 lg:divide-x">
               {copy.metrics.map((metric) => (
-                <div
-                  key={metric.label}
-                  className="py-6 sm:px-5 first:sm:pl-0 last:sm:pr-0"
-                >
-                  <div className="font-mono text-2xl font-bold tracking-tight text-[var(--text)] tabular-nums">
+                <div key={metric.index} className="py-6 sm:px-5 first:sm:pl-0 last:sm:pr-0">
+                  <div className="font-mono text-[11px] font-semibold text-[#325EBA]">
+                    {metric.index}
+                  </div>
+                  <div className="mt-1.5 font-mono text-2xl font-bold tracking-tight text-[#171A1D] tabular-nums">
                     {metric.value}
                   </div>
-                  <div className="mt-1 text-sm font-semibold text-[var(--text)]">
+                  <div className="mt-1 text-sm font-bold text-[#171A1D]">
                     {metric.href ? (
                       <a
                         href={metric.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 hover:text-[var(--accent)]"
+                        className="inline-flex items-center gap-1 hover:text-[#325EBA]"
                       >
                         {metric.label}
                         <ArrowUpRight size={14} />
@@ -236,238 +185,190 @@ export default function App() {
                       metric.label
                     )}
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                    {metric.detail}
-                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#747B82]">{metric.detail}</p>
                 </div>
               ))}
             </div>
           </section>
 
-          {/* ================= SELECTED ENGINEERING & RESEARCH ================= */}
-          <section id="work" className="scroll-mt-16 border-b border-[var(--border)] py-20 sm:py-24">
+          {/* ================= /0.1 INTERACTIVE SCROLL PIPELINE (Apple 20% + Palantir 25%) ================= */}
+          <section id="pipeline" className="scroll-mt-16 border-b border-[#DCDDD6] py-20 sm:py-24">
+            <div className="mx-auto max-w-container px-5 sm:px-8">
+              <div className="flex flex-wrap items-end justify-between gap-6">
+                <div className="max-w-2xl">
+                  <p className="font-mono text-xs font-semibold tracking-wider text-[#325EBA]">
+                    {copy.pipeline.index}
+                  </p>
+                  <h2 className="mt-3 text-3xl leading-[1.1] tracking-tight text-[#171A1D] sm:text-4xl">
+                    <span className="font-bold">{copy.pipeline.lead}</span>{' '}
+                    <span className="font-editorial font-normal">{copy.pipeline.statement}</span>
+                  </h2>
+                  <p className="mt-3 text-base leading-relaxed text-[#747B82]">
+                    {copy.pipeline.subtitle}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setBlueprintOpen(true)}
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#BFC1B8] bg-white px-4 py-2 text-xs font-semibold text-[#171A1D] transition-colors hover:border-[#171A1D]"
+                  >
+                    <Blueprint size={15} className="text-[#325EBA]" />
+                    {copy.pipeline.openBlueprint}
+                  </button>
+                  <a
+                    href={LINKS.codeguardian}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#171A1D] px-4 py-2 text-xs font-semibold text-[#F5F5F0] transition-opacity hover:opacity-90"
+                  >
+                    <GithubLogo size={15} />
+                    {copy.pipeline.inspectRepo}
+                    <ArrowUpRight size={13} />
+                  </a>
+                </div>
+              </div>
+
+              <div className="mt-12">
+                <PipelineScrubber stages={copy.pipeline.stages} labels={copy.pipeline.labels} />
+              </div>
+            </div>
+          </section>
+
+          {/* ================= /0.2 RESEARCH & SCIENTIFIC VISUALIZATION ================= */}
+          <section id="research" className="scroll-mt-16 border-b border-[#DCDDD6] bg-white py-20 sm:py-24">
             <div className="mx-auto max-w-container px-5 sm:px-8">
               <div className="max-w-2xl">
-                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
-                  {copy.work.eyebrow}
+                <p className="font-mono text-xs font-semibold tracking-wider text-[#325EBA]">
+                  {copy.research.index}
                 </p>
-                <h2 className="mt-2.5 text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl">
-                  {copy.work.title}
+                <h2 className="mt-3 text-3xl leading-[1.1] tracking-tight text-[#171A1D] sm:text-4xl">
+                  <span className="font-bold">{copy.research.lead}</span>{' '}
+                  <span className="font-editorial font-normal">{copy.research.statement}</span>
                 </h2>
-                <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
-                  {copy.work.subtitle}
+                <p className="mt-3 text-base leading-relaxed text-[#747B82]">
+                  {copy.research.subtitle}
                 </p>
               </div>
 
-              <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
-                {/* Project Selector Rail */}
-                <div className="flex flex-col gap-3 lg:col-span-4" role="tablist" aria-label={copy.work.eyebrow}>
-                  {copy.work.projects.map((project) => {
-                    const active = project.id === activeProject.id;
-                    return (
-                      <button
-                        key={project.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => setActiveProjectId(project.id)}
-                        className={`rounded-lg border p-4 text-left transition-colors ${
-                          active
-                            ? 'border-[var(--accent)] bg-[var(--surface)]'
-                            : 'border-[var(--border)] bg-transparent hover:border-[var(--border-strong)] hover:bg-[var(--surface)]/60'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-base font-bold text-[var(--text)]">
-                            {project.name}
-                          </span>
-                          {active && (
-                            <span
-                              className="h-2 w-2 rounded-full bg-[var(--accent)]"
-                              aria-hidden="true"
-                            />
-                          )}
-                        </div>
-                        <p className="mt-1 font-mono text-[11px] leading-snug text-[var(--text-muted)]">
-                          {project.tag}
-                        </p>
-                      </button>
-                    );
-                  })}
+              <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
+                <div className="flex flex-col justify-between gap-6 lg:col-span-5">
+                  <article className="rounded-md border border-[#DCDDD6] bg-[#F5F5F0] p-6">
+                    <div className="font-mono text-[11px] font-semibold text-[#325EBA]">
+                      {copy.research.biprismTag}
+                    </div>
+                    <h3 className="mt-2 text-xl font-bold tracking-tight text-[#171A1D]">
+                      {copy.research.biprismTitle}
+                    </h3>
+                    <p className="mt-3 text-sm leading-relaxed text-[#747B82]">
+                      {copy.research.biprismBody}
+                    </p>
+                    <a
+                      href={LINKS.biprism}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-5 inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#171A1D] underline-offset-4 hover:text-[#325EBA] hover:underline"
+                    >
+                      <GithubLogo size={15} />
+                      {copy.research.inspectRepo}
+                      <ArrowUpRight size={13} />
+                    </a>
+                  </article>
+
+                  <article className="rounded-md border border-[#DCDDD6] bg-white p-6">
+                    <div className="font-mono text-[11px] font-semibold text-[#747B82]">
+                      {copy.research.secondaryTag}
+                    </div>
+                    <h3 className="mt-2 text-lg font-bold tracking-tight text-[#171A1D]">
+                      {copy.research.secondaryTitle}
+                    </h3>
+                    <p className="mt-2.5 text-sm leading-relaxed text-[#747B82]">
+                      {copy.research.secondaryBody}
+                    </p>
+                    <a
+                      href={LINKS.dbutils}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#171A1D] underline-offset-4 hover:text-[#325EBA] hover:underline"
+                    >
+                      <GithubLogo size={15} />
+                      {copy.research.inspectRepo}
+                      <ArrowUpRight size={13} />
+                    </a>
+                  </article>
                 </div>
 
-                {/* Active Project Detail Panel */}
-                <div className="lg:col-span-8">
-                  <AnimatePresence mode="wait">
-                    <motion.article
-                      key={activeProject.id + lang}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.22, ease: EASE }}
-                      className="rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] p-6 sm:p-8"
-                    >
-                      <div className="flex flex-wrap items-start justify-between gap-4">
-                        <div>
-                          <div className="font-mono text-xs text-[var(--accent)]">
-                            {activeProject.tag}
-                          </div>
-                          <h3 className="mt-1 text-2xl font-bold tracking-tight text-[var(--text)]">
-                            {activeProject.name}
-                          </h3>
-                        </div>
-                        <a
-                          href={activeProject.repo}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-3.5 py-2 text-xs font-semibold text-[var(--text)] transition-colors hover:border-[var(--text-muted)]"
-                        >
-                          <GithubLogo size={15} />
-                          {copy.work.inspectRepo}
-                          <ArrowUpRight size={13} />
-                        </a>
-                      </div>
-
-                      <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-                        {activeProject.summary}
-                      </p>
-
-                      <ul className="mt-6 space-y-2.5 border-t border-[var(--border)] pt-5">
-                        {activeProject.proof.map((line) => (
-                          <li
-                            key={line}
-                            className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--text-secondary)]"
-                          >
-                            <CheckCircle
-                              size={17}
-                              weight="fill"
-                              className="mt-0.5 shrink-0 text-[var(--accent)]"
-                            />
-                            <span>{line}</span>
-                          </li>
-                        ))}
-                      </ul>
-
-                      {activeProject.hasBlueprint && (
-                        <div className="mt-6 overflow-hidden rounded-md border border-[var(--border)] bg-white">
-                          <button
-                            type="button"
-                            onClick={() => setBlueprintOpen(true)}
-                            className="group relative block w-full text-left"
-                          >
-                            <img
-                              src="/images/codeguardian-architecture.png"
-                              alt="CodeGuardian System Architecture — Deterministic Detection, Bounded AI & Sandboxed Verification"
-                              className="block h-auto w-full transition-transform duration-300 group-hover:scale-[1.01]"
-                              loading="lazy"
-                            />
-                            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-md bg-[#090b0d]/90 px-3 py-1.5 font-mono text-[11px] font-semibold text-white">
-                              <Blueprint size={14} />
-                              {copy.work.viewArchitecture}
-                            </span>
-                          </button>
-                        </div>
-                      )}
-
-                      <div className="mt-6 flex flex-wrap gap-2">
-                        {activeProject.stack.map((tech) => (
-                          <span
-                            key={tech}
-                            className="rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-1 font-mono text-xs text-[var(--text-secondary)]"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    </motion.article>
-                  </AnimatePresence>
+                <div className="lg:col-span-7">
+                  <InterpretabilityCanvas copy={copy.research.heatmap} />
                 </div>
               </div>
             </div>
           </section>
 
-          {/* ================= EXPERIENCE & EDUCATION ================= */}
-          <section
-            id="background"
-            className="scroll-mt-16 border-b border-[var(--border)] bg-[var(--surface)]/40 py-20 sm:py-24"
-          >
+          {/* ================= /0.3 TRAJECTORY ================= */}
+          <section id="background" className="scroll-mt-16 border-b border-[#DCDDD6] py-20 sm:py-24">
             <div className="mx-auto max-w-container px-5 sm:px-8">
-              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
-                {copy.background.eyebrow}
+              <p className="font-mono text-xs font-semibold tracking-wider text-[#325EBA]">
+                {copy.background.index}
               </p>
-              <h2 className="mt-2.5 text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl">
+              <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#171A1D] sm:text-4xl">
                 {copy.background.title}
               </h2>
 
-              <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-2">
+              <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-2">
                 <div>
-                  <h3 className="border-b border-[var(--border)] pb-3 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  <h3 className="border-b border-[#171A1D] pb-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#171A1D]">
                     {copy.background.experienceTitle}
                   </h3>
-                  <div className="divide-y divide-[var(--border)]">
+                  <div className="divide-y divide-[#DCDDD6]">
                     {copy.background.experience.map((item) => (
-                      <motion.div
-                        key={item.role + item.period}
-                        initial={{ opacity: 0, y: 12 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, amount: 0.2 }}
-                        transition={{ duration: 0.35, ease: EASE }}
-                        className="py-6"
-                      >
+                      <div key={item.role + item.period} className="py-6">
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <h4 className="text-base font-bold text-[var(--text)]">{item.role}</h4>
-                          <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
+                          <h4 className="text-base font-bold text-[#171A1D]">{item.role}</h4>
+                          <span className="font-mono text-xs text-[#747B82] tabular-nums">
                             {item.period}
                           </span>
                         </div>
-                        <div className="mt-0.5 text-sm font-medium text-[var(--accent)]">
+                        <div className="mt-0.5 text-sm font-semibold text-[#325EBA]">
                           {item.org}
                         </div>
-                        <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                        <p className="mt-2.5 text-sm leading-relaxed text-[#747B82]">
                           {item.summary}
                         </p>
                         <div className="mt-3 flex flex-wrap gap-1.5">
                           {item.stack.map((tech) => (
                             <span
                               key={tech}
-                              className="rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]"
+                              className="rounded border border-[#DCDDD6] bg-white px-2 py-0.5 font-mono text-[11px] text-[#747B82]"
                             >
                               {tech}
                             </span>
                           ))}
                         </div>
-                      </motion.div>
+                      </div>
                     ))}
                   </div>
                 </div>
 
                 <div>
-                  <h3 className="border-b border-[var(--border)] pb-3 font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  <h3 className="border-b border-[#171A1D] pb-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#171A1D]">
                     {copy.background.educationTitle}
                   </h3>
-                  <div className="divide-y divide-[var(--border)]">
+                  <div className="divide-y divide-[#DCDDD6]">
                     {copy.background.education.map((item) => (
-                      <motion.div
-                        key={item.degree}
-                        initial={{ opacity: 0, y: 12 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, amount: 0.2 }}
-                        transition={{ duration: 0.35, ease: EASE }}
-                        className="py-6"
-                      >
+                      <div key={item.degree} className="py-6">
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <h4 className="text-base font-bold text-[var(--text)]">{item.degree}</h4>
-                          <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
+                          <h4 className="text-base font-bold text-[#171A1D]">{item.degree}</h4>
+                          <span className="font-mono text-xs text-[#747B82] tabular-nums">
                             {item.period}
                           </span>
                         </div>
-                        <div className="mt-0.5 text-sm text-[var(--text-secondary)]">
+                        <div className="mt-0.5 text-sm font-medium text-[#171A1D]">
                           {item.institution}
                         </div>
-                        <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
-                          {item.note}
-                        </p>
-                      </motion.div>
+                        <p className="mt-2 text-sm leading-relaxed text-[#747B82]">{item.note}</p>
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -475,101 +376,97 @@ export default function App() {
             </div>
           </section>
 
-          {/* ================= TECHNICAL STACK ================= */}
-          <section id="stack" className="scroll-mt-16 border-b border-[var(--border)] py-20 sm:py-24">
+          {/* ================= /0.4 STACK MATRIX ================= */}
+          <section id="stack" className="scroll-mt-16 border-b border-[#DCDDD6] bg-white py-20 sm:py-24">
             <div className="mx-auto max-w-container px-5 sm:px-8">
-              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
-                {copy.stack.eyebrow}
+              <p className="font-mono text-xs font-semibold tracking-wider text-[#325EBA]">
+                {copy.stack.index}
               </p>
-              <h2 className="mt-2.5 text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl">
+              <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#171A1D] sm:text-4xl">
                 {copy.stack.title}
               </h2>
 
               <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
-                {copy.stack.groups.map((group, idx) => (
-                  <motion.div
-                    key={group.title}
-                    initial={{ opacity: 0, y: 12 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.35, delay: idx * 0.05, ease: EASE }}
-                    className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6"
+                {copy.stack.groups.map((group) => (
+                  <div
+                    key={group.code}
+                    className="rounded-md border border-[#DCDDD6] bg-[#F5F5F0] p-6"
                   >
-                    <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text)]">
-                      {group.title}
-                    </h3>
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#171A1D]">
+                        {group.title}
+                      </h3>
+                      <span className="font-mono text-[11px] font-semibold text-[#325EBA]">
+                        {group.code}
+                      </span>
+                    </div>
                     <div className="mt-4 flex flex-wrap gap-2">
                       {group.items.map((item) => (
                         <span
                           key={item}
-                          className="rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)]"
+                          className="rounded border border-[#DCDDD6] bg-white px-2.5 py-1 text-xs font-medium text-[#171A1D]"
                         >
                           {item}
                         </span>
                       ))}
                     </div>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </div>
           </section>
 
-          {/* ================= CONTACT ================= */}
-          <section id="contact" className="scroll-mt-16 py-20 sm:py-24">
+          {/* ================= /0.5 CONTACT & DARK CLOSING BAND (Anthropic signature) ================= */}
+          <section id="contact" className="scroll-mt-16 bg-[#171A1D] py-20 text-[#F5F5F0] sm:py-24">
             <div className="mx-auto max-w-container px-5 sm:px-8">
-              <div className="rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] p-8 sm:p-10">
-                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
-                  {copy.contact.eyebrow}
-                </p>
-                <h2 className="mt-2.5 max-w-2xl text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
-                  {copy.contact.title}
-                </h2>
-                <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-                  {copy.contact.subtitle}
-                </p>
+              <p className="font-mono text-xs font-semibold tracking-wider text-[#8FB0F0]">
+                {copy.contact.index}
+              </p>
+              <h2 className="mt-3 max-w-3xl text-3xl leading-[1.12] tracking-tight sm:text-4xl">
+                <span className="font-bold">{copy.contact.lead}</span>{' '}
+                <span className="font-editorial font-normal text-[#DCDDD6]">
+                  {copy.contact.statement}
+                </span>
+              </h2>
 
-                <div className="mt-7 flex flex-wrap items-center gap-3">
-                  <a
-                    href={LINKS.email}
-                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-md bg-[var(--text)] px-5 py-2.5 text-sm font-semibold text-[var(--bg)] transition-opacity hover:opacity-90 active:scale-[0.98]"
-                  >
-                    <EnvelopeSimple size={17} />
-                    {copy.contact.emailCta}
-                  </a>
-                  <a
-                    href={LINKS.cv}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-md border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-5 py-2.5 text-sm font-semibold text-[var(--text)] transition-colors hover:border-[var(--text-muted)] active:scale-[0.98]"
-                  >
-                    <DownloadSimple size={17} />
-                    {copy.contact.cvCta}
-                  </a>
-                  <a
-                    href={LINKS.resolution}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-2 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text)]"
-                  >
-                    {copy.contact.resolutionLink}
-                    <ArrowUpRight size={15} />
-                  </a>
-                </div>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <a
+                  href={LINKS.email}
+                  className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#F5F5F0] px-5 py-2.5 text-sm font-semibold text-[#171A1D] transition-opacity hover:opacity-90"
+                >
+                  <EnvelopeSimple size={16} />
+                  {copy.contact.emailCta}
+                </a>
+                <a
+                  href={LINKS.cv}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#3B4046] px-5 py-2.5 text-sm font-semibold text-[#F5F5F0] transition-colors hover:border-[#F5F5F0]"
+                >
+                  <DownloadSimple size={16} />
+                  {copy.contact.cvCta}
+                </a>
+                <a
+                  href={LINKS.resolution}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-2 font-mono text-xs text-[#9BA3AC] hover:text-white"
+                >
+                  {copy.contact.resolutionLink}
+                  <ArrowUpRight size={14} />
+                </a>
               </div>
             </div>
           </section>
         </main>
 
         {/* ================= FOOTER ================= */}
-        <footer className="border-t border-[var(--border)] py-8">
-          <div className="mx-auto flex max-w-container flex-col items-start justify-between gap-4 px-5 text-xs text-[var(--text-muted)] sm:flex-row sm:items-center sm:px-8">
+        <footer className="border-t border-[#2A2E33] bg-[#171A1D] py-7 text-xs text-[#9BA3AC]">
+          <div className="mx-auto flex max-w-container flex-col items-start justify-between gap-4 px-5 sm:flex-row sm:items-center sm:px-8">
             <div className="flex flex-wrap items-center gap-3">
               <span>{copy.footer.copyright}</span>
               <span aria-hidden="true">·</span>
-              <a
-                href={LINKS.email}
-                className="font-mono hover:text-[var(--text)]"
-              >
+              <a href={LINKS.email} className="font-mono hover:text-white">
                 {LINKS.emailRaw}
               </a>
             </div>
@@ -577,23 +474,23 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setShowCookieBanner(true)}
-                className="hover:text-[var(--text)]"
+                className="hover:text-white"
               >
                 {copy.footer.cookieSettings}
               </button>
               <button
                 type="button"
                 onClick={() => setPrivacyOpen(true)}
-                className="inline-flex items-center gap-1 hover:text-[var(--text)]"
+                className="inline-flex items-center gap-1 hover:text-white"
               >
-                <ShieldCheck size={14} className="text-[var(--accent)]" />
+                <ShieldCheck size={14} className="text-[#8FB0F0]" />
                 {copy.footer.privacySecurity}
               </button>
               <a
                 href={LINKS.securityTxt}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-mono hover:text-[var(--text)]"
+                className="font-mono hover:text-white"
               >
                 {copy.footer.securityTxt}
               </a>
@@ -601,34 +498,34 @@ export default function App() {
           </div>
         </footer>
 
-        {/* ================= BLUEPRINT LIGHTBOX ================= */}
+        {/* ================= FULL BLUEPRINT LIGHTBOX ================= */}
         <AnimatePresence>
           {blueprintOpen && (
             <motion.div
               role="dialog"
               aria-modal="true"
-              aria-label="CodeGuardian System Architecture"
+              aria-label="CodeGuardian System Architecture Rev. F"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setBlueprintOpen(false)}
-              className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-[#171A1D]/85 p-4 backdrop-blur-sm"
             >
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="relative max-h-[92vh] w-full max-w-6xl overflow-auto rounded-lg border border-white/20 bg-white p-2"
+                className="relative max-h-[92vh] w-full max-w-6xl overflow-auto rounded-md border border-[#DCDDD6] bg-white p-2"
               >
                 <button
                   type="button"
                   onClick={() => setBlueprintOpen(false)}
-                  aria-label={copy.work.closeModal}
-                  className="sticky top-2 float-right z-10 inline-flex h-9 w-9 items-center justify-center rounded-md bg-[#090b0d] text-white"
+                  aria-label={copy.pipeline.closeBlueprint}
+                  className="sticky top-2 float-right z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#171A1D] text-white"
                 >
                   <X size={18} />
                 </button>
                 <img
                   src="/images/codeguardian-architecture.png"
-                  alt="CodeGuardian System Architecture Blueprint"
+                  alt="CodeGuardian System Architecture Blueprint Rev. F"
                   className="block h-auto w-full"
                 />
               </div>
