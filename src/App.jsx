@@ -643,15 +643,26 @@ export default function App({ skipIntro = false }) {
               </div>
 
               <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2">
-                {copy.capabilities.tiers.map((tier, idx) => (
-                  <div
-                    key={idx}
-                    className="border-t border-[var(--border-strong)] pt-5"
-                  >
+                {copy.capabilities.tiers.map((tier) => (
+                  <div key={tier.title} className="border-t border-[var(--border-strong)] pt-5">
                     <h3 className="text-base font-semibold text-[var(--ink)]">{tier.title}</h3>
-                    <p className="mt-1 text-xs text-[var(--ink-secondary)]">{tier.basis}</p>
-                    <p className="mt-3.5 max-w-[33rem] text-sm leading-relaxed text-[var(--ink)]">
+                    <p className="mt-2 max-w-[33rem] text-sm leading-relaxed text-[var(--ink)]">
+                      {tier.claim}
+                    </p>
+                    <p className="mt-3 max-w-[33rem] text-xs leading-relaxed text-[var(--ink-secondary)]">
                       {tier.items.join(' · ')}
+                    </p>
+                    <p className="mt-3 text-xs text-[var(--ink-secondary)]">
+                      {tier.href ? (
+                        <a
+                          href={tier.href}
+                          className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-[var(--accent)] hover:underline"
+                        >
+                          {copy.capabilities.evidenceLabel}: {tier.basis} →
+                        </a>
+                      ) : (
+                        tier.basis
+                      )}
                     </p>
                   </div>
                 ))}
