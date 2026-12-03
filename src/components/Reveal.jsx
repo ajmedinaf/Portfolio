@@ -1,12 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
 
 /**
- * Fast-scroll-safe reveal wrapper.
+ * Content reveal. Where CSS scroll-driven animations exist (animation-timeline: view(), Baseline since
+ * Firefox 159) this is a plain div: `.reveal` in index.css scrubs the entrance with the scroll position, so it
+ * costs no JavaScript, no per-element observer and no re-render, and it can never leave a blank gap after a
+ * fast flick or an anchor jump (progress is a pure function of scroll position).
+ * Elsewhere it falls back to a one-shot IntersectionObserver fade.
+ */
+const NATIVE =
+  typeof CSS !== 'undefined' &&
+  typeof CSS.supports === 'function' &&
+  CSS.supports('animation-timeline', 'view()');
+
+function ScrollReveal({ children, className = '' }) {
+  return <div className={`reveal ${className}`}>{children}</div>;
+}
+
+/**
+ * Fast-scroll-safe reveal wrapper (fallback).
  * Reveals whenever the element enters the viewport OR has already been scrolled
  * past (rect.top <= innerHeight + 120), preventing skipped-element blank gaps
  * during high-velocity mobile flicks or anchor jumps.
  */
-export default function Reveal({ children, className = '' }) {
+function ObserverReveal({ children, className = '' }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
 
@@ -52,4 +68,8 @@ export default function Reveal({ children, className = '' }) {
       {children}
     </div>
   );
+}
+
+export default function Reveal(props) {
+  return NATIVE ? <ScrollReveal {...props} /> : <ObserverReveal {...props} />;
 }

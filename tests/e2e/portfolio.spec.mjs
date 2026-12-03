@@ -1,13 +1,19 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+// The intro loader covers the page (and locks scrolling) for a few seconds; tests must exercise the page itself.
+const open = async (page, url) => {
+  await page.goto(url);
+  await page.waitForSelector('.il', { state: 'hidden', timeout: 15_000 });
+};
+
 const sectionTop = (page, id) =>
   page.evaluate((i) => document.getElementById(i).getBoundingClientRect().top, id);
 
 test.describe('scroll behaviour', () => {
   test('wheel scrolling is native (no hijack) and sections are not sticky', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/');
+    await open(page, '/');
     await page.mouse.move(700, 450);
     const before = await page.evaluate(() => scrollY);
     await page.mouse.wheel(0, 100);
@@ -23,7 +29,7 @@ test.describe('scroll behaviour', () => {
 
   test('anchor links land below the fixed header', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/#codeguardian');
+    await open(page, '/#codeguardian');
     await page.waitForTimeout(1200);
     const top = await sectionTop(page, 'codeguardian');
     expect(top).toBeGreaterThanOrEqual(0);
@@ -32,7 +38,7 @@ test.describe('scroll behaviour', () => {
 
   test('reload restores the reading position', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/');
+    await open(page, '/');
     await page.evaluate(() => window.scrollTo(0, 3000));
     await page.waitForTimeout(500);
     await page.reload();
@@ -43,7 +49,7 @@ test.describe('scroll behaviour', () => {
 
 test.describe('dialogs', () => {
   test('blueprint dialog traps focus, closes on Escape and restores focus', async ({ page }) => {
-    await page.goto('/#codeguardian');
+    await open(page, '/#codeguardian');
     const trigger = page.getByRole('button', { name: 'Open blueprint' });
     await trigger.click();
     const dialog = page.getByRole('dialog');
@@ -59,7 +65,7 @@ test.describe('dialogs', () => {
   });
 
   test('privacy dialog traps focus and closes on Escape', async ({ page }) => {
-    await page.goto('/');
+    await open(page, '/');
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await page.getByRole('button', { name: 'Privacy' }).first().click();
     await expect(page.getByRole('dialog')).toHaveCount(1);
@@ -71,7 +77,7 @@ test.describe('dialogs', () => {
 
 test.describe('motion', () => {
   test('pipeline can be paused and stage selection pauses it', async ({ page }) => {
-    await page.goto('/#codeguardian');
+    await open(page, '/#codeguardian');
     const active = () =>
       page.evaluate(() =>
         [...document.querySelectorAll('section#codeguardian [role=group] button[aria-pressed]')].findIndex(
@@ -87,7 +93,7 @@ test.describe('motion', () => {
   test('prefers-reduced-motion disables autoplay and the pause control', async ({ browser }) => {
     const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
-    await page.goto('/#codeguardian');
+    await open(page, '/#codeguardian');
     const read = () =>
       page.evaluate(() =>
         [...document.querySelectorAll('section#codeguardian [role=group] button[aria-pressed]')].findIndex(
@@ -107,7 +113,7 @@ test.describe('layout and privacy', () => {
   for (const [w, h] of [[3840, 2160], [1440, 900], [768, 1024], [390, 844], [320, 568]]) {
     test(`no horizontal overflow at ${w}x${h}`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
-      await page.goto('/');
+      await open(page, '/');
       await page.waitForTimeout(400);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow).toBe(0);
@@ -120,7 +126,7 @@ test.describe('layout and privacy', () => {
       const u = new URL(r.url());
       if (!['localhost', 'data', ''].includes(u.hostname) && u.protocol.startsWith('http')) external.push(r.url());
     });
-    await page.goto('/');
+    await open(page, '/');
     await page.waitForTimeout(1000);
     expect(await context.cookies()).toEqual([]);
     expect(external).toEqual([]);
@@ -131,7 +137,7 @@ test.describe('accessibility (axe, WCAG 2.2 AA tags)', () => {
   for (const path of ['/', '/es/']) {
     for (const scheme of ['dark', 'light']) {
       test(`${path} ${scheme}`, async ({ page }) => {
-        await page.goto(path);
+        await open(page, path);
         await page.evaluate((s) => {
           document.documentElement.classList.toggle('dark', s === 'dark');
         }, scheme);

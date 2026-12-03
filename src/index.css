@@ -803,93 +803,145 @@ body::-webkit-scrollbar {
   }
 }
 
-/* CSS Scroll-Driven Symmetric Focus: device-calibrated depth & blur (lighter blur on touch/mobile GPUs). */
-@keyframes section-focus-in-mobile {
+/* ============================================================
+   Scroll-driven section transitions and content reveals
+   CSS only, transform + opacity only (no blur: it repaints every frame), scrubbed by the scroll position
+   so the motion always follows the user's hand. Nothing here is time-based.
+     - Section shell: pushes in from slightly below/smaller, and on the way out moves toward the viewer
+       while it fades (same direction of travel as the intro loader's dive).
+     - .reveal: each block of content (see Reveal.jsx) rises into place as it enters, staggered by position.
+     - Seam: a hairline of accent light sweeps across the top edge of each section as it arrives.
+   Where animation-timeline is unsupported nothing is hidden: content is simply visible.
+   ============================================================ */
+@keyframes section-push-in {
   from {
-    opacity: 0.18;
-    transform: translateY(34px) scale(0.94);
-    filter: blur(3px);
+    transform: translate3d(0, var(--push-y, 36px), 0) scale(0.975);
   }
   to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0px);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
-@keyframes section-focus-out-mobile {
+@keyframes section-push-out {
   from {
     opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0px);
+    transform: translate3d(0, 0, 0) scale(1);
   }
   to {
-    opacity: 0.18;
-    transform: translateY(-28px) scale(0.94);
-    filter: blur(3px);
+    opacity: 0;
+    transform: translate3d(0, calc(var(--push-y, 36px) * -0.6), 0) scale(1.04);
   }
 }
 
-@keyframes section-focus-in {
+@keyframes reveal-in {
   from {
-    opacity: 0.14;
-    transform: translateY(56px) scale(0.92);
-    filter: blur(8px);
+    opacity: 0;
+    transform: translate3d(0, var(--reveal-y, 24px), 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0px);
+    transform: translate3d(0, 0, 0);
   }
 }
 
-@keyframes section-focus-out {
-  from {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0px);
+@keyframes seam-sweep {
+  0% {
+    opacity: 0;
+    scale: 0 1;
   }
-  to {
-    opacity: 0.14;
-    transform: translateY(-48px) scale(0.92);
-    filter: blur(8px);
+  45% {
+    opacity: 0.9;
+    scale: 1 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1 1;
   }
 }
 
 .section-focus {
+  position: relative;
   contain: layout style;
 }
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
+    :root {
+      --push-y: 36px;
+      --reveal-y: 24px;
+    }
+
+    @media (min-width: 768px) and (pointer: fine) {
+      :root {
+        --push-y: 56px;
+        --reveal-y: 32px;
+      }
+    }
+
+    .section-focus {
+      view-timeline: --section block;
+    }
+
     .section-focus > .section-shell {
-      transform-origin: center center;
-      animation-name: section-focus-in-mobile, section-focus-out-mobile;
-      animation-timing-function: linear, linear;
+      transform-origin: 50% 60%;
+      animation-name: section-push-in, section-push-out;
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1), linear;
       animation-fill-mode: backwards, forwards;
       animation-timeline: view(), view();
-      animation-range: entry 0% entry 75%, exit 12% exit 100%;
+      animation-range: entry 0% entry 65%, exit 12% exit 100%;
     }
 
     .section-focus-exit > div {
-      transform-origin: center center;
-      animation-name: section-focus-out-mobile;
+      transform-origin: 50% 60%;
+      animation-name: section-push-out;
       animation-timing-function: linear;
       animation-fill-mode: forwards;
       animation-timeline: view();
       animation-range: exit 12% exit 100%;
     }
 
-    @media (min-width: 768px) and (pointer: fine) {
-      .section-focus > .section-shell {
-        animation-name: section-focus-in, section-focus-out;
-        animation-range: entry 0% entry 80%, exit 10% exit 100%;
-      }
+    .section-focus::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      z-index: 1;
+      width: calc(min(100%, 1400px) - 2 * clamp(1.25rem, 4vw, 3.5rem));
+      height: 1px;
+      translate: -50% 0;
+      opacity: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, var(--accent) 50%, transparent);
+      animation-name: seam-sweep;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --section;
+      animation-range: entry 0% entry 90%;
+    }
 
-      .section-focus-exit > div {
-        animation-name: section-focus-out;
-        animation-range: exit 10% exit 100%;
-      }
+    .reveal {
+      --reveal-delay: calc(var(--i, 0) * 6%);
+      animation-name: reveal-in;
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+      animation-fill-mode: backwards;
+      animation-timeline: view();
+      animation-range: entry calc(2% + var(--reveal-delay)) entry calc(45% + var(--reveal-delay));
+    }
+
+    .reveal:nth-child(2) {
+      --i: 1;
+    }
+    .reveal:nth-child(3) {
+      --i: 2;
+    }
+    .reveal:nth-child(4) {
+      --i: 3;
+    }
+    .reveal:nth-child(5) {
+      --i: 4;
+    }
+    .reveal:nth-child(6) {
+      --i: 5;
     }
   }
 }
