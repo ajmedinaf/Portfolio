@@ -510,6 +510,34 @@ export default function App({ skipIntro = false }) {
                 </div>
               </Reveal>
 
+              <div className="mt-10 grid grid-cols-1 divide-y divide-[var(--border)] border-y border-[var(--border)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                {copy.biprism.highlights.map((h, idx) => (
+                  <Reveal
+                    key={idx}
+                    delay={idx * 0.07}
+                    y={14}
+                    className="py-5 sm:px-6 first:sm:pl-0 last:sm:pr-0"
+                  >
+                    <div className="font-mono text-xl font-bold text-[var(--ink)] tabular-nums">
+                      {h.value}
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                      {h.label}
+                    </p>
+                  </Reveal>
+                ))}
+              </div>
+
+              <a
+                href={LINKS.biprismStudy}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)]"
+              >
+                {copy.biprism.sourceLabel}
+                <ArrowUpRight size={13} />
+              </a>
+
               <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
                 <div className="space-y-6 lg:col-span-5">
                   {copy.biprism.statusColumns.map((col, idx) => (

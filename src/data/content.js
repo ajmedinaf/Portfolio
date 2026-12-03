@@ -1,4 +1,6 @@
 export const LINKS = {
+  biprismStudy:
+    'https://github.com/medinafdzz/Biprism/blob/main/docs/validation/h1-study3-nqopen-result.md',
   github: 'https://github.com/medinafdzz',
   linkedin: 'https://www.linkedin.com/in/medinafdzz',
   email: 'mailto:amedinaf.it@gmail.com',
@@ -192,6 +194,12 @@ export const CONTENT = {
       title: 'Biprism',
       summary:
         'Early-stage master’s thesis project studying whether internal representations in language models add predictive and causal safety signal beyond black-box behavior.',
+      highlights: [
+        { value: '8,000', label: 'NQ-Open evaluation rows (7,994 graded) in a frozen held-out study' },
+        { value: '+0.03043', label: 'Pooled Brier reduction across three studies (fixed effect, I² = 0%)' },
+        { value: 'Predictive', label: 'Not causal. About 70% of the gain is also available from a question-state predictor' },
+      ],
+      sourceLabel: 'Source: study 3 result',
       inspectRepo: 'Inspect repository',
       reproLink: 'Read reproducibility notes',
       statusColumns: [
@@ -579,6 +587,12 @@ export const CONTENT = {
       title: 'Biprism',
       summary:
         'Proyecto inicial de TFM que estudia si las representaciones internas de modelos de lenguaje aportan señal predictiva y causal de seguridad más allá del comportamiento caja negra.',
+      highlights: [
+        { value: '8.000', label: 'Filas de evaluación NQ-Open (7.994 calificadas) en un estudio held-out congelado' },
+        { value: '+0,03043', label: 'Reducción agrupada de Brier en tres estudios (efecto fijo, I² = 0 %)' },
+        { value: 'Predictivo', label: 'No causal. Unos 70 % de la ganancia también se obtiene con un predictor del estado de la pregunta' },
+      ],
+      sourceLabel: 'Fuente: resultado del estudio 3',
       inspectRepo: 'Inspeccionar repositorio',
       reproLink: 'Leer notas de reproducibilidad',
       statusColumns: [
