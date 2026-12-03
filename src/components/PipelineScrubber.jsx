@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const TOTAL_FRAMES = 120;
+const CYCLE_MS = 10000;
 
 function paletteFor(theme) {
   if (theme === 'dark') {
@@ -310,42 +307,41 @@ export default function PipelineScrubber({ stages, labels, theme }) {
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) {
-      progressRef.current = 0.99;
-      drawBlueprintFrame(canvasRef.current, 0.99, themeRef.current);
-    } else {
-      drawBlueprintFrame(canvasRef.current, progressRef.current, themeRef.current);
+      progressRef.current = 0.05;
+      drawBlueprintFrame(canvasRef.current, 0.05, themeRef.current);
     }
 
     const onResize = () => drawBlueprintFrame(canvasRef.current, progressRef.current, themeRef.current);
     window.addEventListener('resize', onResize);
 
-    if (reduced || !containerRef.current) {
+    if (reduced) {
       return () => window.removeEventListener('resize', onResize);
     }
 
-    const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: containerRef.current,
-        start: 'top 18%',
-        end: 'bottom 80%',
-        scrub: 0.45,
-        onUpdate: (self) => {
-          progressRef.current = self.progress;
-          drawBlueprintFrame(canvasRef.current, self.progress, themeRef.current);
-          const nextStage = Math.min(3, Math.floor(self.progress * 4));
-          setActiveStage((prev) => (prev === nextStage ? prev : nextStage));
-        },
-      });
-    }, containerRef);
+    let rafId = 0;
+    let lastTs = performance.now();
+
+    const tick = (now) => {
+      const dt = Math.min(100, Math.max(0, now - lastTs));
+      lastTs = now;
+      const nextP = (progressRef.current + dt / CYCLE_MS) % 1;
+      progressRef.current = nextP;
+      drawBlueprintFrame(canvasRef.current, nextP, themeRef.current);
+      const nextStage = Math.min(3, Math.floor(nextP * 4));
+      setActiveStage((prev) => (prev === nextStage ? prev : nextStage));
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
 
     return () => {
-      ctx.revert();
+      window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', onResize);
     };
   }, []);
 
   const jumpToStage = (index) => {
-    const targetP = Math.min(0.98, index * 0.25 + 0.12);
+    const targetP = index * 0.25 + 0.01;
     progressRef.current = targetP;
     setActiveStage(index);
     drawBlueprintFrame(canvasRef.current, targetP, themeRef.current);
