@@ -11,9 +11,9 @@ import { lockScroll, unlockScroll } from '../lib/smoothScroll';
  * index.css). html.il-release is added mid-exit so the content starts moving under the fading cover.
  */
 
-const RUN_MS = 3200; // the satellite's trip along the orbit; the page is never released before it ends
-const HOLD_MS = 300; // pause at 100% before the exit
-const MAX_WAIT_MS = 5200; // never hold the visitor longer than this for slow assets
+const RUN_MS = 5200; // the satellite's trip along the orbit; the page is never released before it ends
+const HOLD_MS = 400; // pause at 100% before the exit
+const MAX_WAIT_MS = 7000; // never hold the visitor longer than this for slow assets
 const EXIT_MS = 1500;
 const RELEASE_AT = 450; // ms into the exit when the content starts to gather
 
@@ -148,11 +148,12 @@ export default function IntroLoader() {
       const dt = Math.min(64, now - prev);
       prev = now;
       const t = Math.min(1, (now - start) / RUN_MS);
-      // Ease in and out so the satellite takes off gently and slows into the end of the orbit.
-      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      // Mostly even pace (so the whole orbit can be followed), with a soft take-off and arrival.
+      const eased = 0.55 * t + 0.45 * (0.5 - 0.5 * Math.cos(Math.PI * t));
       // Until the page is really ready the trip stalls just short of the end.
-      const target = (ready ? 1 : Math.min(eased, 0.94)) * 100;
-      shown += (target - shown) * (1 - Math.exp(-dt / 90));
+      const target = (ready ? eased : Math.min(eased, 0.94)) * 100;
+      // Percentage, fill bar and satellite all read the same `shown`, so they always agree.
+      shown += (target - shown) * (1 - Math.exp(-dt / 60));
       if (target >= 100 && shown > 99.6) shown = 100;
       paint();
       if (shown >= 99.95) {
