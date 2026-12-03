@@ -804,88 +804,18 @@ body::-webkit-scrollbar {
 }
 
 /* ============================================================
-   Scroll-driven section transitions and content reveals
-   CSS only, transform + opacity only (no blur: it repaints every frame), scrubbed by the scroll position
-   so the motion always follows the user's hand. Nothing here is time-based.
-     - Section shell: pushes in from slightly below/smaller, and on the way out moves toward the viewer
-       while it fades (same direction of travel as the intro loader's dive).
-     - .reveal: each block of content (see Reveal.jsx) rises into place as it enters, staggered by position.
-     - Seam: a hairline of accent light sweeps across the top edge of each section as it arrives.
-   Where animation-timeline is unsupported nothing is hidden: content is simply visible.
+   Content reveals, modelled on focusindustries.tech
+   Time-based, not scrubbed: each element is triggered once, when it reaches ~92% of the viewport
+   (see src/lib/revealObserver.js), then plays on the same expo-out curve they use. Only transform and
+   opacity animate, so everything stays on the compositor. Content is never hidden without motion allowed.
+     - .reveal       block rises 24px while fading in; siblings stagger by 90ms
+     - .reveal-group triggers its .rv children (headings area: eyebrow, copy) instead of moving itself
+     - .split        a heading split into words (Split.jsx): each line climbs 30% and fades, line by line
+     - .rule-draw    a hairline drawn across with scaleX once its block is in
+     - .media-parallax  slow scroll-driven drift on the hero portrait
    ============================================================ */
-@keyframes section-push-in {
-  from {
-    transform: translate3d(0, var(--push-y, 36px), 0) scale(0.975);
-  }
-  to {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-@keyframes section-push-out {
-  from {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: translate3d(0, calc(var(--push-y, 36px) * -0.6), 0) scale(1.04);
-  }
-}
-
-/* Content comes up out of a mask (like text sliding out from under a line), it does not just fade. */
-@keyframes reveal-in {
-  from {
-    clip-path: inset(0 0 100% 0);
-    transform: translate3d(0, var(--reveal-y, 24px), 0);
-  }
-  to {
-    clip-path: inset(-12px -12px -12px -12px);
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-/* The incoming section is a sheet: it starts narrower with rounded top corners and opens to full width. */
-@keyframes sheet-in {
-  from {
-    clip-path: inset(0 var(--sheet-x, 4%) 0 var(--sheet-x, 4%) round var(--sheet-r, 28px) var(--sheet-r, 28px) 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0 round 0 0 0 0);
-  }
-}
-
-@keyframes rule-draw {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-@keyframes media-parallax {
-  from {
-    transform: translate3d(0, -3%, 0) scale(1.08);
-  }
-  to {
-    transform: translate3d(0, 5%, 0) scale(1.08);
-  }
-}
-
-@keyframes seam-sweep {
-  0% {
-    opacity: 0;
-    scale: 0 1;
-  }
-  45% {
-    opacity: 0.9;
-    scale: 1 1;
-  }
-  100% {
-    opacity: 0;
-    scale: 1 1;
-  }
+:root {
+  --ease-expo: cubic-bezier(0.19, 1, 0.22, 1);
 }
 
 .section-focus {
@@ -896,7 +826,7 @@ body::-webkit-scrollbar {
   position: relative;
 }
 
-/* A hairline that is drawn across as the block scrolls in (see the scroll-driven block below). */
+/* The hairline is always in the markup so reduced-motion and no-JS keep it. */
 .rule-draw::before {
   content: '';
   position: absolute;
@@ -909,105 +839,81 @@ body::-webkit-scrollbar {
   pointer-events: none;
 }
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    :root {
-      --push-y: 36px;
-      --reveal-y: 24px;
-    }
+@media (prefers-reduced-motion: no-preference) {
+  .reveal,
+  .reveal-group .rv {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+    transition:
+      opacity 0.9s var(--ease-expo),
+      transform 0.9s var(--ease-expo);
+    transition-delay: var(--rv-delay, 0ms);
+  }
 
-    @media (min-width: 768px) and (pointer: fine) {
-      :root {
-        --push-y: 56px;
-        --reveal-y: 32px;
-      }
-    }
+  .reveal.is-in,
+  .reveal-group.is-in .rv {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 
-    .section-focus {
-      view-timeline: --section block;
-    }
+  /* A group moves only through its .rv children, never as a whole. */
+  .reveal-group {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 
-    .section-focus {
-      transform-origin: 50% 0;
-      animation: sheet-in linear backwards;
-      animation-timeline: view();
-      animation-range: entry 0% entry 50%;
-    }
+  .reveal-group .rv:nth-child(2) {
+    --rv-delay: 120ms;
+  }
+  .reveal-group .rv:nth-child(3) {
+    --rv-delay: 240ms;
+  }
+  .reveal-group .rv:nth-child(4) {
+    --rv-delay: 360ms;
+  }
 
-    .rule-draw::before {
-      animation: rule-draw cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-      animation-timeline: view();
-      animation-range: entry 0% entry 55%;
-    }
+  .split .w {
+    display: inline-block;
+    opacity: 0;
+    transform: translate3d(0, 30%, 0);
+    transition:
+      opacity 0.9s var(--ease-expo),
+      transform 0.9s var(--ease-expo);
+    transition-delay: calc(var(--line, 0) * 90ms);
+  }
 
+  .split.is-in .w {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .rule-draw::before {
+    transform: scaleX(0);
+    transition: transform 1.2s var(--ease-expo) 0.25s;
+  }
+
+  .is-in .rule-draw::before,
+  .rule-draw.is-in::before {
+    transform: scaleX(1);
+  }
+
+  @supports (animation-timeline: view()) {
     .media-parallax {
       will-change: transform;
       animation: media-parallax linear both;
       animation-timeline: view();
       animation-range: cover 0% cover 100%;
     }
+  }
+}
 
-    .section-focus > .section-shell {
-      transform-origin: 50% 60%;
-      animation-name: section-push-in, section-push-out;
-      animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1), linear;
-      animation-fill-mode: backwards, forwards;
-      animation-timeline: view(), view();
-      animation-range: entry 0% entry 65%, exit 12% exit 100%;
-    }
-
-    .section-focus-exit > div {
-      transform-origin: 50% 60%;
-      animation-name: section-push-out;
-      animation-timing-function: linear;
-      animation-fill-mode: forwards;
-      animation-timeline: view();
-      animation-range: exit 12% exit 100%;
-    }
-
-    .section-focus::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 50%;
-      z-index: 1;
-      width: calc(min(100%, 1400px) - 2 * clamp(1.25rem, 4vw, 3.5rem));
-      height: 1px;
-      translate: -50% 0;
-      opacity: 0;
-      pointer-events: none;
-      background: linear-gradient(90deg, transparent, var(--accent) 50%, transparent);
-      animation-name: seam-sweep;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: --section;
-      animation-range: entry 0% entry 90%;
-    }
-
-    .reveal {
-      --reveal-delay: calc(var(--i, 0) * 6%);
-      animation-name: reveal-in;
-      animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
-      animation-fill-mode: backwards;
-      animation-timeline: view();
-      animation-range: entry calc(2% + var(--reveal-delay)) entry calc(45% + var(--reveal-delay));
-    }
-
-    .reveal:nth-child(2) {
-      --i: 1;
-    }
-    .reveal:nth-child(3) {
-      --i: 2;
-    }
-    .reveal:nth-child(4) {
-      --i: 3;
-    }
-    .reveal:nth-child(5) {
-      --i: 4;
-    }
-    .reveal:nth-child(6) {
-      --i: 5;
-    }
+@keyframes media-parallax {
+  from {
+    transform: translate3d(0, -3%, 0) scale(1.08);
+  }
+  to {
+    transform: translate3d(0, 5%, 0) scale(1.08);
   }
 }
 

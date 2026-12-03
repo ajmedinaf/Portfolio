@@ -16,6 +16,7 @@ import { initScrollRestoration } from './lib/scrollRestoration';
 import { useDialogFocus } from './lib/useDialogFocus';
 import PapersSection from './components/PapersSection';
 import Reveal from './components/Reveal';
+import Split from './components/Split';
 import Section from './components/Section';
 import { CONTENT, LINKS } from './data/content';
 
@@ -287,11 +288,11 @@ export default function App({ skipIntro = false }) {
           {/* ================= LAYER 3: SELECTED ENGINEERING & RESEARCH ================= */}
           <Section id="work" surface="bg" className="section-band">
             <div className="section-shell">
-              <Reveal className="max-w-2xl">
-                <h2 className="text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
+              <Reveal variant="group" className="max-w-2xl">
+                <Split as="h2" className="text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
                   {copy.overview.heading}
-                </h2>
-                <p className="mt-2.5 text-base leading-relaxed text-[var(--ink-secondary)]">
+                </Split>
+                <p className="rv mt-2.5 text-base leading-relaxed text-[var(--ink-secondary)]">
                   {copy.overview.subtitle}
                 </p>
               </Reveal>
@@ -344,15 +345,15 @@ export default function App({ skipIntro = false }) {
             className="py-12 lg:py-7"
           >
             <div className="section-shell">
-              <Reveal className="flex flex-wrap items-end justify-between gap-4">
+              <Reveal variant="group" className="flex flex-wrap items-end justify-between gap-4">
                 <div className="max-w-2xl">
-                  <p className="text-xs font-medium text-[var(--accent)]">
+                  <p className="rv text-xs font-medium text-[var(--accent)]">
                     {copy.codeguardian.eyebrow}
                   </p>
-                  <h2 className="mt-1 text-[clamp(1.7rem,2.4vw,2.25rem)] font-bold tracking-tight text-[var(--ink)]">
+                  <Split as="h2" className="mt-1 text-[clamp(1.7rem,2.4vw,2.25rem)] font-bold tracking-tight text-[var(--ink)]">
                     {copy.codeguardian.title}
-                  </h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  </Split>
+                  <p className="rv mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
                     {copy.codeguardian.problem}
                   </p>
                 </div>
@@ -556,13 +557,13 @@ export default function App({ skipIntro = false }) {
           {/* ================= BIPRISM RESEARCH ================= */}
           <Section id="biprism" surface="bg" className="section-band">
             <div className="section-shell">
-              <Reveal className="flex flex-wrap items-end justify-between gap-6">
+              <Reveal variant="group" className="flex flex-wrap items-end justify-between gap-6">
                 <div className="max-w-2xl">
-                  <p className="text-sm font-medium text-[var(--accent)]">{copy.biprism.eyebrow}</p>
-                  <h2 className="mt-2 text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
+                  <p className="rv text-sm font-medium text-[var(--accent)]">{copy.biprism.eyebrow}</p>
+                  <Split as="h2" className="mt-2 text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
                     {copy.biprism.title}
-                  </h2>
-                  <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
+                  </Split>
+                  <p className="rv mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
                     {copy.biprism.summary}
                   </p>
                 </div>
@@ -671,9 +672,9 @@ export default function App({ skipIntro = false }) {
           <Section id="experience" surface="surface" className="section-band">
             <div className="section-shell">
               <div>
-                <h2 className="text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
+                <Split as="h2" className="text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
                   {copy.experience.heading}
-                </h2>
+                </Split>
               </div>
 
               <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-2">
@@ -739,14 +740,14 @@ export default function App({ skipIntro = false }) {
           {/* ================= TECHNICAL CAPABILITIES ================= */}
           <Section id="capabilities" surface="bg" className="section-band">
             <div className="section-shell">
-              <div className="max-w-2xl">
-                <h2 className="text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
+              <Reveal variant="group" className="max-w-2xl">
+                <Split as="h2" className="text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
                   {copy.capabilities.heading}
-                </h2>
-                <p className="mt-2.5 text-base leading-relaxed text-[var(--ink-secondary)]">
+                </Split>
+                <p className="rv mt-2.5 text-base leading-relaxed text-[var(--ink-secondary)]">
                   {copy.capabilities.subtitle}
                 </p>
-              </div>
+              </Reveal>
 
               <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
                 {copy.capabilities.tiers.map((tier) => (
@@ -805,15 +806,15 @@ export default function App({ skipIntro = false }) {
             className="section-band !border-b-0"
           >
             <div className="section-shell grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
-              <Reveal className="lg:col-span-7">
-                <p className="text-sm font-medium text-[var(--accent)]">{copy.contact.heading}</p>
-                <h2 className="mt-2 max-w-2xl text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
+              <Reveal variant="group" className="lg:col-span-7">
+                <p className="rv text-sm font-medium text-[var(--accent)]">{copy.contact.heading}</p>
+                <Split as="h2" className="mt-2 max-w-2xl text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
                   {copy.contact.lead}
-                </h2>
-                <p className="mt-3 max-w-xl text-base leading-relaxed text-[var(--ink-secondary)]">
+                </Split>
+                <p className="rv mt-3 max-w-xl text-base leading-relaxed text-[var(--ink-secondary)]">
                   {copy.contact.detail}
                 </p>
-                <p className="mt-4 font-mono text-sm font-medium text-[var(--ink)]">
+                <p className="rv mt-4 font-mono text-sm font-medium text-[var(--ink)]">
                   {LINKS.emailRaw}
                 </p>
               </Reveal>
