@@ -1,14 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
-  AnimatePresence,
-  LazyMotion,
-  MotionConfig,
-  domAnimation,
-  m,
-  useScroll,
-  useSpring,
-} from 'motion/react';
-import {
   ArrowDown,
   ArrowUpRight,
   Check,
@@ -18,10 +9,8 @@ import {
   GithubLogo,
   LinkedinLogo,
   X,
-} from '@phosphor-icons/react';
+} from './components/Icons';
 import Navbar from './components/Navbar';
-import PipelineScrubber from './components/PipelineScrubber';
-import InterpretabilityCanvas from './components/InterpretabilityCanvas';
 import { initScrollRestoration } from './lib/scrollRestoration';
 import { useDialogFocus } from './lib/useDialogFocus';
 import PapersSection from './components/PapersSection';
@@ -30,6 +19,8 @@ import Section from './components/Section';
 import { CONTENT, LINKS } from './data/content';
 
 const PrivacyModal = lazy(() => import('./components/PrivacyModal'));
+const PipelineScrubber = lazy(() => import('./components/PipelineScrubber'));
+const InterpretabilityCanvas = lazy(() => import('./components/InterpretabilityCanvas'));
 import {
   getPreferenceCookie,
   getStoredConsent,
@@ -41,22 +32,43 @@ import {
 const langFromPath = () =>
   typeof window !== 'undefined' && /^\/es\/?$/.test(window.location.pathname) ? 'es' : null;
 
-const heroEnter = { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 } };
-
 export default function App({ skipIntro = false }) {
   const [consent, setConsent] = useState(() => getStoredConsent());
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [blueprintOpen, setBlueprintOpen] = useState(false);
   const [emailCopied, setEmailCopied] = useState(false);
   const blueprintRef = useRef(null);
+  const progressRef = useRef(null);
   useDialogFocus(blueprintRef, blueprintOpen);
   const [lang, setLangState] = useState(() => langFromPath() || getPreferenceCookie('lang') || 'en');
   const [theme, setThemeState] = useState(() => getPreferenceCookie('theme') || 'dark');
 
   const copy = CONTENT[lang];
 
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 260, damping: 36, restDelta: 0.001 });
+  // Fallback for browsers without CSS `animation-timeline: scroll()` (Firefox / older Safari).
+  useEffect(() => {
+    if (typeof CSS !== 'undefined' && CSS.supports?.('animation-timeline', 'scroll()')) return undefined;
+    const bar = progressRef.current;
+    if (!bar) return undefined;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      bar.style.transform = `scaleX(${ratio})`;
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -113,21 +125,19 @@ export default function App({ skipIntro = false }) {
   };
 
   return (
-    <LazyMotion features={domAnimation} strict>
-      <MotionConfig reducedMotion="user">
-        <div id="top" className="min-h-[100dvh] bg-[var(--bg)] text-[var(--ink)]">
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[var(--ink)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--bg)]"
-          >
-            {copy.skip}
-          </a>
+    <div id="top" className="min-h-[100dvh] bg-[var(--bg)] text-[var(--ink)]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[var(--ink)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--bg)]"
+      >
+        {copy.skip}
+      </a>
 
-          <m.div
-            style={{ scaleX }}
-            aria-hidden="true"
-            className="pointer-events-none fixed left-0 right-0 top-0 z-50 h-[2px] origin-left bg-[var(--accent)]"
-          />
+      <div
+        ref={progressRef}
+        aria-hidden="true"
+        className="scroll-progress-bar pointer-events-none fixed left-0 right-0 top-0 z-50 h-[2px] origin-left bg-[var(--accent)]"
+      />
 
         <Navbar copy={copy} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} />
 
@@ -140,11 +150,7 @@ export default function App({ skipIntro = false }) {
                 className="flex flex-1 items-center py-8 sm:py-12 lg:py-14"
               >
                 <div className="section-shell grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
-              <m.div
-                {...(skipIntro ? { initial: false, animate: { opacity: 1, y: 0 } } : heroEnter)}
-                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                className="min-w-0 lg:col-span-7"
-              >
+              <div className={`min-w-0 lg:col-span-7 ${skipIntro ? '' : 'hero-enter'}`}>
                 <p className="text-sm font-medium text-[var(--accent)]">{copy.hero.eyebrow}</p>
 
                 <h1 className="mt-4 break-words text-[clamp(2.35rem,4.4vw,4.35rem)] leading-[1.05] tracking-tight text-[var(--ink)]">
@@ -207,15 +213,9 @@ export default function App({ skipIntro = false }) {
                     LinkedIn
                   </a>
                 </div>
-              </m.div>
+              </div>
 
-              <m.div
-                {...(skipIntro
-                  ? { initial: false, animate: { opacity: 1, scale: 1 } }
-                  : { initial: { opacity: 0, scale: 0.985 }, animate: { opacity: 1, scale: 1 } })}
-                transition={{ duration: 0.7, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-                className="min-w-0 lg:col-span-5"
-              >
+              <div className={`min-w-0 lg:col-span-5 ${skipIntro ? '' : 'hero-portrait-enter'}`}>
                 <div className="mx-auto max-w-[380px] overflow-hidden rounded-md border border-[var(--border)] bg-[var(--surface)] lg:ml-auto lg:mr-0 xl:max-w-[430px]">
                   <picture>
                     <source srcSet="/images/portrait-430.webp 430w, /images/portrait.webp 768w" sizes="(min-width: 1024px) 430px, 100vw" type="image/webp" />
@@ -231,7 +231,7 @@ export default function App({ skipIntro = false }) {
                     />
                   </picture>
                 </div>
-              </m.div>
+              </div>
             </div>
             </div>
 
@@ -392,11 +392,13 @@ export default function App({ skipIntro = false }) {
               </div>
 
               <Reveal className="mt-5">
-                <PipelineScrubber
-                  stages={copy.codeguardian.stages}
-                  labels={copy.codeguardian.labels}
-                  theme={theme}
-                />
+                <Suspense fallback={<div className="min-h-[340px] rounded-md border border-[var(--border)] bg-[var(--bg)]/50" aria-hidden="true" />}>
+                  <PipelineScrubber
+                    stages={copy.codeguardian.stages}
+                    labels={copy.codeguardian.labels}
+                    theme={theme}
+                  />
+                </Suspense>
               </Reveal>
 
               {/* Mobile: collapsible <details> to reduce scroll; Desktop: compact 3-column row */}
@@ -655,7 +657,9 @@ export default function App({ skipIntro = false }) {
                 </div>
 
                 <Reveal className="lg:col-span-7">
-                  <InterpretabilityCanvas copy={copy.biprism.heatmap} theme={theme} />
+                  <Suspense fallback={<div className="min-h-[380px] rounded-md border border-[var(--border)] bg-[var(--surface)]/50" aria-hidden="true" />}>
+                    <InterpretabilityCanvas copy={copy.biprism.heatmap} theme={theme} />
+                  </Suspense>
                 </Reveal>
               </div>
             </div>
@@ -881,66 +885,61 @@ export default function App({ skipIntro = false }) {
         </footer>
 
         {/* ================= FULL BLUEPRINT LIGHTBOX ================= */}
-        <AnimatePresence>
-          {blueprintOpen && (
-            <m.div
-              ref={blueprintRef}
-              tabIndex={-1}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="blueprint-dialog-title"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setBlueprintOpen(false)}
-              className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+        {blueprintOpen && (
+          <div
+            ref={blueprintRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="blueprint-dialog-title"
+            onClick={() => setBlueprintOpen(false)}
+            className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="animate-modal-in relative max-h-[92vh] w-full max-w-6xl overflow-auto rounded-md border border-[var(--border-strong)] bg-white"
             >
-              <div
-                onClick={(e) => e.stopPropagation()}
-                className="relative max-h-[92vh] w-full max-w-6xl overflow-auto rounded-md border border-[var(--border-strong)] bg-white"
-              >
-                <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[#DCDDD6] bg-white/95 px-4 py-2.5 text-[#171A1D] backdrop-blur-sm">
-                  <h2 id="blueprint-dialog-title" className="text-sm font-semibold">
-                    {copy.codeguardian.blueprintTitle}
-                  </h2>
-                  <div className="flex items-center gap-3">
-                    <a
-                      href="/images/codeguardian-architecture.png"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-[#325EBA] hover:underline"
-                    >
-                      {copy.codeguardian.openFullImage}
-                      <ArrowUpRight size={13} />
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => setBlueprintOpen(false)}
-                      aria-label={copy.codeguardian.closeBlueprint}
-                      className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#171A1D] text-white"
-                    >
-                      <X size={18} />
-                    </button>
-                  </div>
-                </div>
-                <div className="p-2">
-                  <picture>
-                    <source srcSet="/images/codeguardian-architecture.webp" type="image/webp" />
-                    <img
-                      src="/images/codeguardian-architecture.png"
-                      alt={copy.codeguardian.blueprintTitle}
-                      width="3200"
-                      height="2120"
-                      loading="lazy"
-                      decoding="async"
-                      className="block h-auto w-full"
-                    />
-                  </picture>
+              <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[#DCDDD6] bg-white/95 px-4 py-2.5 text-[#171A1D] backdrop-blur-sm">
+                <h2 id="blueprint-dialog-title" className="text-sm font-semibold">
+                  {copy.codeguardian.blueprintTitle}
+                </h2>
+                <div className="flex items-center gap-3">
+                  <a
+                    href="/images/codeguardian-architecture.png"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-[#325EBA] hover:underline"
+                  >
+                    {copy.codeguardian.openFullImage}
+                    <ArrowUpRight size={13} />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setBlueprintOpen(false)}
+                    aria-label={copy.codeguardian.closeBlueprint}
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#171A1D] text-white"
+                  >
+                    <X size={18} />
+                  </button>
                 </div>
               </div>
-            </m.div>
-          )}
-        </AnimatePresence>
+              <div className="p-2">
+                <picture>
+                  <source srcSet="/images/codeguardian-architecture.webp" type="image/webp" />
+                  <img
+                    src="/images/codeguardian-architecture.png"
+                    alt={copy.codeguardian.blueprintTitle}
+                    width="3200"
+                    height="2120"
+                    loading="lazy"
+                    decoding="async"
+                    className="block h-auto w-full"
+                  />
+                </picture>
+              </div>
+            </div>
+          </div>
+        )}
 
         <Suspense fallback={null}>
           {privacyOpen && (
@@ -953,8 +952,6 @@ export default function App({ skipIntro = false }) {
             />
           )}
         </Suspense>
-        </div>
-      </MotionConfig>
-    </LazyMotion>
+    </div>
   );
 }

@@ -94,7 +94,131 @@ body::-webkit-scrollbar {
   padding-bottom: clamp(3.5rem, 6.5vh, 5.5rem);
 }
 
-/* CSS Scroll-Driven Symmetric Focus: strong foreground/background depth with blur on receding layers. */
+/* Top reading progress bar: compositor-driven via CSS scroll() with JS fallback in App.jsx */
+@keyframes scroll-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.scroll-progress-bar {
+  transform: scaleX(0);
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-progress-bar {
+    transform: none;
+    animation: scroll-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+/* Lightweight UI micro-animations (replaces Framer Motion) */
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-portrait-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-enter {
+    animation: hero-enter 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hero-portrait-enter {
+    animation: hero-portrait-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.16s ease-out both;
+  }
+
+  .animate-modal-in {
+    animation: modal-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-menu-in {
+    animation: menu-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* CSS Scroll-Driven Symmetric Focus: device-calibrated depth & blur (lighter blur on touch/mobile GPUs). */
+@keyframes section-focus-in-mobile {
+  from {
+    opacity: 0.18;
+    transform: translateY(34px) scale(0.94);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes section-focus-out-mobile {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+  to {
+    opacity: 0.18;
+    transform: translateY(-28px) scale(0.94);
+    filter: blur(3px);
+  }
+}
+
 @keyframes section-focus-in {
   from {
     opacity: 0.14;
@@ -121,26 +245,40 @@ body::-webkit-scrollbar {
   }
 }
 
+.section-focus {
+  contain: layout style;
+}
+
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .section-focus > .section-shell {
       transform-origin: center center;
-      will-change: transform, opacity, filter;
-      animation-name: section-focus-in, section-focus-out;
+      animation-name: section-focus-in-mobile, section-focus-out-mobile;
       animation-timing-function: linear, linear;
       animation-fill-mode: backwards, forwards;
       animation-timeline: view(), view();
-      animation-range: entry 0% entry 80%, exit 10% exit 100%;
+      animation-range: entry 0% entry 75%, exit 12% exit 100%;
     }
 
     .section-focus-exit > div {
       transform-origin: center center;
-      will-change: transform, opacity, filter;
-      animation-name: section-focus-out;
+      animation-name: section-focus-out-mobile;
       animation-timing-function: linear;
       animation-fill-mode: forwards;
       animation-timeline: view();
-      animation-range: exit 10% exit 100%;
+      animation-range: exit 12% exit 100%;
+    }
+
+    @media (min-width: 768px) and (pointer: fine) {
+      .section-focus > .section-shell {
+        animation-name: section-focus-in, section-focus-out;
+        animation-range: entry 0% entry 80%, exit 10% exit 100%;
+      }
+
+      .section-focus-exit > div {
+        animation-name: section-focus-out;
+        animation-range: exit 10% exit 100%;
+      }
     }
   }
 }

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, m } from 'motion/react';
-import { List, Moon, Sun, X } from '@phosphor-icons/react';
+import { List, Moon, Sun, X } from './Icons';
 import { LINKS } from '../data/content';
 
 const SECTION_MAP = {
@@ -175,40 +174,34 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
         </div>
       </div>
 
-      <AnimatePresence>
-        {open && (
-          <m.nav
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            aria-label={copy.nav.mobileAria}
-            className="border-b border-[var(--border)] bg-[var(--surface)] px-5 py-4 lg:hidden"
-          >
-            <div className="flex flex-col gap-1">
-              {navLinks.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  className={`flex min-h-[44px] items-center text-base font-medium ${
-                    activeHref === item.href ? 'text-[var(--accent)]' : 'text-[var(--ink)]'
-                  }`}
-                >
-                  {item.label}
-                </a>
-              ))}
+      {open && (
+        <nav
+          aria-label={copy.nav.mobileAria}
+          className="animate-menu-in border-b border-[var(--border)] bg-[var(--surface)] px-5 py-4 lg:hidden"
+        >
+          <div className="flex flex-col gap-1">
+            {navLinks.map((item) => (
               <a
-                href="#contact"
+                key={item.href}
+                href={item.href}
                 onClick={() => setOpen(false)}
-                className="flex min-h-[44px] items-center text-base font-semibold text-[var(--accent)]"
+                className={`flex min-h-[44px] items-center text-base font-medium ${
+                  activeHref === item.href ? 'text-[var(--accent)]' : 'text-[var(--ink)]'
+                }`}
               >
-                {copy.nav.contact}
+                {item.label}
               </a>
-            </div>
-          </m.nav>
-        )}
-      </AnimatePresence>
+            ))}
+            <a
+              href="#contact"
+              onClick={() => setOpen(false)}
+              className="flex min-h-[44px] items-center text-base font-semibold text-[var(--accent)]"
+            >
+              {copy.nav.contact}
+            </a>
+          </div>
+        </nav>
+      )}
     </header>
   );
 }

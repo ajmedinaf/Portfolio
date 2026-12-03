@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { AnimatePresence, m } from 'motion/react';
-import { X } from '@phosphor-icons/react';
+import { X } from './Icons';
 import { LINKS } from '../data/content';
 import { useDialogFocus } from '../lib/useDialogFocus';
 
@@ -23,30 +22,22 @@ export default function PrivacyModal({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, onClose]);
 
+  if (!open) return null;
+
   return (
-    <AnimatePresence>
-      {open && (
-        <m.div
-          ref={dialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="privacy-modal-title"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.16 }}
-          onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-        >
-          <m.div
-            initial={{ opacity: 0, scale: 0.98, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.98, y: 8 }}
-            transition={{ duration: 0.18 }}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl rounded-md border border-[var(--border-strong)] bg-[var(--surface)] p-6 text-[var(--ink)] shadow-2xl"
-          >
+    <div
+      ref={dialogRef}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="privacy-modal-title"
+      onClick={onClose}
+      className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="animate-modal-in w-full max-w-xl rounded-md border border-[var(--border-strong)] bg-[var(--surface)] p-6 text-[var(--ink)] shadow-2xl"
+      >
             <div className="flex items-center justify-between gap-4 border-b border-[var(--border)] pb-4">
               <h2 id="privacy-modal-title" className="text-base font-semibold">
                 {copy.privacy.title}
@@ -106,9 +97,7 @@ export default function PrivacyModal({
                 {copy.privacy.close}
               </button>
             </div>
-          </m.div>
-        </m.div>
-      )}
-    </AnimatePresence>
+          </div>
+    </div>
   );
 }

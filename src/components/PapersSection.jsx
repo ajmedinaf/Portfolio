@@ -1,4 +1,4 @@
-import { ArrowUpRight } from '@phosphor-icons/react';
+import { ArrowUpRight } from './Icons';
 import { PUBLICATIONS } from '../data/papers';
 import Section from './Section';
 
@@ -114,6 +114,7 @@ export default function PapersSection({ copy, lang }) {
                           width="380"
                           height="492"
                           loading="lazy"
+                          decoding="async"
                           className="block aspect-[8.5/11] w-full object-cover object-top dark:brightness-[0.93]"
                         />
                       </a>
