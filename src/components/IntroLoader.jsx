@@ -195,10 +195,10 @@ export default function IntroLoader({ lang = 'en', onDone }) {
   if (finished) return null;
 
   const status = lang === 'es' ? 'cargando' : 'loading';
-  const tagline = lang === 'es' ? 'ia verificable' : 'verifiable ai';
 
   return (
     <div aria-hidden="true" className="il" data-phase={phase}>
+      <div className="il-void" />
       <div className="il-haze" />
 
       {/* 3D scene: the die, lit from within */}
@@ -269,7 +269,7 @@ export default function IntroLoader({ lang = 'en', onDone }) {
         </svg>
         <div className="il-wordmark">
           <span className="il-name">medinafdzz</span>
-          <span className="il-tagline">{tagline}</span>
+          <span className="il-tagline">Software AI Engineer</span>
         </div>
         <div className="il-counter">
           <span ref={percentRef} className="il-percent">

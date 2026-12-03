@@ -112,7 +112,8 @@ body::-webkit-scrollbar {
   inset: 0;
   z-index: 100;
   overflow: hidden;
-  background: var(--il-void);
+  contain: layout paint;
+  background: transparent;
   color: var(--il-ink);
   font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   -webkit-user-select: none;
@@ -121,12 +122,27 @@ body::-webkit-scrollbar {
 
 .il[data-phase='exit'] {
   pointer-events: none;
-  animation: il-curtain 1000ms linear forwards;
+}
+
+/* The black backdrop is its own layer so no opacity group has to flatten the 3D scene on exit */
+.il-void {
+  position: absolute;
+  inset: 0;
+  background: var(--il-void);
+  will-change: opacity;
+}
+
+.il[data-phase='exit'] .il-void {
+  animation: il-curtain 1000ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.il[data-phase='exit'] .il-haze {
+  animation: il-curtain 1000ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 @keyframes il-curtain {
   0%,
-  52% {
+  58% {
     opacity: 1;
   }
   100% {
@@ -182,12 +198,10 @@ body::-webkit-scrollbar {
   from {
     opacity: 1;
     transform: translate(-50%, -50%) scale(1);
-    filter: blur(0);
   }
   to {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(1.12);
-    filter: blur(5px);
+    transform: translate(-50%, -50%) scale(1.1);
   }
 }
 
@@ -273,6 +287,7 @@ body::-webkit-scrollbar {
 }
 
 .il-camera {
+  will-change: transform;
   transform-style: preserve-3d;
   transform: scale(0.8) translateY(calc(var(--b) * 0.05));
 }
@@ -282,7 +297,7 @@ body::-webkit-scrollbar {
 }
 
 .il[data-phase='exit'] .il-camera {
-  animation: il-camera-dive 1000ms cubic-bezier(0.55, 0, 0.9, 0.45) forwards;
+  animation: il-camera-dive 1000ms cubic-bezier(0.45, 0, 0.2, 1) forwards;
 }
 
 @keyframes il-camera-in {
@@ -296,7 +311,7 @@ body::-webkit-scrollbar {
     transform: scale(1) translateY(0);
   }
   to {
-    transform: scale(9) translateY(0);
+    transform: scale(3.4) translateY(0);
   }
 }
 
@@ -313,7 +328,7 @@ body::-webkit-scrollbar {
 }
 
 .il[data-phase='exit'] .il-board {
-  animation: il-board-dive 1000ms cubic-bezier(0.55, 0, 0.9, 0.45) forwards;
+  animation: il-board-dive 1000ms cubic-bezier(0.45, 0, 0.2, 1) forwards;
 }
 
 @keyframes il-board-in {
@@ -443,6 +458,11 @@ body::-webkit-scrollbar {
 
 .il:not([data-phase='loading']) .il-pulse {
   animation: il-flow 1600ms linear calc(1300ms + var(--i) * 200ms) infinite both;
+}
+
+.il[data-phase='exit'] .il-pulse {
+  animation: none;
+  opacity: 0;
 }
 
 @keyframes il-draw {
@@ -586,40 +606,52 @@ body::-webkit-scrollbar {
 /* ---------- 3. Exit: the flash that opens as the camera dives into the core ---------- */
 .il-flash {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: calc(var(--b) * 0.5);
-  height: calc(var(--b) * 0.5);
-  margin: calc(var(--b) * -0.25) 0 0 calc(var(--b) * -0.25);
-  border-radius: 50%;
+  inset: 0;
   opacity: 0;
-  mix-blend-mode: screen;
   pointer-events: none;
+  will-change: opacity, transform;
   background: radial-gradient(
-    circle,
-    #fff 0%,
-    var(--il-ice) 18%,
-    rgba(109, 152, 240, 0.55) 42%,
-    transparent 70%
+    circle at 50% 50%,
+    rgba(255, 255, 255, 0.95) 0,
+    rgba(220, 231, 255, 0.8) 6%,
+    rgba(109, 152, 240, 0.45) 22%,
+    rgba(50, 94, 186, 0.15) 40%,
+    transparent 62%
   );
 }
 
+/* The die disappears behind the bloom, then the bloom resolves into the page */
+.il[data-phase='exit'] .il-scene {
+  animation: il-scene-out 1000ms linear forwards;
+}
+
 .il[data-phase='exit'] .il-flash {
-  animation: il-flash 1000ms cubic-bezier(0.55, 0, 0.9, 0.45) forwards;
+  animation: il-flash 1000ms cubic-bezier(0.45, 0, 0.2, 1) forwards;
+}
+
+@keyframes il-scene-out {
+  0%,
+  46% {
+    opacity: 1;
+  }
+  62%,
+  100% {
+    opacity: 0;
+  }
 }
 
 @keyframes il-flash {
   0% {
     opacity: 0;
-    transform: scale(0.2);
+    transform: scale(0.35);
   }
-  55% {
-    opacity: 0.85;
-    transform: scale(3);
+  50% {
+    opacity: 1;
+    transform: scale(1);
   }
   100% {
-    opacity: 1;
-    transform: scale(9);
+    opacity: 0;
+    transform: scale(1.5);
   }
 }
 
