@@ -1,9 +1,41 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { List, Moon, Sun, X } from '@phosphor-icons/react';
 
+const SECTION_MAP = {
+  work: '#work',
+  codeguardian: '#work',
+  biprism: '#work',
+  experience: '#experience',
+  capabilities: '#capabilities',
+  writing: '#writing',
+  contact: '#contact',
+};
+
 export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
   const [open, setOpen] = useState(false);
+  const [activeHref, setActiveHref] = useState('');
+
+  useEffect(() => {
+    const ids = Object.keys(SECTION_MAP);
+    const elements = ids.map((id) => document.getElementById(id)).filter(Boolean);
+    if (!elements.length || typeof IntersectionObserver === 'undefined') return undefined;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length > 0) {
+          setActiveHref(SECTION_MAP[visible[0].target.id] || '');
+        }
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.25, 0.5] }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   const navLinks = [
     { href: '#work', label: copy.nav.projects },
@@ -15,9 +47,9 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
   return (
     <header
       style={{ backgroundColor: 'var(--header-bg)' }}
-      className="sticky top-0 z-40 h-16 border-b border-[var(--border)] backdrop-blur-md"
+      className="sticky top-0 z-40 h-16 border-b border-[var(--border)] backdrop-blur-md transition-colors duration-200"
     >
-      <div className="mx-auto flex h-full max-w-container items-center justify-between px-5 sm:px-8">
+      <div className="section-shell flex h-full items-center justify-between">
         <a
           href="#top"
           className="inline-flex min-h-[44px] items-center gap-2.5 whitespace-nowrap text-sm font-semibold tracking-tight text-[var(--ink)]"
@@ -29,22 +61,40 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
           <span>Alejandro Medina</span>
         </a>
 
-        <nav aria-label="Primary" className="hidden items-center gap-6 lg:flex">
-          {navLinks.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="inline-flex min-h-[44px] items-center whitespace-nowrap text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
-            >
-              {item.label}
-            </a>
-          ))}
+        <nav aria-label="Primary" className="hidden items-center gap-7 lg:flex">
+          {navLinks.map((item) => {
+            const isActive = activeHref === item.href;
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                aria-current={isActive ? 'location' : undefined}
+                className={`relative inline-flex min-h-[44px] items-center whitespace-nowrap text-sm font-medium transition-colors ${
+                  isActive ? 'text-[var(--ink)]' : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                }`}
+              >
+                {item.label}
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active-underline"
+                    transition={{ type: 'spring', stiffness: 380, damping: 34 }}
+                    aria-hidden="true"
+                    className="absolute bottom-2 left-0 right-0 h-[1.5px] rounded-full bg-[var(--accent)]"
+                  />
+                )}
+              </a>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-2">
           <a
             href="#contact"
-            className="hidden min-h-[36px] items-center whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)] sm:inline-flex"
+            className={`hidden min-h-[36px] items-center whitespace-nowrap rounded-full border px-3.5 text-xs font-semibold transition-colors sm:inline-flex ${
+              activeHref === '#contact'
+                ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]'
+                : 'border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--ink)]'
+            }`}
           >
             {copy.nav.contact}
           </a>
@@ -98,7 +148,7 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.16 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             aria-label="Mobile"
             className="border-b border-[var(--border)] bg-[var(--surface)] px-5 py-4 lg:hidden"
           >
@@ -108,7 +158,9 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
                   key={item.href}
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className="flex min-h-[44px] items-center text-base font-medium text-[var(--ink)]"
+                  className={`flex min-h-[44px] items-center text-base font-medium ${
+                    activeHref === item.href ? 'text-[var(--accent)]' : 'text-[var(--ink)]'
+                  }`}
                 >
                   {item.label}
                 </a>

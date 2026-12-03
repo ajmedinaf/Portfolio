@@ -1,5 +1,12 @@
-import { useEffect, useState } from 'react';
-import { AnimatePresence, MotionConfig, motion, useScroll, useSpring } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  AnimatePresence,
+  MotionConfig,
+  motion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'motion/react';
 import {
   ArrowDown,
   ArrowUpRight,
@@ -14,6 +21,7 @@ import PipelineScrubber from './components/PipelineScrubber';
 import InterpretabilityCanvas from './components/InterpretabilityCanvas';
 import PapersSection from './components/PapersSection';
 import PrivacyModal from './components/PrivacyModal';
+import Reveal from './components/Reveal';
 import { CONTENT, LINKS } from './data/content';
 import {
   getPreferenceCookie,
@@ -31,8 +39,14 @@ export default function App() {
 
   const copy = CONTENT[lang];
 
+  const heroRef = useRef(null);
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 220, damping: 34, restDelta: 0.001 });
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const portraitY = useTransform(heroScroll, [0, 1], [0, 22]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -90,17 +104,25 @@ export default function App() {
 
         <main id="main-content">
           {/* ================= LAYER 1: HERO ================= */}
-          <section className="border-b border-[var(--border)]">
-            <div className="mx-auto grid max-w-container grid-cols-1 items-center gap-12 px-5 pb-16 pt-12 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:pb-20 lg:pt-16">
-              <div className="min-w-0 lg:col-span-7">
+          <section
+            ref={heroRef}
+            className="flex min-h-[clamp(30rem,calc(100dvh-16rem),48rem)] items-center border-b border-[var(--border)]"
+          >
+            <div className="section-shell grid grid-cols-1 items-center gap-12 py-[clamp(3rem,6vh,5rem)] lg:grid-cols-12 lg:gap-16">
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                className="min-w-0 lg:col-span-7"
+              >
                 <p className="text-sm font-medium text-[var(--accent)]">{copy.hero.eyebrow}</p>
 
-                <h1 className="mt-4 break-words text-4xl leading-[1.06] tracking-tight text-[var(--ink)] sm:text-5xl lg:text-[3.75rem]">
+                <h1 className="mt-4 break-words text-[clamp(2.35rem,4.4vw,4.35rem)] leading-[1.05] tracking-tight text-[var(--ink)]">
                   <span className="font-bold tracking-tight">{copy.hero.lead}</span>{' '}
                   <span className="font-editorial font-normal">{copy.hero.statement}</span>
                 </h1>
 
-                <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-[var(--ink-secondary)]">
+                <p className="mt-5 max-w-[46ch] text-[clamp(1.05rem,1.35vw,1.25rem)] leading-relaxed text-[var(--ink-secondary)]">
                   {copy.hero.subtitle}
                 </p>
 
@@ -155,35 +177,43 @@ export default function App() {
                     LinkedIn
                   </a>
                 </div>
-              </div>
+              </motion.div>
 
-              <div className="min-w-0 lg:col-span-5">
-                <div className="mx-auto max-w-[380px] overflow-hidden rounded-md border border-[var(--border)] bg-[var(--surface)] lg:ml-auto lg:mr-0">
+              <motion.div
+                style={{ y: portraitY }}
+                initial={{ opacity: 0, scale: 0.985 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.7, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                className="min-w-0 lg:col-span-5"
+              >
+                <div className="mx-auto max-w-[380px] overflow-hidden rounded-md border border-[var(--border)] bg-[var(--surface)] lg:ml-auto lg:mr-0 xl:max-w-[430px]">
                   <img
                     src="/images/portrait.jpg"
                     alt={copy.hero.portraitAlt}
-                    width="380"
-                    height="420"
+                    width="430"
+                    height="468"
                     loading="eager"
                     className="block aspect-[4/4.35] w-full object-cover object-[center_22%] dark:brightness-[0.86] dark:contrast-[1.06]"
                   />
                 </div>
-              </div>
+              </motion.div>
             </div>
           </section>
 
           {/* ================= LAYER 2: SELECTED ACHIEVEMENTS ================= */}
           <section
             aria-labelledby="achievements-heading"
-            className="border-b border-[var(--border)] bg-[var(--surface)] py-12"
+            className="border-b border-[var(--border)] bg-[var(--surface)] py-[clamp(2.5rem,4.5vh,4rem)]"
           >
-            <div className="mx-auto max-w-container px-5 sm:px-8">
-              <h2
-                id="achievements-heading"
-                className="text-sm font-semibold text-[var(--accent)]"
-              >
-                {copy.achievements.heading}
-              </h2>
+            <div className="section-shell">
+              <Reveal>
+                <h2
+                  id="achievements-heading"
+                  className="text-sm font-semibold text-[var(--accent)]"
+                >
+                  {copy.achievements.heading}
+                </h2>
+              </Reveal>
 
               <div className="mt-6 grid grid-cols-1 divide-y divide-[var(--border)] md:grid-cols-3 md:divide-x md:divide-y-0">
                 {copy.achievements.items.map((item) => (
@@ -216,16 +246,19 @@ export default function App() {
           </section>
 
           {/* ================= LAYER 3: SELECTED ENGINEERING & RESEARCH ================= */}
-          <section id="work" className="scroll-mt-16 border-b border-[var(--border)] py-16 sm:py-20">
-            <div className="mx-auto max-w-container px-5 sm:px-8">
-              <div className="max-w-2xl">
-                <h2 className="text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">
+          <section
+            id="work"
+            className="section-band scroll-mt-16 border-b border-[var(--border)]"
+          >
+            <div className="section-shell">
+              <Reveal className="max-w-2xl">
+                <h2 className="text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
                   {copy.overview.heading}
                 </h2>
                 <p className="mt-2.5 text-base leading-relaxed text-[var(--ink-secondary)]">
                   {copy.overview.subtitle}
                 </p>
-              </div>
+              </Reveal>
 
               <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2">
                 {copy.overview.cards.map((card) => (
@@ -272,15 +305,15 @@ export default function App() {
           {/* ================= CODEGUARDIAN CASE STUDY ================= */}
           <section
             id="codeguardian"
-            className="scroll-mt-16 border-b border-[var(--border)] bg-[var(--surface)] py-20 sm:py-24"
+            className="section-band scroll-mt-16 border-b border-[var(--border)] bg-[var(--surface)]"
           >
-            <div className="mx-auto max-w-container px-5 sm:px-8">
-              <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="section-shell">
+              <Reveal className="flex flex-wrap items-end justify-between gap-6">
                 <div className="max-w-2xl">
                   <p className="text-sm font-medium text-[var(--accent)]">
                     {copy.codeguardian.eyebrow}
                   </p>
-                  <h2 className="mt-2 text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">
+                  <h2 className="mt-2 text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
                     {copy.codeguardian.title}
                   </h2>
                   <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
@@ -306,7 +339,7 @@ export default function App() {
                     <ArrowUpRight size={14} />
                   </a>
                 </div>
-              </div>
+              </Reveal>
 
               <div className="mt-10 grid grid-cols-1 divide-y divide-[var(--border)] border-y border-[var(--border)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                 {copy.codeguardian.highlights.map((h) => (
@@ -410,12 +443,15 @@ export default function App() {
           </section>
 
           {/* ================= BIPRISM RESEARCH ================= */}
-          <section id="biprism" className="scroll-mt-16 border-b border-[var(--border)] py-20 sm:py-24">
-            <div className="mx-auto max-w-container px-5 sm:px-8">
-              <div className="flex flex-wrap items-end justify-between gap-6">
+          <section
+            id="biprism"
+            className="section-band scroll-mt-16 border-b border-[var(--border)]"
+          >
+            <div className="section-shell">
+              <Reveal className="flex flex-wrap items-end justify-between gap-6">
                 <div className="max-w-2xl">
                   <p className="text-sm font-medium text-[var(--accent)]">{copy.biprism.eyebrow}</p>
-                  <h2 className="mt-2 text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">
+                  <h2 className="mt-2 text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
                     {copy.biprism.title}
                   </h2>
                   <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
@@ -443,7 +479,7 @@ export default function App() {
                     <ArrowUpRight size={14} />
                   </a>
                 </div>
-              </div>
+              </Reveal>
 
               <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
                 <div className="space-y-6 lg:col-span-5">
@@ -490,12 +526,14 @@ export default function App() {
           {/* ================= EXPERIENCE & EDUCATION ================= */}
           <section
             id="experience"
-            className="scroll-mt-16 border-b border-[var(--border)] bg-[var(--surface)] py-20 sm:py-24"
+            className="section-band scroll-mt-16 border-b border-[var(--border)] bg-[var(--surface)]"
           >
-            <div className="mx-auto max-w-container px-5 sm:px-8">
-              <h2 className="text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">
-                {copy.experience.heading}
-              </h2>
+            <div className="section-shell">
+              <Reveal>
+                <h2 className="text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
+                  {copy.experience.heading}
+                </h2>
+              </Reveal>
 
               <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-2">
                 <div>
@@ -560,17 +598,17 @@ export default function App() {
           {/* ================= TECHNICAL CAPABILITIES ================= */}
           <section
             id="capabilities"
-            className="scroll-mt-16 border-b border-[var(--border)] py-20 sm:py-24"
+            className="section-band scroll-mt-16 border-b border-[var(--border)]"
           >
-            <div className="mx-auto max-w-container px-5 sm:px-8">
-              <div className="max-w-2xl">
-                <h2 className="text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">
+            <div className="section-shell">
+              <Reveal className="max-w-2xl">
+                <h2 className="text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
                   {copy.capabilities.heading}
                 </h2>
                 <p className="mt-2.5 text-base leading-relaxed text-[var(--ink-secondary)]">
                   {copy.capabilities.subtitle}
                 </p>
-              </div>
+              </Reveal>
 
               <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2">
                 {copy.capabilities.tiers.map((tier) => (
@@ -590,15 +628,17 @@ export default function App() {
           <PapersSection copy={copy} lang={lang} />
 
           {/* ================= CONTACT ================= */}
-          <section id="contact" className="scroll-mt-16 py-20 sm:py-24">
-            <div className="mx-auto max-w-container px-5 sm:px-8">
-              <p className="text-sm font-medium text-[var(--accent)]">{copy.contact.heading}</p>
-              <h2 className="mt-2 max-w-2xl text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">
-                {copy.contact.lead}
-              </h2>
-              <p className="mt-3 max-w-xl text-base leading-relaxed text-[var(--ink-secondary)]">
-                {copy.contact.detail}
-              </p>
+          <section id="contact" className="section-band scroll-mt-16">
+            <div className="section-shell">
+              <Reveal>
+                <p className="text-sm font-medium text-[var(--accent)]">{copy.contact.heading}</p>
+                <h2 className="mt-2 max-w-2xl text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
+                  {copy.contact.lead}
+                </h2>
+                <p className="mt-3 max-w-xl text-base leading-relaxed text-[var(--ink-secondary)]">
+                  {copy.contact.detail}
+                </p>
+              </Reveal>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <a
@@ -633,7 +673,7 @@ export default function App() {
 
         {/* ================= FOOTER ================= */}
         <footer className="border-t border-[var(--border)] py-8 text-xs text-[var(--ink-secondary)]">
-          <div className="mx-auto flex max-w-container flex-col items-start justify-between gap-4 px-5 sm:flex-row sm:items-center sm:px-8">
+          <div className="section-shell flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <div className="flex flex-wrap items-center gap-3">
               <span>{copy.footer.copyright}</span>
               <span aria-hidden="true">·</span>

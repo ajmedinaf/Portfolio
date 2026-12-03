@@ -1,5 +1,6 @@
 import { ArrowUpRight } from '@phosphor-icons/react';
 import { PUBLICATIONS } from '../data/papers';
+import Reveal from './Reveal';
 
 export default function PapersSection({ copy, lang }) {
   // Group publications by year in descending order while preserving entry order
@@ -17,20 +18,20 @@ export default function PapersSection({ copy, lang }) {
     <section
       id="writing"
       aria-labelledby="writing-heading"
-      className="scroll-mt-16 border-b border-[var(--border)] bg-[var(--surface)] py-20 sm:py-24"
+      className="section-band scroll-mt-16 border-b border-[var(--border)] bg-[var(--surface)]"
     >
-      <div className="mx-auto max-w-container px-5 sm:px-8">
-        <div className="max-w-2xl">
+      <div className="section-shell">
+        <Reveal className="max-w-2xl">
           <h2
             id="writing-heading"
-            className="text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl"
+            className="text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]"
           >
             {copy.writing.heading}
           </h2>
           <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
             {copy.writing.subtitle}
           </p>
-        </div>
+        </Reveal>
 
         <div className="mt-12 space-y-12">
           {groups.map((group) => (
@@ -42,13 +43,11 @@ export default function PapersSection({ copy, lang }) {
               </div>
 
               <div className="divide-y divide-[var(--border)] border-y border-[var(--border)] lg:col-span-10">
-                {group.items.map((pub) => {
+                {group.items.map((pub, idx) => {
                   const localized = pub[lang] || pub.en;
                   return (
-                    <article
-                      key={pub.id}
-                      className="grid grid-cols-1 gap-6 py-8 sm:grid-cols-[1fr_132px] sm:items-start sm:gap-8"
-                    >
+                    <Reveal key={pub.id} delay={idx * 0.06} y={14}>
+                      <article className="grid grid-cols-1 gap-6 py-8 sm:grid-cols-[1fr_132px] sm:items-start sm:gap-8">
                       <div className="min-w-0">
                         <p className="text-xs font-medium text-[var(--ink-secondary)]">
                           <span>{localized.date}</span>
@@ -117,7 +116,8 @@ export default function PapersSection({ copy, lang }) {
                           className="block aspect-[8.5/11] w-full object-cover object-top dark:brightness-[0.93]"
                         />
                       </a>
-                    </article>
+                      </article>
+                    </Reveal>
                   );
                 })}
               </div>

@@ -9,7 +9,7 @@ export default {
         mono: ['Cascadia Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
       },
       maxWidth: {
-        container: '1200px',
+        container: '1400px',
       },
     },
   },
