@@ -123,7 +123,9 @@ export const CONTENT = {
       labels: {
         canvasAria: 'Interactive four-stage CodeGuardian verification pipeline diagram',
         tablistAria: 'Verification stages',
-        scrollHint: 'Scroll or select a step to inspect each stage.',
+        scrollHint: 'Select a step to inspect it.',
+        pauseLabel: 'Pause animation',
+        playLabel: 'Play animation',
       },
       stages: [
         {
@@ -516,7 +518,9 @@ export const CONTENT = {
       labels: {
         canvasAria: 'Diagrama interactivo de las cuatro etapas de verificación de CodeGuardian',
         tablistAria: 'Etapas de verificación',
-        scrollHint: 'Haz scroll o selecciona un paso para inspeccionar cada etapa.',
+        scrollHint: 'Selecciona un paso para inspeccionarlo.',
+        pauseLabel: 'Pausar animación',
+        playLabel: 'Reproducir animación',
       },
       stages: [
         {

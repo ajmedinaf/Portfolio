@@ -81,7 +81,7 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
           className="inline-flex min-h-[44px] items-center gap-2.5 whitespace-nowrap text-sm font-semibold tracking-tight text-[var(--ink)]"
           aria-label="Alejandro Medina"
         >
-          <span className="hidden h-7 w-7 items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--surface)] font-mono text-[11px] font-bold text-[var(--ink)] sm:inline-flex">
+          <span className="hidden h-7 w-7 items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--surface)] font-mono text-xs font-bold text-[var(--ink)] sm:inline-flex">
             AM
           </span>
           <span>Alejandro Medina</span>
@@ -124,7 +124,7 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
           </a>
 
           <div
-            className="inline-flex rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] p-0.5 font-mono text-[11px]"
+            className="inline-flex rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] p-0.5 font-mono text-xs"
             role="group"
             aria-label={copy.nav.languageAria}
           >

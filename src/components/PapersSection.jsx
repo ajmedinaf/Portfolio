@@ -1,7 +1,6 @@
 import { ArrowUpRight } from '@phosphor-icons/react';
 import { PUBLICATIONS } from '../data/papers';
-import Reveal from './Reveal';
-import StickySection from './StickySection';
+import Section from './Section';
 
 export default function PapersSection({ copy, lang }) {
   // Group publications by year in descending order while preserving entry order
@@ -16,15 +15,14 @@ export default function PapersSection({ copy, lang }) {
   }, []);
 
   return (
-    <StickySection
+    <Section
       id="writing"
-      zIndex={16}
       surface="surface"
       aria-labelledby="writing-heading"
       className="section-band"
     >
       <div className="section-shell">
-        <Reveal className="max-w-2xl">
+        <div className="max-w-2xl">
           <h2
             id="writing-heading"
             className="text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]"
@@ -34,7 +32,7 @@ export default function PapersSection({ copy, lang }) {
           <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
             {copy.writing.subtitle}
           </p>
-        </Reveal>
+        </div>
 
         <div className="mt-12 space-y-12">
           {groups.map((group) => (
@@ -46,10 +44,10 @@ export default function PapersSection({ copy, lang }) {
               </div>
 
               <div className="divide-y divide-[var(--border)] border-y border-[var(--border)] lg:col-span-10">
-                {group.items.map((pub, idx) => {
+                {group.items.map((pub) => {
                   const localized = pub[lang] || pub.en;
                   return (
-                    <Reveal key={pub.id} delay={idx * 0.06} y={14}>
+                    <div key={pub.id}>
                       <article className="grid grid-cols-[1fr_84px] items-start gap-4 py-8 sm:grid-cols-[1fr_132px] sm:gap-8">
                       <div className="min-w-0">
                         <p className="text-xs font-medium text-[var(--ink-secondary)]">
@@ -71,7 +69,7 @@ export default function PapersSection({ copy, lang }) {
                           </a>
                         </h4>
 
-                        <p className="mt-3 max-w-[64ch] text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-[0.95rem]">
+                        <p className="mt-3 max-w-[33rem] text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-[0.95rem]">
                           {localized.summary}
                         </p>
 
@@ -120,7 +118,7 @@ export default function PapersSection({ copy, lang }) {
                         />
                       </a>
                       </article>
-                    </Reveal>
+                    </div>
                   );
                 })}
               </div>
@@ -128,6 +126,6 @@ export default function PapersSection({ copy, lang }) {
           ))}
         </div>
       </div>
-    </StickySection>
+    </Section>
   );
 }

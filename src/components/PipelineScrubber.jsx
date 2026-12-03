@@ -306,6 +306,10 @@ export default function PipelineScrubber({ stages, labels, theme }) {
   const progressRef = useRef(0.05);
   const themeRef = useRef(theme);
   const [activeStage, setActiveStage] = useState(0);
+  const [reducedMotion] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     themeRef.current = theme;
@@ -313,16 +317,19 @@ export default function PipelineScrubber({ stages, labels, theme }) {
   }, [theme]);
 
   useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = reducedMotion;
     if (reduced) {
       progressRef.current = 0.05;
       drawBlueprintFrame(canvasRef.current, 0.05, themeRef.current);
+    } else if (paused) {
+      drawBlueprintFrame(canvasRef.current, progressRef.current, themeRef.current);
     }
 
     const onResize = () => drawBlueprintFrame(canvasRef.current, progressRef.current, themeRef.current);
     window.addEventListener('resize', onResize);
 
-    if (reduced) {
+    // Reduced motion and an explicit pause both leave a static frame (WCAG 2.2.2).
+    if (reduced || paused) {
       return () => window.removeEventListener('resize', onResize);
     }
 
@@ -398,26 +405,26 @@ export default function PipelineScrubber({ stages, labels, theme }) {
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('resize', onResize);
     };
-  }, []);
+  }, [paused, reducedMotion]);
 
   const jumpToStage = (index) => {
     const targetP = index * 0.25 + 0.01;
     progressRef.current = targetP;
     setActiveStage(index);
+    setPaused(true); // picking a stage means the visitor is inspecting it, so stop advancing
     drawBlueprintFrame(canvasRef.current, targetP, themeRef.current);
   };
 
   return (
     <div ref={containerRef} className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch lg:gap-6">
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:col-span-6 lg:grid-cols-2" role="tablist" aria-label={labels.tablistAria}>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:col-span-6 lg:grid-cols-2" role="group" aria-label={labels.tablistAria}>
         {stages.map((stage, index) => {
           const isActive = index === activeStage;
           return (
             <button
               key={stage.index}
               type="button"
-              role="tab"
-              aria-selected={isActive}
+              aria-pressed={isActive}
               onClick={() => jumpToStage(index)}
               className={`flex min-h-[44px] w-full flex-col justify-start rounded-md border p-3 text-left transition-colors ${
                 isActive
@@ -425,11 +432,11 @@ export default function PipelineScrubber({ stages, labels, theme }) {
                   : 'border-[var(--border)] bg-transparent hover:border-[var(--border-strong)] hover:bg-[var(--surface)]/50'
               }`}
             >
-              <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
+              <div className="flex items-center justify-between gap-2 font-mono text-xs">
                 <span className={isActive ? 'font-semibold text-[var(--accent)]' : 'text-[var(--ink-secondary)]'}>
                   {stage.index}
                 </span>
-                <span className="truncate text-[10px] text-[var(--ink-secondary)]">{stage.tag}</span>
+                <span className="truncate text-xs text-[var(--ink-secondary)]">{stage.tag}</span>
               </div>
               <h3 className="mt-1 text-sm font-semibold leading-snug text-[var(--ink)]">{stage.title}</h3>
               <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">{stage.body}</p>
@@ -447,7 +454,19 @@ export default function PipelineScrubber({ stages, labels, theme }) {
             aria-label={labels.canvasAria}
           />
         </div>
-        <p className="mt-1.5 text-[11px] text-[var(--ink-secondary)]">{labels.scrollHint}</p>
+        <div className="mt-1.5 flex items-center justify-between gap-3 text-xs text-[var(--ink-secondary)]">
+          <p>{labels.scrollHint}</p>
+          {!reducedMotion && (
+            <button
+              type="button"
+              onClick={() => setPaused((value) => !value)}
+              aria-pressed={paused}
+              className="inline-flex min-h-[44px] shrink-0 items-center px-2 font-semibold text-[var(--ink)] underline-offset-4 hover:underline"
+            >
+              {paused ? labels.playLabel : labels.pauseLabel}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

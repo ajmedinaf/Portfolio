@@ -181,7 +181,7 @@ export default function InterpretabilityCanvas({ copy, theme }) {
             aria-pressed={mode === 'intervention'}
             className={`min-h-[40px] rounded-full px-3.5 font-medium transition-colors ${
               mode === 'intervention'
-                ? 'bg-[var(--accent)] font-semibold text-[#0C0E11]'
+                ? 'bg-[var(--accent)] font-semibold text-white dark:text-[#0C0E11]'
                 : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
             }`}
           >
@@ -191,7 +191,7 @@ export default function InterpretabilityCanvas({ copy, theme }) {
       </div>
 
       {/* Explicit scale & axis legend (WWDC22 110340: Design an effective chart) */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-2 font-mono text-[10.5px] text-[var(--ink-secondary)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-2 font-mono text-xs text-[var(--ink-secondary)]">
         <span>{copy.axisLabel}</span>
         <span className="inline-flex items-center gap-2">
           <span>{mode === 'intervention' ? '-0.35' : '0.00'}</span>
@@ -222,7 +222,7 @@ export default function InterpretabilityCanvas({ copy, theme }) {
 
       <div
         aria-live="polite"
-        className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5 font-mono text-[11px] text-[var(--ink-secondary)]"
+        className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5 font-mono text-xs text-[var(--ink-secondary)]"
       >
         <span>
           {copy.layerPrefix} <strong className="text-[var(--ink)]">L{hoverCell.layer}</strong>,{' '}

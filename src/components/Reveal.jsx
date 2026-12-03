@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
  * past (rect.top <= innerHeight + 120), preventing skipped-element blank gaps
  * during high-velocity mobile flicks or anchor jumps.
  */
-export default function Reveal({ children, delay = 0, y = 12, className = '' }) {
+export default function Reveal({ children, className = '' }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
 
@@ -44,8 +44,8 @@ export default function Reveal({ children, delay = 0, y = 12, className = '' }) 
       ref={ref}
       style={{
         opacity: visible ? 1 : 0,
-        transform: visible ? 'translate3d(0, 0, 0)' : `translate3d(0, ${y}px, 0)`,
-        transition: `opacity 420ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}s, transform 420ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}s`,
+        transform: visible ? 'none' : 'translate3d(0, 8px, 0)',
+        transition: 'opacity 300ms cubic-bezier(0.22, 1, 0.36, 1), transform 300ms cubic-bezier(0.22, 1, 0.36, 1)',
       }}
       className={className}
     >

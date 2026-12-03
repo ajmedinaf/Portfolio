@@ -5,9 +5,6 @@ import {
   MotionConfig,
   domAnimation,
   m,
-  useScroll,
-  useSpring,
-  useTransform,
 } from 'motion/react';
 import {
   ArrowDown,
@@ -21,9 +18,11 @@ import {
 import Navbar from './components/Navbar';
 import PipelineScrubber from './components/PipelineScrubber';
 import InterpretabilityCanvas from './components/InterpretabilityCanvas';
+import { initScrollRestoration } from './lib/scrollRestoration';
+import { useDialogFocus } from './lib/useDialogFocus';
 import PapersSection from './components/PapersSection';
 import Reveal from './components/Reveal';
-import StickySection from './components/StickySection';
+import Section from './components/Section';
 import { CONTENT, LINKS } from './data/content';
 
 const PrivacyModal = lazy(() => import('./components/PrivacyModal'));
@@ -33,7 +32,6 @@ import {
   saveConsent,
   setPreferenceCookie,
 } from './lib/consent';
-import { initSectionScroll } from './lib/sectionScroll';
 
 // /es/ is the Spanish entry (static page generated at build). The path wins over the stored preference.
 const langFromPath = () =>
@@ -45,19 +43,12 @@ export default function App({ skipIntro = false }) {
   const [consent, setConsent] = useState(() => getStoredConsent());
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [blueprintOpen, setBlueprintOpen] = useState(false);
+  const blueprintRef = useRef(null);
+  useDialogFocus(blueprintRef, blueprintOpen);
   const [lang, setLangState] = useState(() => langFromPath() || getPreferenceCookie('lang') || 'en');
   const [theme, setThemeState] = useState(() => getPreferenceCookie('theme') || 'dark');
 
   const copy = CONTENT[lang];
-
-  const heroRef = useRef(null);
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 220, damping: 34, restDelta: 0.001 });
-  const { scrollYProgress: heroScroll } = useScroll({
-    target: heroRef,
-    offset: ['start start', 'end start'],
-  });
-  const portraitY = useTransform(heroScroll, [0, 1], [0, 22]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -67,9 +58,8 @@ export default function App({ skipIntro = false }) {
     if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#0C0E11' : '#F5F5F0');
   }, [theme, lang]);
 
-  useEffect(() => {
-    return initSectionScroll({ disabled: blueprintOpen || privacyOpen });
-  }, [blueprintOpen, privacyOpen]);
+  // Client-rendered page: restore #fragments and reload/back-forward positions once content exists.
+  useEffect(() => initScrollRestoration(), []);
 
   useEffect(() => {
     if (!blueprintOpen) return undefined;
@@ -115,21 +105,14 @@ export default function App({ skipIntro = false }) {
             {copy.skip}
           </a>
 
-          <m.div
-            style={{ scaleX }}
-            aria-hidden="true"
-            className="fixed left-0 right-0 top-0 z-50 h-[2px] origin-left bg-[var(--accent)]"
-          />
-
         <Navbar copy={copy} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} />
 
         <main id="main-content">
           {/* ================= OPENING FOLD: HERO + SELECTED ACHIEVEMENTS ================= */}
-          <StickySection zIndex={10} surface="bg" className="!border-b-0">
+          <Section surface="bg" className="!border-b-0">
             <div className="flex min-h-[calc(100dvh-4rem)] flex-col">
               {/* ================= LAYER 1: HERO ================= */}
               <div
-                ref={heroRef}
                 className="flex flex-1 items-center py-8 sm:py-12 lg:py-14"
               >
                 <div className="section-shell grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
@@ -203,7 +186,6 @@ export default function App({ skipIntro = false }) {
               </m.div>
 
               <m.div
-                style={{ y: portraitY }}
                 {...(skipIntro
                   ? { initial: false, animate: { opacity: 1, scale: 1 } }
                   : { initial: { opacity: 0, scale: 0.985 }, animate: { opacity: 1, scale: 1 } })}
@@ -248,8 +230,6 @@ export default function App({ skipIntro = false }) {
                   {copy.achievements.items.map((item, idx) => (
                     <Reveal
                       key={idx}
-                      delay={idx * 0.08}
-                      y={14}
                       className="py-4 first:pt-0 last:pb-0 md:px-6 md:py-0 first:md:pl-0 last:md:pr-0"
                     >
                       <h3 className="text-base font-semibold text-[var(--ink)]">{item.title}</h3>
@@ -276,10 +256,10 @@ export default function App({ skipIntro = false }) {
               </div>
             </div>
           </div>
-          </StickySection>
+          </Section>
 
           {/* ================= LAYER 3: SELECTED ENGINEERING & RESEARCH ================= */}
-          <StickySection id="work" zIndex={11} surface="bg" className="section-band">
+          <Section id="work" surface="bg" className="section-band">
             <div className="section-shell">
               <Reveal className="max-w-2xl">
                 <h2 className="text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
@@ -291,8 +271,8 @@ export default function App({ skipIntro = false }) {
               </Reveal>
 
               <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2">
-                {copy.overview.cards.map((card, idx) => (
-                  <Reveal key={card.id} delay={idx * 0.09} y={16} className="h-full">
+                {copy.overview.cards.map((card) => (
+                  <Reveal key={card.id} className="h-full">
                     <article className="flex h-full flex-col justify-between border-t border-[var(--border-strong)] pt-6">
                       <div>
                         <div className="text-xs font-medium text-[var(--accent)]">{card.status}</div>
@@ -329,12 +309,11 @@ export default function App({ skipIntro = false }) {
                 ))}
               </div>
             </div>
-          </StickySection>
+          </Section>
 
           {/* ================= CODEGUARDIAN CASE STUDY ================= */}
-          <StickySection
+          <Section
             id="codeguardian"
-            zIndex={12}
             surface="surface"
             className="py-12 lg:py-7"
           >
@@ -376,8 +355,6 @@ export default function App({ skipIntro = false }) {
                 {copy.codeguardian.highlights.map((h, idx) => (
                   <Reveal
                     key={idx}
-                    delay={idx * 0.05}
-                    y={10}
                     className="py-2.5 sm:px-5 first:sm:pl-0 last:sm:pr-0"
                   >
                     <div className="font-mono text-lg font-bold text-[var(--ink)] tabular-nums">
@@ -390,7 +367,7 @@ export default function App({ skipIntro = false }) {
                 ))}
               </div>
 
-              <Reveal className="mt-5" y={12}>
+              <Reveal className="mt-5">
                 <PipelineScrubber
                   stages={copy.codeguardian.stages}
                   labels={copy.codeguardian.labels}
@@ -401,24 +378,23 @@ export default function App({ skipIntro = false }) {
               {/* Compact 3-column bottom row: Recorded evidence | Trade-offs | Run locally */}
               <Reveal
                 className="mt-5 grid grid-cols-1 gap-6 border-t border-[var(--border)] pt-4 lg:grid-cols-12"
-                y={12}
               >
                 <div className="lg:col-span-5">
                   <h3 className="text-xs font-semibold text-[var(--ink)]">
                     {copy.codeguardian.evidenceTitle}
                   </h3>
-                  <p className="mt-0.5 text-[11px] leading-snug text-[var(--ink-secondary)]">
+                  <p className="mt-0.5 text-xs leading-snug text-[var(--ink-secondary)]">
                     {copy.codeguardian.evidenceNote}
                   </p>
 
                   <div className="mt-2.5 divide-y divide-[var(--border)] border-y border-[var(--border)]">
                     {copy.codeguardian.evidenceRows.map((row, idx) => (
                       <div key={idx} className="py-2 text-xs leading-snug">
-                        <div className="font-mono text-[11px] font-semibold text-[var(--accent)]">
+                        <div className="font-mono text-xs font-semibold text-[var(--accent)]">
                           {row.run}
                         </div>
                         <div className="mt-0.5 text-[var(--ink)]">{row.observation}</div>
-                        <div className="mt-0.5 text-[11px] text-[var(--ink-secondary)]">
+                        <div className="mt-0.5 text-xs text-[var(--ink-secondary)]">
                           {row.takeaway}
                         </div>
                       </div>
@@ -448,10 +424,10 @@ export default function App({ skipIntro = false }) {
                   className="flex flex-col justify-between rounded-md border border-[var(--border)] p-4 lg:col-span-3"
                 >
                   <div>
-                    <div className="font-mono text-xs font-semibold text-[var(--accent)]">
+                    <div className="font-mono text-xs font-semibold text-[var(--code-accent)]">
                       {copy.codeguardian.reproTitle}
                     </div>
-                    <pre className="mt-2.5 whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed">
+                    <pre className="mt-2.5 whitespace-pre-wrap break-words font-mono text-xs leading-relaxed">
                       <code>{copy.codeguardian.reproCmd}</code>
                     </pre>
                   </div>
@@ -460,7 +436,7 @@ export default function App({ skipIntro = false }) {
                       href={LINKS.codeguardianApache}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[40px] items-center gap-1 text-[var(--accent)] hover:underline"
+                      className="inline-flex min-h-[40px] items-center gap-1 text-[var(--code-accent)] hover:underline"
                     >
                       {copy.codeguardian.apacheEvidenceLabel} <ArrowUpRight size={13} />
                     </a>
@@ -476,10 +452,10 @@ export default function App({ skipIntro = false }) {
                 </div>
               </Reveal>
             </div>
-          </StickySection>
+          </Section>
 
           {/* ================= BIPRISM RESEARCH ================= */}
-          <StickySection id="biprism" zIndex={13} surface="bg" className="section-band">
+          <Section id="biprism" surface="bg" className="section-band">
             <div className="section-shell">
               <Reveal className="flex flex-wrap items-end justify-between gap-6">
                 <div className="max-w-2xl">
@@ -518,8 +494,6 @@ export default function App({ skipIntro = false }) {
                 {copy.biprism.highlights.map((h, idx) => (
                   <Reveal
                     key={idx}
-                    delay={idx * 0.07}
-                    y={14}
                     className="py-5 sm:px-6 first:sm:pl-0 last:sm:pr-0"
                   >
                     <div className="font-mono text-xl font-bold text-[var(--ink)] tabular-nums">
@@ -536,19 +510,17 @@ export default function App({ skipIntro = false }) {
                 href={LINKS.biprismStudy}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)]"
+                className="mt-1 inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)]"
               >
                 {copy.biprism.sourceLabel}
                 <ArrowUpRight size={13} />
               </a>
 
-              <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
+              <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
                 <div className="space-y-6 lg:col-span-5">
                   {copy.biprism.statusColumns.map((col, idx) => (
                     <Reveal
                       key={idx}
-                      delay={idx * 0.08}
-                      y={14}
                       className="border-t border-[var(--border)] pt-4"
                     >
                       <h3
@@ -572,7 +544,7 @@ export default function App({ skipIntro = false }) {
                     </Reveal>
                   ))}
 
-                  <Reveal delay={0.16} y={14} className="border-t border-[var(--accent)]/40 pt-4">
+                  <Reveal className="border-t border-[var(--accent)]/40 pt-4">
                     <h3 className="text-xs font-semibold text-[var(--accent)]">
                       {copy.biprism.hypothesisLabel}
                     </h3>
@@ -582,21 +554,21 @@ export default function App({ skipIntro = false }) {
                   </Reveal>
                 </div>
 
-                <Reveal delay={0.1} y={18} className="lg:col-span-7">
+                <Reveal className="lg:col-span-7">
                   <InterpretabilityCanvas copy={copy.biprism.heatmap} theme={theme} />
                 </Reveal>
               </div>
             </div>
-          </StickySection>
+          </Section>
 
           {/* ================= EXPERIENCE & EDUCATION ================= */}
-          <StickySection id="experience" zIndex={14} surface="surface" className="section-band">
+          <Section id="experience" surface="surface" className="section-band">
             <div className="section-shell">
-              <Reveal>
+              <div>
                 <h2 className="text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
                   {copy.experience.heading}
                 </h2>
-              </Reveal>
+              </div>
 
               <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-2">
                 <div>
@@ -605,7 +577,7 @@ export default function App({ skipIntro = false }) {
                   </h3>
                   <div className="divide-y divide-[var(--border)]">
                     {copy.experience.roles.map((item, idx) => (
-                      <Reveal key={idx} delay={idx * 0.08} y={14} className="py-6">
+                      <div key={idx} className="py-6">
                         <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
                           <h4 className="text-base font-semibold text-[var(--ink)]">{item.role}</h4>
                           <span className="font-mono text-xs text-[var(--ink-secondary)] tabular-nums">
@@ -626,7 +598,7 @@ export default function App({ skipIntro = false }) {
                         <p className="mt-3 font-mono text-xs text-[var(--ink-secondary)]">
                           {item.stack.join(' · ')}
                         </p>
-                      </Reveal>
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -637,7 +609,7 @@ export default function App({ skipIntro = false }) {
                   </h3>
                   <div className="divide-y divide-[var(--border)]">
                     {copy.experience.education.map((item, idx) => (
-                      <Reveal key={idx} delay={idx * 0.08} y={14} className="py-6">
+                      <div key={idx} className="py-6">
                         <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
                           <h4 className="text-base font-semibold text-[var(--ink)]">
                             {item.degree}
@@ -650,54 +622,50 @@ export default function App({ skipIntro = false }) {
                         <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
                           {item.note}
                         </p>
-                      </Reveal>
+                      </div>
                     ))}
                   </div>
                 </div>
               </div>
             </div>
-          </StickySection>
+          </Section>
 
           {/* ================= TECHNICAL CAPABILITIES ================= */}
-          <StickySection id="capabilities" zIndex={15} surface="bg" className="section-band">
+          <Section id="capabilities" surface="bg" className="section-band">
             <div className="section-shell">
-              <Reveal className="max-w-2xl">
+              <div className="max-w-2xl">
                 <h2 className="text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
                   {copy.capabilities.heading}
                 </h2>
                 <p className="mt-2.5 text-base leading-relaxed text-[var(--ink-secondary)]">
                   {copy.capabilities.subtitle}
                 </p>
-              </Reveal>
+              </div>
 
               <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2">
                 {copy.capabilities.tiers.map((tier, idx) => (
-                  <Reveal
+                  <div
                     key={idx}
-                    delay={idx * 0.07}
-                    y={14}
                     className="border-t border-[var(--border-strong)] pt-5"
                   >
                     <h3 className="text-base font-semibold text-[var(--ink)]">{tier.title}</h3>
                     <p className="mt-1 text-xs text-[var(--ink-secondary)]">{tier.basis}</p>
-                    <p className="mt-3.5 text-sm leading-relaxed text-[var(--ink)]">
+                    <p className="mt-3.5 max-w-[33rem] text-sm leading-relaxed text-[var(--ink)]">
                       {tier.items.join(' · ')}
                     </p>
-                  </Reveal>
+                  </div>
                 ))}
               </div>
             </div>
-          </StickySection>
+          </Section>
 
           {/* ================= TECHNICAL REPORTS & PAPERS ================= */}
           <PapersSection copy={copy} lang={lang} />
 
           {/* ================= CONTACT ================= */}
-          <StickySection
+          <Section
             id="contact"
-            zIndex={17}
             surface="bg"
-            isLast
             className="section-band !border-b-0"
           >
             <div className="section-shell grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
@@ -712,8 +680,6 @@ export default function App({ skipIntro = false }) {
               </Reveal>
 
               <Reveal
-                delay={0.09}
-                y={14}
                 className="flex flex-wrap items-center gap-3 lg:col-span-5 lg:justify-end"
               >
                 <a
@@ -743,7 +709,7 @@ export default function App({ skipIntro = false }) {
                 </a>
               </Reveal>
             </div>
-          </StickySection>
+          </Section>
         </main>
 
         {/* ================= FOOTER ================= */}
@@ -785,6 +751,8 @@ export default function App({ skipIntro = false }) {
         <AnimatePresence>
           {blueprintOpen && (
             <m.div
+              ref={blueprintRef}
+              tabIndex={-1}
               role="dialog"
               aria-modal="true"
               aria-labelledby="blueprint-dialog-title"

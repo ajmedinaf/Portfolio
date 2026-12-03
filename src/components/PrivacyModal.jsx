@@ -1,7 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { AnimatePresence, m } from 'motion/react';
 import { X } from '@phosphor-icons/react';
 import { LINKS } from '../data/content';
+import { useDialogFocus } from '../lib/useDialogFocus';
 
 export default function PrivacyModal({
   copy,
@@ -10,6 +11,9 @@ export default function PrivacyModal({
   onTogglePreferences,
   onClose,
 }) {
+  const dialogRef = useRef(null);
+  useDialogFocus(dialogRef, open);
+
   useEffect(() => {
     if (!open) return undefined;
     const onKeyDown = (event) => {
@@ -23,6 +27,8 @@ export default function PrivacyModal({
     <AnimatePresence>
       {open && (
         <m.div
+          ref={dialogRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-labelledby="privacy-modal-title"
