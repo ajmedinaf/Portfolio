@@ -59,6 +59,22 @@ const SPANISH_HEAD = [
     '<title>Alejandro Medina — AI Research &amp; Systems Engineering</title>',
     '<title>Alejandro Medina — Ingeniería de sistemas de IA</title>',
   ],
+  [
+    '<meta property="og:image" content="https://medinafdzz.is-a.dev/images/og-card.png" />',
+    '<meta property="og:image" content="https://medinafdzz.is-a.dev/images/og-card-es.png" />',
+  ],
+  [
+    '<meta name="twitter:image" content="https://medinafdzz.is-a.dev/images/og-card.png" />',
+    '<meta name="twitter:image" content="https://medinafdzz.is-a.dev/images/og-card-es.png" />',
+  ],
+  [
+    '<meta property="og:image:alt" content="Alejandro Medina — AI Research & Systems Engineering" />',
+    '<meta property="og:image:alt" content="Alejandro Medina — Ingeniería de sistemas de IA" />',
+  ],
+  [
+    '<meta name="twitter:image:alt" content="Alejandro Medina — AI Research & Systems Engineering" />',
+    '<meta name="twitter:image:alt" content="Alejandro Medina — Ingeniería de sistemas de IA" />',
+  ],
 ];
 
 const ROOT_PLACEHOLDER = '<div id="root"></div>';
