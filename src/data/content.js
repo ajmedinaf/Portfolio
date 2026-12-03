@@ -31,12 +31,16 @@ export const CONTENT = {
       close: 'Close menu',
       switchLight: 'Switch to light mode',
       switchDark: 'Switch to dark mode',
+      primaryAria: 'Primary navigation',
+      mobileAria: 'Mobile navigation',
+      languageAria: 'Language',
     },
     hero: {
       eyebrow: 'AI research & systems engineering',
       lead: 'Engineering',
       statement: 'reliable AI.',
       subtitle: 'I build tools for verifying, evaluating, and understanding AI systems.',
+      focusAria: 'Focus areas',
       focusAreas: [
         'AI verification',
         'Mechanistic interpretability',
@@ -110,8 +114,13 @@ export const CONTENT = {
       inspectRepo: 'Inspect repository',
       openBlueprint: 'Open blueprint',
       closeBlueprint: 'Close blueprint',
+      blueprintTitle: 'CodeGuardian system architecture blueprint',
+      openFullImage: 'Open full image',
+      apacheEvidenceLabel: 'Apache evidence',
+      quickstartLabel: 'Quickstart',
       labels: {
         canvasAria: 'Interactive four-stage CodeGuardian verification pipeline diagram',
+        tablistAria: 'Verification stages',
         scrollHint: 'Scroll or select a step to inspect each stage.',
       },
       stages: [
@@ -176,7 +185,7 @@ export const CONTENT = {
       ],
       reproTitle: 'Run locally',
       reproCmd:
-        'python -m pip install ./codeguardian-core && codeguardian-app\npython examples/apache-commons-compress/demo.py verify',
+        'python -m pip install ./codeguardian-core\ncodeguardian-app\npython examples/apache-commons-compress/demo.py verify',
     },
     biprism: {
       eyebrow: 'Ongoing research',
@@ -212,6 +221,10 @@ export const CONTENT = {
         title: 'Conceptual activation patching matrix (simulated)',
         baselineBtn: 'Baseline',
         interventionBtn: 'Causal patch Δ',
+        modeAria: 'Visualization mode',
+        axisLabel: 'Y: Transformer layers (L0–L7) · X: Token position',
+        layerPrefix: 'Layer',
+        tokenPrefix: 'token',
         aria: 'Conceptual layer-by-token activation heatmap illustrating causal activation patching',
         note: 'Illustrative diagram only; not experimental Biprism results',
       },
@@ -405,12 +418,16 @@ export const CONTENT = {
       close: 'Cerrar menú',
       switchLight: 'Cambiar a modo claro',
       switchDark: 'Cambiar a modo oscuro',
+      primaryAria: 'Navegación principal',
+      mobileAria: 'Navegación móvil',
+      languageAria: 'Idioma',
     },
     hero: {
       eyebrow: 'Investigación e ingeniería de sistemas de IA',
       lead: 'Ingeniería de',
       statement: 'IA fiable.',
       subtitle: 'Construyo herramientas para verificar, evaluar y comprender sistemas de IA.',
+      focusAria: 'Áreas de enfoque',
       focusAreas: [
         'Verificación de IA',
         'Interpretabilidad mecanística',
@@ -484,8 +501,13 @@ export const CONTENT = {
       inspectRepo: 'Inspeccionar repositorio',
       openBlueprint: 'Abrir plano',
       closeBlueprint: 'Cerrar plano',
+      blueprintTitle: 'Plano de arquitectura de CodeGuardian',
+      openFullImage: 'Abrir imagen completa',
+      apacheEvidenceLabel: 'Evidencia Apache',
+      quickstartLabel: 'Guía rápida',
       labels: {
         canvasAria: 'Diagrama interactivo de las cuatro etapas de verificación de CodeGuardian',
+        tablistAria: 'Etapas de verificación',
         scrollHint: 'Haz scroll o selecciona un paso para inspeccionar cada etapa.',
       },
       stages: [
@@ -550,7 +572,7 @@ export const CONTENT = {
       ],
       reproTitle: 'Ejecutar en local',
       reproCmd:
-        'python -m pip install ./codeguardian-core && codeguardian-app\npython examples/apache-commons-compress/demo.py verify',
+        'python -m pip install ./codeguardian-core\ncodeguardian-app\npython examples/apache-commons-compress/demo.py verify',
     },
     biprism: {
       eyebrow: 'Investigación activa',
@@ -586,6 +608,10 @@ export const CONTENT = {
         title: 'Matriz conceptual de activation patching (simulada)',
         baselineBtn: 'Baseline',
         interventionBtn: 'Parche causal Δ',
+        modeAria: 'Modo de visualización',
+        axisLabel: 'Y: Capas del transformer (L0–L7) · X: Posición de token',
+        layerPrefix: 'Capa',
+        tokenPrefix: 'token',
         aria: 'Mapa conceptual de activaciones capa por token ilustrando activation patching causal',
         note: 'Diagrama ilustrativo; no corresponde a datos experimentales de Biprism',
       },

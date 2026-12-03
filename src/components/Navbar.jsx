@@ -21,8 +21,24 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
     const elements = ids.map((id) => document.getElementById(id)).filter(Boolean);
     if (!elements.length || typeof IntersectionObserver === 'undefined') return undefined;
 
+    const syncEdgeState = () => {
+      if (window.scrollY < 180) {
+        setActiveHref('');
+      } else if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80) {
+        setActiveHref('#contact');
+      }
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
+        if (window.scrollY < 180) {
+          setActiveHref('');
+          return;
+        }
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80) {
+          setActiveHref('#contact');
+          return;
+        }
         const visible = entries
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
@@ -34,7 +50,11 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
     );
 
     elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    window.addEventListener('scroll', syncEdgeState, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', syncEdgeState);
+    };
   }, []);
 
   const navLinks = [
@@ -61,7 +81,7 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
           <span>Alejandro Medina</span>
         </a>
 
-        <nav aria-label="Primary" className="hidden items-center gap-7 lg:flex">
+        <nav aria-label={copy.nav.primaryAria} className="hidden items-center gap-7 lg:flex">
           {navLinks.map((item) => {
             const isActive = activeHref === item.href;
             return (
@@ -90,7 +110,7 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
         <div className="flex items-center gap-2">
           <a
             href="#contact"
-            className={`hidden min-h-[36px] items-center whitespace-nowrap rounded-full border px-3.5 text-xs font-semibold transition-colors sm:inline-flex ${
+            className={`hidden min-h-[40px] items-center whitespace-nowrap rounded-full border px-4 text-xs font-semibold transition-colors sm:inline-flex ${
               activeHref === '#contact'
                 ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]'
                 : 'border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--ink)]'
@@ -102,14 +122,14 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
           <div
             className="inline-flex rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] p-0.5 font-mono text-[11px]"
             role="group"
-            aria-label="Language"
+            aria-label={copy.nav.languageAria}
           >
             {['en', 'es'].map((code) => (
               <button
                 key={code}
                 type="button"
                 onClick={() => setLang(code)}
-                className={`min-h-[32px] min-w-[34px] rounded-full px-2.5 uppercase transition-colors ${
+                className={`min-h-[38px] min-w-[38px] rounded-full px-2.5 uppercase transition-colors ${
                   lang === code
                     ? 'bg-[var(--ink)] font-semibold text-[var(--bg)]'
                     : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
@@ -125,9 +145,9 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
             type="button"
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
             aria-label={theme === 'dark' ? copy.nav.switchLight : copy.nav.switchDark}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)] active:scale-[0.97]"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)] active:scale-[0.97]"
           >
-            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
           </button>
 
           <button
@@ -135,9 +155,9 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
             onClick={() => setOpen((prev) => !prev)}
             aria-expanded={open}
             aria-label={open ? copy.nav.close : copy.nav.menu}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] lg:hidden"
           >
-            {open ? <X size={17} /> : <List size={17} />}
+            {open ? <X size={18} /> : <List size={18} />}
           </button>
         </div>
       </div>
@@ -149,7 +169,7 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            aria-label="Mobile"
+            aria-label={copy.nav.mobileAria}
             className="border-b border-[var(--border)] bg-[var(--surface)] px-5 py-4 lg:hidden"
           >
             <div className="flex flex-col gap-1">

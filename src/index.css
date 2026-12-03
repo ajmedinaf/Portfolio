@@ -20,6 +20,7 @@
 
 /* Light mode — Research & Engineering palette (WCAG 2.2 AA calibrated) */
 :root {
+  color-scheme: light;
   --bg: #F5F5F0;
   --surface: #FFFFFF;
   --surface-subtle: #ECECE5;
@@ -36,6 +37,7 @@
 
 /* Dark mode (default) — Deep neutral graphite with calibrated Cobalt */
 html.dark {
+  color-scheme: dark;
   --bg: #0C0E11;
   --surface: #13161B;
   --surface-subtle: #1A1F26;

@@ -43,10 +43,11 @@ export default function InterpretabilityCanvas({ copy, theme }) {
       ctx.fillStyle = isDark ? '#13161B' : '#FFFFFF';
       ctx.fillRect(0, 0, w, h);
 
-      const left = 46;
-      const top = 24;
-      const right = 18;
-      const bottom = 36;
+      const isCompact = w < 520;
+      const left = isCompact ? 34 : 46;
+      const top = 20;
+      const right = 14;
+      const bottom = isCompact ? 50 : 36;
       const gridW = w - left - right;
       const gridH = h - top - bottom;
       const cellW = gridW / TOKENS;
@@ -56,7 +57,7 @@ export default function InterpretabilityCanvas({ copy, theme }) {
         const rowY = top + (LAYERS - 1 - l) * cellH;
         ctx.fillStyle = isDark ? '#9EA6B2' : '#565D65';
         ctx.font = '600 9.5px "Cascadia Mono", Consolas, monospace';
-        ctx.fillText(`L${l}`, 14, rowY + cellH * 0.62);
+        ctx.fillText(`L${l}`, isCompact ? 8 : 14, rowY + cellH * 0.62);
 
         for (let t = 0; t < TOKENS; t++) {
           const val = cellValue(l, t, mode);
@@ -89,8 +90,17 @@ export default function InterpretabilityCanvas({ copy, theme }) {
       ctx.fillStyle = isDark ? '#9EA6B2' : '#565D65';
       ctx.font = '500 9px "Cascadia Mono", Consolas, monospace';
       for (let t = 0; t < TOKENS; t++) {
-        const x = left + t * cellW + 3;
-        ctx.fillText(TOKEN_LABELS[t], x, h - 12, cellW - 4);
+        if (isCompact) {
+          ctx.save();
+          ctx.translate(left + t * cellW + cellW * 0.55, top + gridH + 10);
+          ctx.rotate(-Math.PI / 4.5);
+          ctx.textAlign = 'right';
+          ctx.fillText(TOKEN_LABELS[t], 0, 0);
+          ctx.restore();
+        } else {
+          const x = left + t * cellW + 3;
+          ctx.fillText(TOKEN_LABELS[t], x, h - 12, cellW - 4);
+        }
       }
 
       ctx.restore();
@@ -107,10 +117,11 @@ export default function InterpretabilityCanvas({ copy, theme }) {
     const rect = canvas.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
-    const left = 46;
-    const top = 24;
-    const right = 18;
-    const bottom = 36;
+    const isCompact = rect.width < 520;
+    const left = isCompact ? 34 : 46;
+    const top = 20;
+    const right = 14;
+    const bottom = isCompact ? 50 : 36;
     const gridW = rect.width - left - right;
     const gridH = rect.height - top - bottom;
     if (x < left || x > rect.width - right || y < top || y > rect.height - bottom) return;
@@ -144,13 +155,13 @@ export default function InterpretabilityCanvas({ copy, theme }) {
         <div
           className="inline-flex rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5 text-xs"
           role="group"
-          aria-label="Visualization mode"
+          aria-label={copy.modeAria}
         >
           <button
             type="button"
             onClick={() => setMode('baseline')}
             aria-pressed={mode === 'baseline'}
-            className={`min-h-[30px] rounded-full px-3 font-medium transition-colors ${
+            className={`min-h-[40px] rounded-full px-3.5 font-medium transition-colors ${
               mode === 'baseline'
                 ? 'bg-[var(--ink)] text-[var(--bg)]'
                 : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
@@ -162,7 +173,7 @@ export default function InterpretabilityCanvas({ copy, theme }) {
             type="button"
             onClick={() => setMode('intervention')}
             aria-pressed={mode === 'intervention'}
-            className={`min-h-[30px] rounded-full px-3 font-medium transition-colors ${
+            className={`min-h-[40px] rounded-full px-3.5 font-medium transition-colors ${
               mode === 'intervention'
                 ? 'bg-[var(--accent)] font-semibold text-[#0C0E11]'
                 : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
@@ -175,7 +186,7 @@ export default function InterpretabilityCanvas({ copy, theme }) {
 
       {/* Explicit scale & axis legend (WWDC22 110340: Design an effective chart) */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-2 font-mono text-[10.5px] text-[var(--ink-secondary)]">
-        <span>Y: Transformer layers (L0–L7) · X: Token position</span>
+        <span>{copy.axisLabel}</span>
         <span className="inline-flex items-center gap-2">
           <span>{mode === 'intervention' ? '-0.35' : '0.00'}</span>
           <span
@@ -196,10 +207,11 @@ export default function InterpretabilityCanvas({ copy, theme }) {
         ref={canvasRef}
         tabIndex={0}
         onMouseMove={handleMove}
+        onClick={handleMove}
         onKeyDown={handleKeyDown}
         role="img"
         aria-label={copy.aria}
-        className="block h-[260px] w-full cursor-crosshair focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]"
+        className="block h-[270px] w-full cursor-crosshair focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]"
       />
 
       <div
@@ -207,7 +219,8 @@ export default function InterpretabilityCanvas({ copy, theme }) {
         className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5 font-mono text-[11px] text-[var(--ink-secondary)]"
       >
         <span>
-          Layer <strong className="text-[var(--ink)]">L{hoverCell.layer}</strong>, token{' '}
+          {copy.layerPrefix} <strong className="text-[var(--ink)]">L{hoverCell.layer}</strong>,{' '}
+          {copy.tokenPrefix}{' '}
           <strong className="text-[var(--ink)]">{TOKEN_LABELS[hoverCell.token]}</strong>:{' '}
           <strong className="text-[var(--accent)]">
             {mode === 'intervention' && activeVal >= 0 ? '+' : ''}

@@ -81,6 +81,8 @@ function drawBlueprintFrame(canvas, progress, theme) {
     ctx.stroke();
   }
 
+  const isCompact = w < 520;
+
   ctx.fillStyle = pal.headerBg;
   ctx.fillRect(0, 0, w, 34);
   ctx.strokeStyle = pal.border;
@@ -91,18 +93,14 @@ function drawBlueprintFrame(canvas, progress, theme) {
 
   ctx.fillStyle = pal.ink;
   ctx.font = '600 10.5px "Cascadia Mono", Consolas, monospace';
-  ctx.fillText('CodeGuardian execution pipeline', 16, 21);
+  ctx.fillText(isCompact ? 'CodeGuardian pipeline' : 'CodeGuardian execution pipeline', 14, 21);
 
   ctx.fillStyle = pal.accent;
-  const counter = `Step ${activeStage + 1} of 4 · Frame ${String(frameNum).padStart(3, '0')}`;
+  const counter = isCompact
+    ? `Step ${activeStage + 1}/4`
+    : `Step ${activeStage + 1} of 4 · Frame ${String(frameNum).padStart(3, '0')}`;
   const cw = ctx.measureText(counter).width;
-  ctx.fillText(counter, w - cw - 16, 21);
-
-  const padX = Math.max(18, w * 0.04);
-  const gap = Math.max(12, w * 0.025);
-  const nodeW = (w - padX * 2 - gap * 3) / 4;
-  const nodeH = 108;
-  const topY = 74;
+  ctx.fillText(counter, w - cw - 14, 21);
 
   const nodes = [
     { idx: '01', title: 'Static scan', sub1: 'OpenGrep / Sonar', sub2: 'Pinned Git HEAD', dashed: false },
@@ -111,65 +109,120 @@ function drawBlueprintFrame(canvas, progress, theme) {
     { idx: '04', title: 'Human review', sub1: '4,132 JUnit tests', sub2: 'No auto-merge', dashed: false },
   ];
 
-  for (let i = 0; i < 3; i++) {
-    const x1 = padX + i * (nodeW + gap) + nodeW;
-    const x2 = x1 + gap;
-    const y = topY + nodeH / 2;
-    const segProgress = Math.max(0, Math.min(1, (p - i * 0.25) / 0.25));
+  const padX = isCompact ? 12 : Math.max(18, w * 0.04);
+  let panelY;
 
-    ctx.strokeStyle = pal.border;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(x1, y);
-    ctx.lineTo(x2, y);
-    ctx.stroke();
+  if (isCompact) {
+    const gap = 10;
+    const nodeW = (w - padX * 2 - gap) / 2;
+    const nodeH = 74;
+    const topY = 48;
 
-    if (segProgress > 0) {
-      ctx.strokeStyle = pal.accent;
-      ctx.lineWidth = 2.2;
+    nodes.forEach((node, i) => {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const x = padX + col * (nodeW + gap);
+      const y = topY + row * (nodeH + gap);
+      const stageStart = i * 0.25;
+      const isCurrent = i === activeStage;
+      const isReached = p >= stageStart - 0.02;
+
+      ctx.save();
+      ctx.fillStyle = isCurrent ? pal.nodeActive : pal.nodeIdle;
+      ctx.strokeStyle = isCurrent ? pal.accent : isReached ? pal.ink : pal.border;
+      ctx.lineWidth = isCurrent ? 1.8 : 1.1;
+      if (node.dashed) ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.roundRect(x, y, nodeW, nodeH, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = isCurrent ? pal.accent : isReached ? pal.ink : pal.badgeIdle;
+      ctx.fillRect(x + 10, y + 10, 22, 15);
+      ctx.fillStyle = isCurrent ? pal.badgeTextOnAccent : isReached ? pal.bg : pal.muted;
+      ctx.font = '700 9px "Cascadia Mono", Consolas, monospace';
+      ctx.fillText(node.idx, x + 15, y + 21);
+
+      ctx.fillStyle = isReached || isCurrent ? pal.ink : pal.muted;
+      ctx.font = '700 11px "Satoshi", sans-serif';
+      ctx.fillText(node.title, x + 38, y + 21, nodeW - 46);
+
+      ctx.fillStyle = pal.muted;
+      ctx.font = '500 9.5px "Cascadia Mono", Consolas, monospace';
+      ctx.fillText(node.sub1, x + 10, y + 44, nodeW - 20);
+      ctx.fillText(node.sub2, x + 10, y + 60, nodeW - 20);
+      ctx.restore();
+    });
+
+    panelY = topY + nodeH * 2 + gap + 14;
+  } else {
+    const gap = Math.max(12, w * 0.025);
+    const nodeW = (w - padX * 2 - gap * 3) / 4;
+    const nodeH = 108;
+    const topY = 74;
+
+    for (let i = 0; i < 3; i++) {
+      const x1 = padX + i * (nodeW + gap) + nodeW;
+      const x2 = x1 + gap;
+      const y = topY + nodeH / 2;
+      const segProgress = Math.max(0, Math.min(1, (p - i * 0.25) / 0.25));
+
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(x1, y);
-      ctx.lineTo(x1 + (x2 - x1) * segProgress, y);
+      ctx.lineTo(x2, y);
       ctx.stroke();
+
+      if (segProgress > 0) {
+        ctx.strokeStyle = pal.accent;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(x1, y);
+        ctx.lineTo(x1 + (x2 - x1) * segProgress, y);
+        ctx.stroke();
+      }
     }
+
+    nodes.forEach((node, i) => {
+      const x = padX + i * (nodeW + gap);
+      const stageStart = i * 0.25;
+      const isCurrent = i === activeStage;
+      const isReached = p >= stageStart - 0.02;
+
+      ctx.save();
+      ctx.fillStyle = isCurrent ? pal.nodeActive : pal.nodeIdle;
+      ctx.strokeStyle = isCurrent ? pal.accent : isReached ? pal.ink : pal.border;
+      ctx.lineWidth = isCurrent ? 1.8 : 1.1;
+      if (node.dashed) ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.roundRect(x, topY, nodeW, nodeH, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = isCurrent ? pal.accent : isReached ? pal.ink : pal.badgeIdle;
+      ctx.fillRect(x + 12, topY + 12, 24, 16);
+      ctx.fillStyle = isCurrent ? pal.badgeTextOnAccent : isReached ? pal.bg : pal.muted;
+      ctx.font = '700 9.5px "Cascadia Mono", Consolas, monospace';
+      ctx.fillText(node.idx, x + 17, topY + 23.5);
+
+      ctx.fillStyle = isReached || isCurrent ? pal.ink : pal.muted;
+      ctx.font = '700 11.5px "Satoshi", sans-serif';
+      ctx.fillText(node.title, x + 12, topY + 52, nodeW - 24);
+
+      ctx.fillStyle = pal.muted;
+      ctx.font = '500 10px "Cascadia Mono", Consolas, monospace';
+      ctx.fillText(node.sub1, x + 12, topY + 72, nodeW - 24);
+      ctx.fillText(node.sub2, x + 12, topY + 89, nodeW - 24);
+      ctx.restore();
+    });
+
+    panelY = topY + nodeH + 30;
   }
 
-  nodes.forEach((node, i) => {
-    const x = padX + i * (nodeW + gap);
-    const stageStart = i * 0.25;
-    const isCurrent = i === activeStage;
-    const isReached = p >= stageStart - 0.02;
-
-    ctx.save();
-    ctx.fillStyle = isCurrent ? pal.nodeActive : pal.nodeIdle;
-    ctx.strokeStyle = isCurrent ? pal.accent : isReached ? pal.ink : pal.border;
-    ctx.lineWidth = isCurrent ? 1.8 : 1.1;
-    if (node.dashed) ctx.setLineDash([5, 4]);
-    ctx.beginPath();
-    ctx.roundRect(x, topY, nodeW, nodeH, 6);
-    ctx.fill();
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.fillStyle = isCurrent ? pal.accent : isReached ? pal.ink : pal.badgeIdle;
-    ctx.fillRect(x + 12, topY + 12, 24, 16);
-    ctx.fillStyle = isCurrent ? pal.badgeTextOnAccent : isReached ? pal.bg : pal.muted;
-    ctx.font = '700 9.5px "Cascadia Mono", Consolas, monospace';
-    ctx.fillText(node.idx, x + 17, topY + 23.5);
-
-    ctx.fillStyle = isReached || isCurrent ? pal.ink : pal.muted;
-    ctx.font = '700 11.5px "Satoshi", sans-serif';
-    ctx.fillText(node.title, x + 12, topY + 52, nodeW - 24);
-
-    ctx.fillStyle = pal.muted;
-    ctx.font = '500 10px "Cascadia Mono", Consolas, monospace';
-    ctx.fillText(node.sub1, x + 12, topY + 72, nodeW - 24);
-    ctx.fillText(node.sub2, x + 12, topY + 89, nodeW - 24);
-    ctx.restore();
-  });
-
-  const panelY = topY + nodeH + 30;
-  const panelH = h - panelY - 20;
+  const panelH = h - panelY - 14;
   ctx.fillStyle = pal.panelBg;
   ctx.strokeStyle = pal.border;
   ctx.lineWidth = 1.1;
@@ -214,27 +267,29 @@ function drawBlueprintFrame(canvas, progress, theme) {
   ];
 
   const spec = stageSpecs[activeStage];
+  const barX = padX + 14;
+  const barW = w - padX * 2 - 28;
   ctx.fillStyle = pal.accent;
   ctx.font = '700 10.5px "Cascadia Mono", Consolas, monospace';
-  ctx.fillText(spec.label, padX + 16, panelY + 24);
+  ctx.fillText(spec.label, barX, panelY + 22, barW);
 
-  const barX = padX + 16;
-  const barY = panelY + 34;
-  const barW = w - padX * 2 - 32;
+  const barY = panelY + 32;
   ctx.fillStyle = pal.border;
   ctx.fillRect(barX, barY, barW, 2.5);
   ctx.fillStyle = pal.accent;
   ctx.fillRect(barX, barY, barW * p, 2.5);
 
+  const rowStep = isCompact ? 24 : 28;
+  const keyColW = isCompact ? 76 : 96;
   spec.metrics.forEach(([k, v], idx) => {
-    const ry = panelY + 62 + idx * 28;
-    if (ry > panelY + panelH - 10) return;
+    const ry = panelY + (isCompact ? 54 : 62) + idx * rowStep;
+    if (ry > panelY + panelH - 8) return;
     ctx.fillStyle = pal.muted;
-    ctx.font = '600 10px "Cascadia Mono", Consolas, monospace';
-    ctx.fillText(k, barX, ry);
+    ctx.font = '600 9.5px "Cascadia Mono", Consolas, monospace';
+    ctx.fillText(k, barX, ry, keyColW - 6);
     ctx.fillStyle = pal.ink;
-    ctx.font = '500 11.5px "Satoshi", sans-serif';
-    ctx.fillText(v, barX + 96, ry, barW - 100);
+    ctx.font = isCompact ? '500 10.5px "Satoshi", sans-serif' : '500 11.5px "Satoshi", sans-serif';
+    ctx.fillText(v, barX + keyColW, ry, barW - keyColW);
   });
 
   ctx.restore();
@@ -298,7 +353,7 @@ export default function PipelineScrubber({ stages, labels, theme }) {
 
   return (
     <div ref={containerRef} className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-      <div className="space-y-3 lg:col-span-5" role="tablist" aria-label="Verification stages">
+      <div className="space-y-3 lg:col-span-5" role="tablist" aria-label={labels.tablistAria}>
         {stages.map((stage, index) => {
           const isActive = index === activeStage;
           return (

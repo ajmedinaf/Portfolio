@@ -128,7 +128,7 @@ export default function App() {
 
                 <ul
                   className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[var(--ink-secondary)]"
-                  aria-label="Focus areas"
+                  aria-label={copy.hero.focusAria}
                 >
                   {copy.hero.focusAreas.map((area) => (
                     <li key={area} className="inline-flex items-center gap-2">
@@ -218,7 +218,7 @@ export default function App() {
               <div className="mt-8 grid grid-cols-1 divide-y divide-[var(--border)] md:grid-cols-3 md:divide-x md:divide-y-0">
                 {copy.achievements.items.map((item, idx) => (
                   <Reveal
-                    key={item.title}
+                    key={idx}
                     delay={idx * 0.08}
                     y={16}
                     className="py-5 first:pt-0 last:pb-0 md:px-6 md:py-0 first:md:pl-0 last:md:pr-0"
@@ -235,7 +235,7 @@ export default function App() {
                         href={item.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-3 inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-[var(--ink)] underline-offset-4 hover:text-[var(--accent)] hover:underline"
+                        className="mt-2 inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-[var(--ink)] underline-offset-4 hover:text-[var(--accent)] hover:underline"
                       >
                         {item.linkLabel}
                         <ArrowUpRight size={13} />
@@ -345,7 +345,7 @@ export default function App() {
               <div className="mt-10 grid grid-cols-1 divide-y divide-[var(--border)] border-y border-[var(--border)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                 {copy.codeguardian.highlights.map((h, idx) => (
                   <Reveal
-                    key={h.label}
+                    key={idx}
                     delay={idx * 0.07}
                     y={14}
                     className="py-5 sm:px-6 first:sm:pl-0 last:sm:pr-0"
@@ -381,7 +381,7 @@ export default function App() {
 
                 <div className="mt-6 divide-y divide-[var(--border)] border-y border-[var(--border)]">
                   {copy.codeguardian.evidenceRows.map((row, idx) => (
-                    <Reveal key={row.run} delay={idx * 0.06} y={12}>
+                    <Reveal key={idx} delay={idx * 0.06} y={12}>
                       <div className="grid grid-cols-1 gap-2 py-4 text-sm md:grid-cols-12 md:gap-6">
                         <div className="font-mono text-xs font-semibold text-[var(--accent)] md:col-span-3">
                           {row.run}
@@ -422,26 +422,26 @@ export default function App() {
                     <div className="font-mono text-xs font-semibold text-[var(--accent)]">
                       {copy.codeguardian.reproTitle}
                     </div>
-                    <pre className="mt-3 overflow-x-auto font-mono text-xs leading-relaxed">
+                    <pre className="mt-3 whitespace-pre-wrap break-words font-mono text-xs leading-relaxed">
                       <code>{copy.codeguardian.reproCmd}</code>
                     </pre>
                   </div>
-                  <div className="mt-4 flex flex-wrap gap-4 border-t border-white/10 pt-3 font-mono text-xs">
+                  <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 border-t border-white/10 pt-2 font-mono text-xs">
                     <a
                       href={LINKS.codeguardianApache}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[var(--accent)] hover:underline"
+                      className="inline-flex min-h-[44px] items-center gap-1 text-[var(--accent)] hover:underline"
                     >
-                      Apache evidence <ArrowUpRight size={13} />
+                      {copy.codeguardian.apacheEvidenceLabel} <ArrowUpRight size={13} />
                     </a>
                     <a
                       href={LINKS.codeguardianQuickstart}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 opacity-80 hover:opacity-100 hover:underline"
+                      className="inline-flex min-h-[44px] items-center gap-1 opacity-80 hover:opacity-100 hover:underline"
                     >
-                      Quickstart <ArrowUpRight size={13} />
+                      {copy.codeguardian.quickstartLabel} <ArrowUpRight size={13} />
                     </a>
                   </div>
                 </div>
@@ -492,7 +492,7 @@ export default function App() {
                 <div className="space-y-6 lg:col-span-5">
                   {copy.biprism.statusColumns.map((col, idx) => (
                     <Reveal
-                      key={col.label}
+                      key={idx}
                       delay={idx * 0.08}
                       y={14}
                       className="border-t border-[var(--border)] pt-4"
@@ -554,7 +554,7 @@ export default function App() {
                   </h3>
                   <div className="divide-y divide-[var(--border)]">
                     {copy.experience.roles.map((item, idx) => (
-                      <Reveal key={item.role + item.period} delay={idx * 0.08} y={14} className="py-6">
+                      <Reveal key={idx} delay={idx * 0.08} y={14} className="py-6">
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <h4 className="text-base font-semibold text-[var(--ink)]">{item.role}</h4>
                           <span className="font-mono text-xs text-[var(--ink-secondary)] tabular-nums">
@@ -586,7 +586,7 @@ export default function App() {
                   </h3>
                   <div className="divide-y divide-[var(--border)]">
                     {copy.experience.education.map((item, idx) => (
-                      <Reveal key={item.degree} delay={idx * 0.08} y={14} className="py-6">
+                      <Reveal key={idx} delay={idx * 0.08} y={14} className="py-6">
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <h4 className="text-base font-semibold text-[var(--ink)]">
                             {item.degree}
@@ -625,7 +625,7 @@ export default function App() {
               <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2">
                 {copy.capabilities.tiers.map((tier, idx) => (
                   <Reveal
-                    key={tier.title}
+                    key={idx}
                     delay={idx * 0.07}
                     y={14}
                     className="border-t border-[var(--border-strong)] pt-5"
@@ -690,11 +690,16 @@ export default function App() {
 
         {/* ================= FOOTER ================= */}
         <footer className="border-t border-[var(--border)] py-8 text-xs text-[var(--ink-secondary)]">
-          <div className="section-shell flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-            <div className="flex flex-wrap items-center gap-3">
+          <div className="section-shell flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span>{copy.footer.copyright}</span>
-              <span aria-hidden="true">·</span>
-              <a href={LINKS.email} className="font-mono hover:text-[var(--ink)]">
+              <span aria-hidden="true" className="hidden sm:inline">
+                ·
+              </span>
+              <a
+                href={LINKS.email}
+                className="inline-flex min-h-[44px] items-center font-mono hover:text-[var(--ink)]"
+              >
                 {LINKS.emailRaw}
               </a>
             </div>
@@ -702,7 +707,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setPrivacyOpen(true)}
-                className="min-h-[36px] hover:text-[var(--ink)]"
+                className="inline-flex min-h-[44px] items-center hover:text-[var(--ink)]"
               >
                 {copy.footer.privacySecurity}
               </button>
@@ -710,7 +715,7 @@ export default function App() {
                 href={LINKS.securityTxt}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[36px] items-center font-mono hover:text-[var(--ink)]"
+                className="inline-flex min-h-[44px] items-center font-mono hover:text-[var(--ink)]"
               >
                 {copy.footer.securityTxt}
               </a>
@@ -724,7 +729,7 @@ export default function App() {
             <motion.div
               role="dialog"
               aria-modal="true"
-              aria-label="CodeGuardian architecture blueprint"
+              aria-labelledby="blueprint-dialog-title"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -733,21 +738,39 @@ export default function App() {
             >
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="relative max-h-[92vh] w-full max-w-6xl overflow-auto rounded-md border border-[var(--border-strong)] bg-white p-2"
+                className="relative max-h-[92vh] w-full max-w-6xl overflow-auto rounded-md border border-[var(--border-strong)] bg-white"
               >
-                <button
-                  type="button"
-                  onClick={() => setBlueprintOpen(false)}
-                  aria-label={copy.codeguardian.closeBlueprint}
-                  className="sticky top-2 float-right z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#171A1D] text-white"
-                >
-                  <X size={18} />
-                </button>
-                <img
-                  src="/images/codeguardian-architecture.png"
-                  alt="CodeGuardian system architecture blueprint"
-                  className="block h-auto w-full"
-                />
+                <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[#DCDDD6] bg-white/95 px-4 py-2.5 text-[#171A1D] backdrop-blur-sm">
+                  <h2 id="blueprint-dialog-title" className="text-sm font-semibold">
+                    {copy.codeguardian.blueprintTitle}
+                  </h2>
+                  <div className="flex items-center gap-3">
+                    <a
+                      href="/images/codeguardian-architecture.png"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-[#325EBA] hover:underline"
+                    >
+                      {copy.codeguardian.openFullImage}
+                      <ArrowUpRight size={13} />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setBlueprintOpen(false)}
+                      aria-label={copy.codeguardian.closeBlueprint}
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#171A1D] text-white"
+                    >
+                      <X size={18} />
+                    </button>
+                  </div>
+                </div>
+                <div className="p-2">
+                  <img
+                    src="/images/codeguardian-architecture.png"
+                    alt={copy.codeguardian.blueprintTitle}
+                    className="block h-auto w-full"
+                  />
+                </div>
               </div>
             </motion.div>
           )}

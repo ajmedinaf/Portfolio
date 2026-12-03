@@ -72,19 +72,19 @@ export default function PapersSection({ copy, lang }) {
                           {localized.summary}
                         </p>
 
-                        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+                        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
                           <a
                             href={pub.pdfHref}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex min-h-[36px] items-center gap-1 font-semibold text-[var(--accent)] underline-offset-4 hover:underline"
+                            className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-[var(--accent)] underline-offset-4 hover:underline"
                           >
                             {localized.pdfLabel}
                             <ArrowUpRight size={14} />
                           </a>
                           <a
                             href={pub.webHref}
-                            className="inline-flex min-h-[36px] items-center font-medium text-[var(--ink)] underline-offset-4 hover:text-[var(--accent)] hover:underline"
+                            className="inline-flex min-h-[44px] items-center font-medium text-[var(--ink)] underline-offset-4 hover:text-[var(--accent)] hover:underline"
                           >
                             {localized.webLabel}
                           </a>
@@ -92,7 +92,7 @@ export default function PapersSection({ copy, lang }) {
                             href={pub.evidenceHref}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex min-h-[36px] items-center gap-1 font-medium text-[var(--ink-secondary)] underline-offset-4 hover:text-[var(--ink)] hover:underline"
+                            className="inline-flex min-h-[44px] items-center gap-1 font-medium text-[var(--ink-secondary)] underline-offset-4 hover:text-[var(--ink)] hover:underline"
                           >
                             {localized.evidenceLabel}
                             <ArrowUpRight size={13} />
