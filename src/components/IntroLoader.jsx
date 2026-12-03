@@ -1,16 +1,84 @@
 import { useEffect, useRef, useState } from 'react';
 
-const RING_RADIUS = 108;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-const PROGRESS_MS = 1050;
-const EXIT_MS = 450;
-
 /**
- * Full-bleed Arago-inspired optical preloader:
- * Pure dark canvas + faint technical grid + centered wordmark + thin circular track
- * with a sweeping cobalt-white progress arc and live 00%–100% tabular counter.
- * Unmounts completely once revealed so zero compositor layers remain during scroll.
+ * Intro loader — "the verification die".
+ *
+ * Sequence (modelled on the Arago loader, drawn with this portfolio's own material):
+ *   1. loading — wordmark inside a thin progress ring with a live 000–100 counter on black.
+ *   2. reveal  — the ring dissolves and a dark circuit slab emerges at an angle; traces draw
+ *                in, the 3×3 core powers on cell by cell in cobalt.
+ *   3. exit    — the camera pushes into the core, a flash opens, and the page is behind it.
+ *
+ * Progress is real: it cannot pass 90% until fonts and the window `load` event are done.
+ * Any click or key skips straight to the exit. Reduced-motion users never see it.
  */
+
+const RING_RADIUS = 46;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+const MIN_PROGRESS_MS = 1300;
+const MAX_WAIT_MS = 4200;
+const REVEAL_MS = 1800;
+const EXIT_MS = 1000;
+
+// Raised components on the slab: [x, y, width, depth, height] in board units (board = 100×100).
+const CHIPS = [
+  [6, 10, 20, 9, 5],
+  [6, 22, 20, 9, 5],
+  [6, 34, 20, 9, 5],
+  [74, 10, 20, 9, 5],
+  [74, 22, 20, 9, 5],
+  [74, 34, 20, 9, 5],
+  [36, 8, 28, 10, 4],
+  [6, 69, 12, 22, 7],
+  [22, 76, 16, 15, 4],
+  [60, 72, 14, 14, 6],
+  [78, 66, 16, 26, 5],
+];
+
+// Conductive traces from the core to the board edge (all in the 100×100 board space).
+const TRACES = [
+  'M32 50 H3',
+  'M32 55 H18 V62 H3',
+  'M32 60 H24 V67 H14 V68',
+  'M68 50 H97',
+  'M68 55 H82 V62 H97',
+  'M68 60 H76 V64 H97',
+  'M50 32 V22 H34 V3',
+  'M44 32 V26 H30 V12',
+  'M56 32 V24 H66 V3',
+  'M62 32 V28 H72 V14 H97',
+  'M44 68 V79 H48 V97',
+  'M56 68 V90 H70 V97',
+];
+
+// Pulses travelling along a subset of the traces once the die is powered.
+const PULSES = [0, 3, 6, 9, 10, 4];
+
+// Order in which the 3×3 core lights up: clockwise ring, then the centre.
+const CELL_ORDER = [0, 1, 2, 5, 8, 7, 6, 3, 4];
+
+const CORNERS = [
+  [4, 4],
+  [96, 4],
+  [4, 96],
+  [96, 96],
+];
+
+function Block({ x, y, w, d, h, z = 0, index = 0, className = '', children }) {
+  return (
+    <div
+      className={`il-block ${className}`}
+      style={{ '--x': x, '--y': y, '--w': w, '--d': d, '--h': h, '--z': z, '--i': index }}
+    >
+      <span className="il-face il-face--south" />
+      <span className="il-face il-face--north" />
+      <span className="il-face il-face--east" />
+      <span className="il-face il-face--west" />
+      <span className="il-face il-face--top">{children}</span>
+    </div>
+  );
+}
+
 export default function IntroLoader({ lang = 'en', onDone }) {
   const [phase, setPhase] = useState(() => {
     if (typeof window === 'undefined') return 'done';
@@ -23,8 +91,15 @@ export default function IntroLoader({ lang = 'en', onDone }) {
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
 
+  const finished = phase === 'done';
+
+  // Releases the boot cover declared in index.html: from here on this component owns the screen.
   useEffect(() => {
-    if (phase === 'done') {
+    document.documentElement.classList.add('il-ready');
+  }, []);
+
+  useEffect(() => {
+    if (finished) {
       onDoneRef.current?.();
       return undefined;
     }
@@ -33,139 +108,174 @@ export default function IntroLoader({ lang = 'en', onDone }) {
     document.body.style.overflow = 'hidden';
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 
+    const timers = new Set();
     let rafId = 0;
-    let exitTimer = 0;
-    let doneTimer = 0;
+    let stopped = false;
+    let ready = false;
+    let current = 'loading';
+
+    const later = (fn, ms) => {
+      const id = window.setTimeout(() => {
+        timers.delete(id);
+        fn();
+      }, ms);
+      timers.add(id);
+    };
+
+    const go = (next) => {
+      current = next;
+      setPhase(next);
+    };
+
+    const startExit = () => {
+      if (current === 'exit' || current === 'done') return;
+      window.cancelAnimationFrame(rafId);
+      go('exit');
+      later(() => {
+        go('done');
+      }, EXIT_MS);
+    };
+
+    const startReveal = () => {
+      if (current !== 'loading') return;
+      go('reveal');
+      later(startExit, REVEAL_MS);
+    };
+
+    // Real readiness: fonts + window load, with a hard timeout so a slow asset never traps the visitor.
+    const loaded =
+      document.readyState === 'complete'
+        ? Promise.resolve()
+        : new Promise((resolve) => window.addEventListener('load', resolve, { once: true }));
+    Promise.all([document.fonts?.ready ?? Promise.resolve(), loaded]).then(() => {
+      ready = true;
+    });
+
     const start = performance.now();
+    let shown = 0;
 
     const tick = (now) => {
-      const t = Math.min(1, (now - start) / PROGRESS_MS);
-      // Smooth weighty cubic-out deceleration matching Arago's optical sweep
-      const eased = 1 - Math.pow(1 - t, 3);
-      const pct = Math.round(eased * 100);
+      if (stopped) return;
+      const elapsed = now - start;
+      const timed = 1 - Math.pow(1 - Math.min(1, elapsed / MIN_PROGRESS_MS), 3);
+      const cap = ready || elapsed > MAX_WAIT_MS ? 1 : 0.9;
+      shown = Math.max(shown, Math.min(timed, cap));
 
-      if (percentRef.current) {
-        percentRef.current.textContent = `${String(pct).padStart(2, '0')}%`;
-      }
+      const pct = Math.round(shown * 100);
+      if (percentRef.current) percentRef.current.textContent = String(pct).padStart(3, '0');
       if (arcRef.current) {
-        arcRef.current.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - eased));
+        arcRef.current.style.strokeDashoffset = String(RING_LENGTH * (1 - shown));
       }
 
-      if (t < 1) {
-        rafId = window.requestAnimationFrame(tick);
+      if (shown >= 1) {
+        later(startReveal, 220);
       } else {
-        exitTimer = window.setTimeout(() => {
-          window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-          document.body.style.overflow = prevOverflow;
-          setPhase('exiting');
-          doneTimer = window.setTimeout(() => {
-            setPhase('done');
-            onDoneRef.current?.();
-          }, EXIT_MS);
-        }, 120);
+        rafId = window.requestAnimationFrame(tick);
       }
     };
-
     rafId = window.requestAnimationFrame(tick);
 
+    const onSkip = (event) => {
+      if (event.type === 'keydown' && !['Escape', 'Enter', ' '].includes(event.key)) return;
+      startExit();
+    };
+    window.addEventListener('pointerdown', onSkip);
+    window.addEventListener('keydown', onSkip);
+
     return () => {
+      stopped = true;
       window.cancelAnimationFrame(rafId);
-      window.clearTimeout(exitTimer);
-      window.clearTimeout(doneTimer);
+      timers.forEach((id) => window.clearTimeout(id));
+      window.removeEventListener('pointerdown', onSkip);
+      window.removeEventListener('keydown', onSkip);
       document.body.style.overflow = prevOverflow;
     };
-  }, [phase === 'done']); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [finished]);
 
-  if (phase === 'done') return null;
+  if (finished) return null;
 
-  const isExiting = phase === 'exiting';
-  const statusLabel = lang === 'es' ? 'CARGANDO' : 'LOADING';
-  const subtitle = lang === 'es' ? 'INVESTIGACIÓN E INGENIERÍA DE IA' : 'AI RESEARCH & SYSTEMS';
+  const status = lang === 'es' ? 'cargando' : 'loading';
+  const tagline = lang === 'es' ? 'ia verificable' : 'verifiable ai';
 
   return (
-    <div
-      aria-hidden="true"
-      className={`intro-loader fixed inset-0 z-[100] flex items-center justify-center bg-[#050608] text-[#F2F2ED] select-none ${
-        isExiting ? 'intro-loader--exit' : ''
-      }`}
-    >
-      {/* Faint optical technical grid */}
-      <div className="intro-loader-grid pointer-events-none absolute inset-0" />
+    <div aria-hidden="true" className="il" data-phase={phase}>
+      <div className="il-haze" />
 
-      {/* Subtle Cobalt radial backlight that blooms as the sweep completes */}
-      <div className="intro-loader-glow pointer-events-none absolute inset-0" />
+      {/* 3D scene: the die, lit from within */}
+      <div className="il-scene">
+        <div className="il-camera">
+          <div className="il-board">
+            <Block x={0} y={0} w={100} d={100} h={4} className="il-slab">
+              <svg className="il-traces" viewBox="0 0 100 100" preserveAspectRatio="none">
+                {CORNERS.map(([cx, cy]) => (
+                  <circle key={`${cx}-${cy}`} className="il-hole" cx={cx} cy={cy} r="1.7" />
+                ))}
+                {TRACES.map((d, i) => (
+                  <path
+                    key={d}
+                    d={d}
+                    pathLength="1"
+                    className="il-trace"
+                    style={{ '--i': i }}
+                  />
+                ))}
+                {PULSES.map((t, i) => (
+                  <path
+                    key={`p-${TRACES[t]}`}
+                    d={TRACES[t]}
+                    pathLength="1"
+                    className="il-pulse"
+                    style={{ '--i': i }}
+                  />
+                ))}
+              </svg>
+              <span className="il-pool" />
+            </Block>
 
-      <div className={`intro-loader-stage relative flex items-center justify-center ${isExiting ? 'intro-loader-stage--exit' : ''}`}>
-        <svg
-          width="244"
-          height="244"
-          viewBox="0 0 244 244"
-          className="h-[224px] w-[224px] sm:h-[260px] sm:w-[260px]"
-        >
-          <defs>
-            <linearGradient id="intro-arc-grad" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#325EBA" stopOpacity="0.35" />
-              <stop offset="65%" stopColor="#6D98F0" stopOpacity="0.9" />
-              <stop offset="100%" stopColor="#F2F2ED" stopOpacity="1" />
-            </linearGradient>
-          </defs>
+            {CHIPS.map(([x, y, w, d, h], i) => (
+              <Block key={`${x}-${y}`} x={x} y={y} w={w} d={d} h={h} z={4} index={i} className="il-chip" />
+            ))}
 
-          {/* Outer hairline circular track */}
-          <circle
-            cx="122"
-            cy="122"
-            r={RING_RADIUS}
-            fill="none"
-            stroke="rgba(242, 242, 237, 0.1)"
-            strokeWidth="1"
-          />
+            <Block x={32} y={32} w={36} d={36} h={3} z={4} className="il-core">
+              <span className="il-cells">
+                {Array.from({ length: 9 }, (_, cell) => (
+                  <span
+                    key={cell}
+                    className={`il-cell ${cell === 4 ? 'il-cell--centre' : ''}`}
+                    style={{ '--n': CELL_ORDER.indexOf(cell) }}
+                  />
+                ))}
+              </span>
+            </Block>
+          </div>
+        </div>
+        <div className="il-flash" />
+      </div>
 
-          {/* Subtle cardinal ticks */}
-          <g stroke="rgba(242, 242, 237, 0.22)" strokeWidth="1">
-            <line x1="122" y1="6" x2="122" y2="12" />
-            <line x1="122" y1="232" x2="122" y2="238" />
-            <line x1="6" y1="122" x2="12" y2="122" />
-            <line x1="232" y1="122" x2="238" y2="122" />
-          </g>
-
-          {/* Active sweeping arc starting at ~7 o'clock (120deg) clockwise */}
+      {/* Wordmark inside the progress ring */}
+      <div className="il-brand">
+        <svg className="il-ring" viewBox="0 0 100 100">
+          <circle className="il-ring-track" cx="50" cy="50" r={RING_RADIUS} />
           <circle
             ref={arcRef}
-            cx="122"
-            cy="122"
+            className="il-ring-arc"
+            cx="50"
+            cy="50"
             r={RING_RADIUS}
-            fill="none"
-            stroke="url(#intro-arc-grad)"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeDasharray={RING_CIRCUMFERENCE}
-            strokeDashoffset={RING_CIRCUMFERENCE}
-            transform="rotate(120 122 122)"
+            strokeDasharray={RING_LENGTH}
+            strokeDashoffset={RING_LENGTH}
+            transform="rotate(135 50 50)"
           />
         </svg>
-
-        {/* Centered wordmark + bottom-inside counter */}
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-          <div className="intro-loader-wordmark">
-            <div className="text-[1.05rem] font-semibold tracking-[0.14em] text-[#F2F2ED] sm:text-[1.15rem]">
-              ALEJANDRO MEDINA
-            </div>
-            <div className="mt-1.5 font-mono text-[9px] tracking-[0.26em] text-[#8A94A6] uppercase">
-              {subtitle}
-            </div>
-          </div>
-
-          <div className="intro-loader-counter absolute bottom-8 flex flex-col items-center sm:bottom-9">
-            <span
-              ref={percentRef}
-              className="font-mono text-[11px] font-medium tracking-[0.18em] text-[#C8D0DC] tabular-nums"
-            >
-              00%
-            </span>
-            <span className="mt-0.5 font-mono text-[9px] tracking-[0.28em] text-[#6E7787] uppercase">
-              {statusLabel}
-            </span>
-          </div>
+        <div className="il-wordmark">
+          <span className="il-name">medinafdzz</span>
+          <span className="il-tagline">{tagline}</span>
+        </div>
+        <div className="il-counter">
+          <span ref={percentRef} className="il-percent">
+            000
+          </span>
+          <span className="il-status">{status}</span>
         </div>
       </div>
     </div>
