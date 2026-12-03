@@ -327,9 +327,21 @@ export default function PipelineScrubber({ stages, labels, theme }) {
     }
 
     let rafId = 0;
+    let isVisible = false;
     let lastTs = performance.now();
 
+    const stopLoop = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
     const tick = (now) => {
+      if (!isVisible || document.hidden) {
+        rafId = 0;
+        return;
+      }
       const dt = Math.min(100, Math.max(0, now - lastTs));
       lastTs = now;
       const nextP = (progressRef.current + dt / CYCLE_MS) % 1;
@@ -340,10 +352,43 @@ export default function PipelineScrubber({ stages, labels, theme }) {
       rafId = window.requestAnimationFrame(tick);
     };
 
-    rafId = window.requestAnimationFrame(tick);
+    const startLoop = () => {
+      if (rafId || !isVisible || document.hidden) return;
+      lastTs = performance.now();
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const onVisibility = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+
+    const observer =
+      typeof IntersectionObserver !== 'undefined' && containerRef.current
+        ? new IntersectionObserver(
+            ([entry]) => {
+              isVisible = entry.isIntersecting;
+              if (isVisible) startLoop();
+              else stopLoop();
+            },
+            { rootMargin: '120px 0px' }
+          )
+        : null;
+
+    if (observer && containerRef.current) {
+      observer.observe(containerRef.current);
+    } else {
+      isVisible = true;
+      startLoop();
+    }
+
+    drawBlueprintFrame(canvasRef.current, progressRef.current, themeRef.current);
+    document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stopLoop();
+      if (observer) observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('resize', onResize);
     };
   }, []);

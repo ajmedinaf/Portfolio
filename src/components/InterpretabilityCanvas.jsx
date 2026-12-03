@@ -127,7 +127,7 @@ export default function InterpretabilityCanvas({ copy, theme }) {
     if (x < left || x > rect.width - right || y < top || y > rect.height - bottom) return;
     const t = Math.min(TOKENS - 1, Math.max(0, Math.floor(((x - left) / gridW) * TOKENS)));
     const l = Math.min(LAYERS - 1, Math.max(0, LAYERS - 1 - Math.floor(((y - top) / gridH) * LAYERS)));
-    setHoverCell({ layer: l, token: t });
+    setHoverCell((prev) => (prev.layer === l && prev.token === t ? prev : { layer: l, token: t }));
   };
 
   const handleKeyDown = (event) => {

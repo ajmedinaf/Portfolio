@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import {
   AnimatePresence,
+  LazyMotion,
   MotionConfig,
-  motion,
+  domAnimation,
+  m,
   useScroll,
   useSpring,
   useTransform,
@@ -20,10 +22,11 @@ import Navbar from './components/Navbar';
 import PipelineScrubber from './components/PipelineScrubber';
 import InterpretabilityCanvas from './components/InterpretabilityCanvas';
 import PapersSection from './components/PapersSection';
-import PrivacyModal from './components/PrivacyModal';
 import Reveal from './components/Reveal';
 import StickySection from './components/StickySection';
 import { CONTENT, LINKS } from './data/content';
+
+const PrivacyModal = lazy(() => import('./components/PrivacyModal'));
 import {
   getPreferenceCookie,
   getStoredConsent,
@@ -86,20 +89,21 @@ export default function App() {
   };
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div id="top" className="min-h-[100dvh] bg-[var(--bg)] text-[var(--ink)]">
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[var(--ink)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--bg)]"
-        >
-          {copy.skip}
-        </a>
+    <LazyMotion features={domAnimation} strict>
+      <MotionConfig reducedMotion="user">
+        <div id="top" className="min-h-[100dvh] bg-[var(--bg)] text-[var(--ink)]">
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[var(--ink)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--bg)]"
+          >
+            {copy.skip}
+          </a>
 
-        <motion.div
-          style={{ scaleX }}
-          aria-hidden="true"
-          className="fixed left-0 right-0 top-0 z-50 h-[2px] origin-left bg-[var(--accent)]"
-        />
+          <m.div
+            style={{ scaleX }}
+            aria-hidden="true"
+            className="fixed left-0 right-0 top-0 z-50 h-[2px] origin-left bg-[var(--accent)]"
+          />
 
         <Navbar copy={copy} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} />
 
@@ -113,7 +117,7 @@ export default function App() {
                 className="flex flex-1 items-center py-8 sm:py-12 lg:py-14"
               >
                 <div className="section-shell grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
@@ -181,9 +185,9 @@ export default function App() {
                     LinkedIn
                   </a>
                 </div>
-              </motion.div>
+              </m.div>
 
-              <motion.div
+              <m.div
                 style={{ y: portraitY }}
                 initial={{ opacity: 0, scale: 0.985 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -191,16 +195,21 @@ export default function App() {
                 className="min-w-0 lg:col-span-5"
               >
                 <div className="mx-auto max-w-[380px] overflow-hidden rounded-md border border-[var(--border)] bg-[var(--surface)] lg:ml-auto lg:mr-0 xl:max-w-[430px]">
-                  <img
-                    src="/images/portrait.jpg"
-                    alt={copy.hero.portraitAlt}
-                    width="430"
-                    height="468"
-                    loading="eager"
-                    className="block aspect-[4/4.35] w-full object-cover object-[center_22%] dark:brightness-[0.86] dark:contrast-[1.06]"
-                  />
+                  <picture>
+                    <source srcSet="/images/portrait.webp" type="image/webp" />
+                    <img
+                      src="/images/portrait.jpg"
+                      alt={copy.hero.portraitAlt}
+                      width="430"
+                      height="468"
+                      loading="eager"
+                      decoding="async"
+                      fetchPriority="high"
+                      className="block aspect-[4/4.35] w-full object-cover object-[center_22%] dark:brightness-[0.86] dark:contrast-[1.06]"
+                    />
+                  </picture>
                 </div>
-              </motion.div>
+              </m.div>
             </div>
             </div>
 
@@ -727,7 +736,7 @@ export default function App() {
         {/* ================= FULL BLUEPRINT LIGHTBOX ================= */}
         <AnimatePresence>
           {blueprintOpen && (
-            <motion.div
+            <m.div
               role="dialog"
               aria-modal="true"
               aria-labelledby="blueprint-dialog-title"
@@ -769,22 +778,28 @@ export default function App() {
                   <img
                     src="/images/codeguardian-architecture.png"
                     alt={copy.codeguardian.blueprintTitle}
+                    decoding="async"
                     className="block h-auto w-full"
                   />
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
 
-        <PrivacyModal
-          copy={copy}
-          open={privacyOpen}
-          preferencesEnabled={Boolean(consent?.preferences)}
-          onTogglePreferences={handleTogglePreferences}
-          onClose={() => setPrivacyOpen(false)}
-        />
-      </div>
-    </MotionConfig>
+        <Suspense fallback={null}>
+          {privacyOpen && (
+            <PrivacyModal
+              copy={copy}
+              open={privacyOpen}
+              preferencesEnabled={Boolean(consent?.preferences)}
+              onTogglePreferences={handleTogglePreferences}
+              onClose={() => setPrivacyOpen(false)}
+            />
+          )}
+        </Suspense>
+        </div>
+      </MotionConfig>
+    </LazyMotion>
   );
 }

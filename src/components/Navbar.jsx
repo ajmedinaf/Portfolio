@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import { List, Moon, Sun, X } from '@phosphor-icons/react';
 
 const SECTION_MAP = {
@@ -21,12 +21,17 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
     const elements = ids.map((id) => document.getElementById(id)).filter(Boolean);
     if (!elements.length || typeof IntersectionObserver === 'undefined') return undefined;
 
+    let scrollRaf = 0;
     const syncEdgeState = () => {
-      if (window.scrollY < 180) {
-        setActiveHref('');
-      } else if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80) {
-        setActiveHref('#contact');
-      }
+      if (scrollRaf) return;
+      scrollRaf = window.requestAnimationFrame(() => {
+        scrollRaf = 0;
+        if (window.scrollY < 180) {
+          setActiveHref((prev) => (prev === '' ? prev : ''));
+        } else if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80) {
+          setActiveHref((prev) => (prev === '#contact' ? prev : '#contact'));
+        }
+      });
     };
 
     const observer = new IntersectionObserver(
@@ -54,6 +59,7 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
     return () => {
       observer.disconnect();
       window.removeEventListener('scroll', syncEdgeState);
+      if (scrollRaf) window.cancelAnimationFrame(scrollRaf);
     };
   }, []);
 
@@ -94,14 +100,12 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
                 }`}
               >
                 {item.label}
-                {isActive && (
-                  <motion.span
-                    layoutId="nav-active-underline"
-                    transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-                    aria-hidden="true"
-                    className="absolute bottom-2 left-0 right-0 h-[1.5px] rounded-full bg-[var(--accent)]"
-                  />
-                )}
+                <span
+                  aria-hidden="true"
+                  className={`absolute bottom-2 left-0 right-0 h-[1.5px] origin-center rounded-full bg-[var(--accent)] transition-all duration-200 ${
+                    isActive ? 'scale-x-100 opacity-100' : 'scale-x-0 opacity-0'
+                  }`}
+                />
               </a>
             );
           })}
@@ -164,7 +168,7 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
 
       <AnimatePresence>
         {open && (
-          <motion.nav
+          <m.nav
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
@@ -193,7 +197,7 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
                 {copy.nav.contact}
               </a>
             </div>
-          </motion.nav>
+          </m.nav>
         )}
       </AnimatePresence>
     </header>

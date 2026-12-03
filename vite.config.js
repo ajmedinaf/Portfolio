@@ -52,5 +52,16 @@ export default defineConfig({
       ...securityHeaders,
     },
   },
+  build: {
+    target: 'es2022',
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom'],
+          'motion-vendor': ['motion/react'],
+        },
+      },
+    },
+  },
   base: '/',
 });

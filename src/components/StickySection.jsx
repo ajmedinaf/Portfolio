@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useScroll, useTransform } from 'motion/react';
+import { m, useScroll, useTransform } from 'motion/react';
 
 /**
  * Apple-style sticky curtain section with smooth scroll-linked receding fade.
@@ -73,19 +73,19 @@ export default function StickySection({
         className={`scroll-mt-16 border-b border-[var(--border)] lg:flex lg:min-h-[calc(100dvh-4rem)] lg:flex-col lg:justify-center ${bgClass} ${curtainShadow} ${className}`}
         {...rest}
       >
-        <motion.div
+        <m.div
           style={
             isDesktop && !isLast
               ? { opacity, scale, y, transformOrigin: 'center center' }
               : undefined
           }
-          className="w-full will-change-transform"
+          className={isDesktop && !isLast ? 'w-full will-change-transform' : 'w-full'}
         >
           {children}
-        </motion.div>
+        </m.div>
 
         {isDesktop && !isLast && (
-          <motion.div
+          <m.div
             aria-hidden="true"
             style={{ opacity: scrimOpacity }}
             className="pointer-events-none absolute inset-0 bg-black"
