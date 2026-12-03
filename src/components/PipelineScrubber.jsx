@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 const TOTAL_FRAMES = 120;
-const CYCLE_MS = 10000;
+const CYCLE_MS = 4400;
 
 function paletteFor(theme) {
   if (theme === 'dark') {
@@ -173,12 +173,20 @@ function drawBlueprintFrame(canvas, progress, theme) {
       ctx.stroke();
 
       if (segProgress > 0) {
+        const endX = x1 + (x2 - x1) * segProgress;
         ctx.strokeStyle = pal.accent;
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
         ctx.moveTo(x1, y);
-        ctx.lineTo(x1 + (x2 - x1) * segProgress, y);
+        ctx.lineTo(endX, y);
         ctx.stroke();
+
+        if (segProgress < 1) {
+          ctx.fillStyle = pal.accent;
+          ctx.beginPath();
+          ctx.arc(endX, y, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
     }
 
