@@ -1,4 +1,4 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -18,7 +18,7 @@
   font-display: swap;
 }
 
-/* Light mode — Research & Engineering palette (WCAG 2.2 AA calibrated) */
+/* Light mode â€” Research & Engineering palette (WCAG 2.2 AA calibrated) */
 :root {
   color-scheme: light;
   --bg: #F5F5F0;
@@ -36,7 +36,7 @@
   --code-accent: #6D98F0;
 }
 
-/* Dark mode (default) — Deep neutral graphite with calibrated Cobalt */
+/* Dark mode (default) â€” Deep neutral graphite with calibrated Cobalt */
 html.dark {
   color-scheme: dark;
   --bg: #0C0E11;
@@ -94,599 +94,266 @@ body::-webkit-scrollbar {
   padding-bottom: clamp(3.5rem, 6.5vh, 5.5rem);
 }
 
+
 /* ============================================================
-   Intro loader — "the verification die"
-   loading (ring + counter) → reveal (die powers on) → exit (camera dives into the core)
+   Intro loader — donprod.uk-inspired full-bleed AI showreel + HUD
    ============================================================ */
 .il {
-  --il-void: #050608;
+  --il-bg: #050608;
   --il-ink: #f2f2ed;
-  --il-muted: #8a94a6;
-  --il-cobalt: #325eba;
-  --il-cobalt-hi: #6d98f0;
-  --il-ice: #dce7ff;
-  --b: clamp(240px, min(62vw, 62vh), 600px);
-  --u: calc(var(--b) / 100);
-  --ring: clamp(240px, 40vmin, 420px);
+  --il-muted: rgba(242, 242, 237, 0.72);
+  --il-accent: #6d98f0;
   position: fixed;
   inset: 0;
   z-index: 100;
   overflow: hidden;
-  contain: layout paint;
-  background: transparent;
+  background: var(--il-bg);
   color: var(--il-ink);
   font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  -webkit-user-select: none;
+  cursor: pointer;
   user-select: none;
+  -webkit-user-select: none;
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 460ms cubic-bezier(0.83, 0, 0.17, 1), opacity 320ms ease;
 }
 
 .il[data-phase='exit'] {
   pointer-events: none;
+  clip-path: inset(0 0 100% 0);
 }
 
-/* The black backdrop is its own layer so no opacity group has to flatten the 3D scene on exit */
-.il-void {
-  position: absolute;
-  inset: 0;
-  background: var(--il-void);
-  will-change: opacity;
-}
-
-.il-haze {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  background: radial-gradient(
-    ellipse 62% 46% at 50% 52%,
-    rgba(50, 94, 186, 0.3),
-    rgba(14, 22, 45, 0.5) 46%,
-    transparent 76%
-  );
-}
-
-.il:not([data-phase='loading']) .il-haze {
-  animation: il-fade-in 1500ms cubic-bezier(0.22, 1, 0.36, 1) 200ms forwards;
-}
-
-@keyframes il-fade-in {
-  to {
-    opacity: 1;
-  }
-}
-
-/* ---------- 1. Brand: wordmark inside the progress ring ---------- */
-.il-brand {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: var(--ring);
-  height: var(--ring);
-  transform: translate(-50%, -50%);
-  animation: il-brand-in 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.il:not([data-phase='loading']) .il-brand {
-  animation: il-brand-out 550ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-@keyframes il-brand-in {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.96);
-  }
-}
-
-@keyframes il-brand-out {
-  from {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(1.1);
-  }
-}
-
-.il-ring {
+.il-video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  overflow: visible;
+  object-fit: cover;
+  filter: contrast(1.06) brightness(0.74);
+  transform: scale(1.02);
 }
 
-.il-ring-track {
-  fill: none;
-  stroke: rgba(242, 242, 237, 0.1);
-  stroke-width: 0.25;
-}
-
-.il-ring-arc {
-  fill: none;
-  stroke: var(--il-ink);
-  stroke-width: 0.45;
-  stroke-linecap: round;
-}
-
-.il-wordmark {
+.il-scrim {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-content: center;
-  gap: 0.4rem;
-  text-align: center;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(5, 6, 8, 0.18) 0%, rgba(5, 6, 8, 0.72) 85%),
+    linear-gradient(to bottom, rgba(5, 6, 8, 0.55) 0%, transparent 24%, transparent 76%, rgba(5, 6, 8, 0.6) 100%);
 }
 
-.il-name {
-  font-size: clamp(1.4rem, 3.4vmin, 2rem);
-  font-weight: 500;
-  letter-spacing: 0.02em;
-}
-
-.il-tagline {
-  font-size: 0.78rem;
-  letter-spacing: 0.1em;
-  color: var(--il-muted);
-}
-
-.il-counter {
+/* Edge HUD bars */
+.il-hud {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 14%;
+  z-index: 2;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0.15rem;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: clamp(1rem, 2.6vw, 1.85rem) clamp(1.1rem, 3.2vw, 2.5rem);
+  font-size: clamp(0.65rem, 1.05vw, 0.78rem);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--il-ink);
 }
 
-.il-percent {
-  font-size: 0.82rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  font-variant-numeric: tabular-nums;
-  color: #c8d0dc;
-}
-
-.il-status {
-  font-size: 0.7rem;
-  letter-spacing: 0.14em;
-  color: #6e7787;
-}
-
-/* ---------- 2. The die ---------- */
-.il-scene {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  perspective: calc(var(--b) * 2.8);
-  opacity: 0;
-}
-
-.il:not([data-phase='loading']) .il-scene {
-  animation: il-fade-in 900ms ease-out forwards;
-}
-
-.il-camera {
-  will-change: transform;
-  transform-style: preserve-3d;
-  transform: scale(0.8) translateY(calc(var(--b) * 0.05));
-}
-
-.il:not([data-phase='loading']) .il-camera {
-  animation: il-camera-in 2000ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.il[data-phase='exit'] .il-camera {
-  animation: il-camera-dive var(--il-exit, 1100ms) cubic-bezier(0.45, 0, 0.2, 1) forwards;
-}
-
-@keyframes il-camera-in {
-  to {
-    transform: scale(1) translateY(0);
-  }
-}
-
-@keyframes il-camera-dive {
-  from {
-    transform: scale(1) translateY(0);
-  }
-  to {
-    transform: scale(3.4) translateY(0);
-  }
-}
-
-.il-board {
-  position: relative;
-  width: var(--b);
-  height: var(--b);
-  transform-style: preserve-3d;
-  transform: rotateX(72deg) rotateZ(-64deg);
-}
-
-.il:not([data-phase='loading']) .il-board {
-  animation: il-board-in 2000ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.il[data-phase='exit'] .il-board {
-  animation: il-board-dive var(--il-exit, 1100ms) cubic-bezier(0.45, 0, 0.2, 1) forwards;
-}
-
-@keyframes il-board-in {
-  to {
-    transform: rotateX(58deg) rotateZ(-40deg);
-  }
-}
-
-@keyframes il-board-dive {
-  from {
-    transform: rotateX(58deg) rotateZ(-40deg);
-  }
-  to {
-    transform: rotateX(16deg) rotateZ(-8deg);
-  }
-}
-
-/* Extruded block: footprint in the board plane, four sides and a top */
-.il-block {
-  position: absolute;
-  left: calc(var(--x) * var(--u));
-  top: calc(var(--y) * var(--u));
-  width: calc(var(--w) * var(--u));
-  height: calc(var(--d) * var(--u));
-  transform-style: preserve-3d;
-  transform: translateZ(calc(var(--z, 0) * var(--u)));
-}
-
-.il-face {
-  position: absolute;
-  display: block;
-  box-sizing: border-box;
-}
-
-.il-face--top {
-  inset: 0;
-  transform: translateZ(calc(var(--h) * var(--u)));
-  background: #0d1015;
-  border: 1px solid rgba(242, 242, 237, 0.09);
-}
-
-.il-face--south,
-.il-face--north {
-  left: 0;
-  width: 100%;
-  height: calc(var(--h) * var(--u));
-  transform-origin: 0 0;
-  transform: rotateX(90deg);
-}
-
-.il-face--south {
-  top: 100%;
-  background: #181e27;
-}
-
-.il-face--north {
+.il-hud--top {
   top: 0;
-  background: #07090c;
 }
 
-.il-face--east,
-.il-face--west {
-  top: 0;
-  width: calc(var(--h) * var(--u));
-  height: 100%;
-  transform-origin: 0 0;
-  transform: rotateY(-90deg);
+.il-hud--bottom {
+  bottom: 0;
 }
 
-.il-face--east {
-  left: 100%;
-  background: #0a0d11;
+.il-hud-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
 }
 
-.il-face--west {
-  left: 0;
-  background: #11161d;
+.il-hud-group--right {
+  justify-content: flex-end;
 }
 
-/* Slab: the board everything sits on */
-.il-slab .il-face--top {
-  background:
-    linear-gradient(rgba(242, 242, 237, 0.035) 1px, transparent 1px) 0 0 / calc(var(--u) * 5) calc(var(--u) * 5),
-    linear-gradient(90deg, rgba(242, 242, 237, 0.035) 1px, transparent 1px) 0 0 / calc(var(--u) * 5) calc(var(--u) * 5),
-    linear-gradient(145deg, #12161c, #090b0f);
-  border-color: rgba(242, 242, 237, 0.14);
-}
-
-.il-traces {
+.il-hud-center {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
 }
 
-.il-hole {
-  fill: #050608;
-  stroke: rgba(242, 242, 237, 0.22);
-  stroke-width: 0.3;
-}
-
-.il-trace,
-.il-pulse {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.il-trace {
-  stroke: rgba(109, 152, 240, 0.6);
-  stroke-width: 0.4;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-
-.il-pulse {
-  stroke: var(--il-ice);
-  stroke-width: 0.8;
-  stroke-dasharray: 0.05 0.95;
-  opacity: 0;
-}
-
-.il:not([data-phase='loading']) .il-trace {
-  animation: il-draw 900ms cubic-bezier(0.4, 0, 0.2, 1) calc(400ms + var(--i) * 65ms) forwards;
-}
-
-.il:not([data-phase='loading']) .il-pulse {
-  animation: il-flow 1600ms linear calc(1300ms + var(--i) * 200ms) infinite both;
-}
-
-.il[data-phase='exit'] .il-pulse {
-  animation: none;
-  opacity: 0;
-}
-
-@keyframes il-draw {
-  to {
-    stroke-dashoffset: 0;
+@media (max-width: 639px) {
+  .il-hud-center {
+    display: none;
   }
 }
 
-@keyframes il-flow {
-  0% {
-    stroke-dashoffset: 0;
-    opacity: 0;
-  }
-  12%,
-  88% {
-    opacity: 1;
-  }
-  100% {
-    stroke-dashoffset: -1;
-    opacity: 0;
-  }
+.il-diamonds {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  opacity: 0.8;
 }
 
-/* Light from the core spilling over the slab */
-.il-pool {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  mix-blend-mode: screen;
-  background: radial-gradient(
-    circle at 50% 50%,
-    rgba(109, 152, 240, 0.4),
-    rgba(50, 94, 186, 0.14) 28%,
-    transparent 56%
-  );
+.il-accent {
+  color: var(--il-accent);
 }
 
-.il:not([data-phase='loading']) .il-pool {
-  animation: il-fade-in 1000ms ease-out 900ms forwards;
+.il-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
 }
 
-/* Components on the slab */
-.il-chip {
-  opacity: 0;
+.il-rise {
+  display: inline-block;
+  animation: il-rise 580ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
 }
 
-.il-chip .il-face--top {
-  background:
-    repeating-linear-gradient(
-      90deg,
-      transparent 0 calc(var(--u) * 1.3),
-      rgba(242, 242, 237, 0.05) calc(var(--u) * 1.3) calc(var(--u) * 1.45)
-    ),
-    linear-gradient(160deg, #1e242e, #11151b);
+.il-rise--d1 {
+  animation-delay: 220ms;
 }
 
-.il:not([data-phase='loading']) .il-chip {
-  animation: il-rise 800ms cubic-bezier(0.22, 1, 0.36, 1) calc(200ms + var(--i) * 55ms) forwards;
-}
-
-.il:not([data-phase='loading']) .il-chip .il-face--top {
-  animation: il-edge-on 800ms ease-out calc(900ms + var(--i) * 70ms) forwards;
+.il-rise--d2 {
+  animation-delay: 300ms;
 }
 
 @keyframes il-rise {
   from {
+    transform: translate3d(0, 110%, 0);
     opacity: 0;
-    transform: translateZ(calc((var(--z) - 5) * var(--u)));
   }
   to {
+    transform: translate3d(0, 0, 0);
     opacity: 1;
-    transform: translateZ(calc(var(--z) * var(--u)));
   }
 }
 
-@keyframes il-edge-on {
-  to {
-    border-color: rgba(109, 152, 240, 0.45);
-  }
+/* Animated Cobalt strikethrough on TRUST / CONFIAR */
+.il-strike {
+  position: relative;
+  display: inline-block;
+  color: var(--il-muted);
 }
 
-/* Core: 3×3 cells that power on in a ring, centre last */
-.il-core .il-face--top {
-  background: #080b10;
-  border-color: rgba(109, 152, 240, 0.5);
-}
-
-.il-core .il-face--south {
-  background: #162649;
-}
-
-.il-core .il-face--east {
-  background: #0d1731;
-}
-
-.il-core .il-face--west {
-  background: #111d3c;
-}
-
-.il-cells {
+.il-strike::after {
+  content: '';
   position: absolute;
-  inset: calc(var(--u) * 3);
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: calc(var(--u) * 1.6);
+  left: -3%;
+  right: -3%;
+  top: 52%;
+  height: 2px;
+  background: var(--il-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: il-strike-draw 520ms cubic-bezier(0.83, 0, 0.17, 1) 720ms forwards;
 }
 
-.il-cell {
-  background: #10151c;
-  border: 1px solid rgba(109, 152, 240, 0.3);
-}
-
-.il:not([data-phase='loading']) .il-cell {
-  animation: il-cell-on 600ms ease-out calc(600ms + var(--n) * 80ms) forwards;
-}
-
-@keyframes il-cell-on {
+@keyframes il-strike-draw {
   to {
-    background: linear-gradient(145deg, var(--il-cobalt-hi), var(--il-cobalt));
-    border-color: #9dbcf6;
-    box-shadow:
-      0 0 calc(var(--u) * 3) rgba(109, 152, 240, 0.75),
-      inset 0 0 calc(var(--u) * 2) rgba(220, 231, 255, 0.45);
+    transform: scaleX(1);
   }
 }
 
-.il:not([data-phase='loading']) .il-cell--centre {
-  animation-name: il-cell-centre;
+/* Center frosted letter tile (M · E · D · I · N · A) + percentage */
+.il-center {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 0.9rem;
 }
 
-@keyframes il-cell-centre {
-  to {
-    background: var(--il-ice);
-    border-color: #fff;
-    box-shadow:
-      0 0 calc(var(--u) * 6) rgba(220, 231, 255, 0.95),
-      0 0 calc(var(--u) * 14) rgba(109, 152, 240, 0.8);
-  }
+.il-cube {
+  position: relative;
+  width: clamp(68px, 11vmin, 86px);
+  height: clamp(68px, 11vmin, 86px);
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid rgba(242, 242, 237, 0.24);
+  background: rgba(12, 14, 17, 0.42);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
-/* ---------- 3. Exit: the flash that opens as the camera dives into the core ---------- */
-.il-flash {
+.il-cube-letter {
   position: absolute;
   inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(2rem, 5.2vmin, 2.85rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--il-ink);
+  transform: translate3d(0, 105%, 0);
   opacity: 0;
-  pointer-events: none;
-  will-change: opacity, transform;
-  background: radial-gradient(
-    circle at 50% 50%,
-    rgba(255, 255, 255, 0.95) 0,
-    rgba(220, 231, 255, 0.8) 6%,
-    rgba(109, 152, 240, 0.45) 22%,
-    rgba(50, 94, 186, 0.15) 40%,
-    transparent 62%
-  );
+  animation: il-letter-cycle 660ms cubic-bezier(0.83, 0, 0.17, 1) calc(var(--idx) * 410ms + 120ms) both;
 }
 
-/* ---------- Exit choreography ----------
-   One clock (--il-exit, set from IntroLoader's EXIT_MS). In order:
-     0–50%   camera dives into the core, the bloom grows
-     44–54%  the die disappears behind the bloom
-     42–64%  ALL the blue light (bloom + haze) resolves to nothing, while the backdrop is still opaque
-     56–100% only then does the dark backdrop lift, so the page never sits under a blue wash
-   These rules must stay below the reveal rules above: same specificity, last one wins. */
-.il[data-phase='exit'] .il-scene {
-  animation: il-scene-out var(--il-exit, 1100ms) linear forwards;
+.il-cube-letter:last-child {
+  animation: il-letter-hold 520ms cubic-bezier(0.83, 0, 0.17, 1) calc(var(--idx) * 410ms + 120ms) both;
 }
 
-.il[data-phase='exit'] .il-flash {
-  animation: il-flash var(--il-exit, 1100ms) linear forwards;
-}
-
-.il[data-phase='exit'] .il-haze {
-  animation: il-haze-out var(--il-exit, 1100ms) linear forwards;
-}
-
-.il[data-phase='exit'] .il-void {
-  animation: il-void-out var(--il-exit, 1100ms) linear forwards;
-}
-
-@keyframes il-scene-out {
-  0%,
-  44% {
-    opacity: 1;
-  }
-  54%,
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes il-flash {
+@keyframes il-letter-cycle {
   0% {
+    transform: translate3d(0, 105%, 0);
     opacity: 0;
-    transform: scale(0.35);
-    animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
   }
-  42% {
+  26% {
+    transform: translate3d(0, 0, 0);
     opacity: 1;
-    transform: scale(0.95);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
   }
-  64%,
-  100% {
-    opacity: 0;
-    transform: scale(1.4);
-  }
-}
-
-@keyframes il-haze-out {
-  0%,
-  38% {
+  72% {
+    transform: translate3d(0, 0, 0);
     opacity: 1;
-    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
   }
-  62%,
   100% {
+    transform: translate3d(0, -105%, 0);
     opacity: 0;
   }
 }
 
-@keyframes il-void-out {
-  0%,
-  56% {
-    opacity: 1;
-    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+@keyframes il-letter-hold {
+  0% {
+    transform: translate3d(0, 105%, 0);
+    opacity: 0;
   }
   100% {
-    opacity: 0;
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
   }
 }
 
-/* Controlled hand-off: IntroLoader adds html.il-release just as the backdrop starts to lift, so the hero
-   settles into place while the page is revealed (the 14px jump is hidden under the still-opaque backdrop). */
+.il-perc-wrap {
+  overflow: hidden;
+}
+
+.il-perc {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  font-variant-numeric: tabular-nums;
+  color: var(--il-ink);
+  animation: il-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+/* Controlled hand-off: IntroLoader adds html.il-release as the curtain lifts */
 @media (prefers-reduced-motion: no-preference) {
   html.il-release .hero-settle {
-    animation: hero-settle 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: hero-settle 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   html.il-release .hero-settle--late {
-    animation-duration: 860ms;
-    animation-delay: 90ms;
+    animation-duration: 820ms;
+    animation-delay: 80ms;
   }
 }
 

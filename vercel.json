@@ -55,7 +55,7 @@
       ]
     },
     {
-      "source": "/(assets|fonts|images|papers/thumbs)/(.*)",
+      "source": "/(assets|fonts|images|media|papers/thumbs)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
