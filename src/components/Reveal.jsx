@@ -14,55 +14,29 @@ export default function Reveal({ children, delay = 0, y = 12, className = '' }) 
     const el = ref.current;
     if (!el) return undefined;
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      typeof IntersectionObserver === 'undefined'
+    ) {
       setVisible(true);
       return undefined;
     }
 
-    const revealIfReached = () => {
-      if (el.getBoundingClientRect().top <= window.innerHeight + 120) {
-        setVisible(true);
-        return true;
-      }
-      return false;
-    };
-
-    if (revealIfReached()) return undefined;
-
-    let rafId = 0;
-    const onScroll = () => {
-      if (rafId) return;
-      rafId = window.requestAnimationFrame(() => {
-        rafId = 0;
-        if (revealIfReached()) {
-          window.removeEventListener('scroll', onScroll);
-          if (observer) observer.disconnect();
+    // IntersectionObserver fires once on observe() with the initial state, so elements
+    // already above the viewport (anchor jumps, fast flicks) are revealed without a
+    // per-frame scroll listener and forced layout reads on every scroll tick.
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight + 120) {
+          setVisible(true);
+          observer.disconnect();
         }
-      });
-    };
+      },
+      { rootMargin: '120px 0px 120px 0px' }
+    );
 
-    const observer =
-      typeof IntersectionObserver !== 'undefined'
-        ? new IntersectionObserver(
-            ([entry]) => {
-              if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight + 120) {
-                setVisible(true);
-                observer.disconnect();
-                window.removeEventListener('scroll', onScroll);
-              }
-            },
-            { rootMargin: '120px 0px 120px 0px' }
-          )
-        : null;
-
-    if (observer) observer.observe(el);
-    window.addEventListener('scroll', onScroll, { passive: true });
-
-    return () => {
-      if (observer) observer.disconnect();
-      window.removeEventListener('scroll', onScroll);
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   return (

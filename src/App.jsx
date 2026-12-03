@@ -35,11 +35,17 @@ import {
 } from './lib/consent';
 import { initSectionScroll } from './lib/sectionScroll';
 
-export default function App() {
+// /es/ is the Spanish entry (static page generated at build). The path wins over the stored preference.
+const langFromPath = () =>
+  typeof window !== 'undefined' && /^\/es\/?$/.test(window.location.pathname) ? 'es' : null;
+
+const heroEnter = { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 } };
+
+export default function App({ skipIntro = false }) {
   const [consent, setConsent] = useState(() => getStoredConsent());
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [blueprintOpen, setBlueprintOpen] = useState(false);
-  const [lang, setLangState] = useState(() => getPreferenceCookie('lang') || 'en');
+  const [lang, setLangState] = useState(() => langFromPath() || getPreferenceCookie('lang') || 'en');
   const [theme, setThemeState] = useState(() => getPreferenceCookie('theme') || 'dark');
 
   const copy = CONTENT[lang];
@@ -76,6 +82,11 @@ export default function App() {
 
   const setLang = (nextLang) => {
     setLangState(nextLang);
+    // Keep the URL in step with the language so /es/ and / stay the indexable entries.
+    const target = nextLang === 'es' ? '/es/' : '/';
+    if (window.location.pathname !== target) {
+      window.history.replaceState(window.history.state, '', `${target}${window.location.search}${window.location.hash}`);
+    }
     if (consent?.preferences) setPreferenceCookie('lang', nextLang);
   };
 
@@ -123,8 +134,7 @@ export default function App() {
               >
                 <div className="section-shell grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
               <m.div
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
+                {...(skipIntro ? { initial: false, animate: { opacity: 1, y: 0 } } : heroEnter)}
                 transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                 className="min-w-0 lg:col-span-7"
               >
@@ -194,8 +204,9 @@ export default function App() {
 
               <m.div
                 style={{ y: portraitY }}
-                initial={{ opacity: 0, scale: 0.985 }}
-                animate={{ opacity: 1, scale: 1 }}
+                {...(skipIntro
+                  ? { initial: false, animate: { opacity: 1, scale: 1 } }
+                  : { initial: { opacity: 0, scale: 0.985 }, animate: { opacity: 1, scale: 1 } })}
                 transition={{ duration: 0.7, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
                 className="min-w-0 lg:col-span-5"
               >
@@ -780,12 +791,18 @@ export default function App() {
                   </div>
                 </div>
                 <div className="p-2">
-                  <img
-                    src="/images/codeguardian-architecture.png"
-                    alt={copy.codeguardian.blueprintTitle}
-                    decoding="async"
-                    className="block h-auto w-full"
-                  />
+                  <picture>
+                    <source srcSet="/images/codeguardian-architecture.webp" type="image/webp" />
+                    <img
+                      src="/images/codeguardian-architecture.png"
+                      alt={copy.codeguardian.blueprintTitle}
+                      width="3200"
+                      height="2120"
+                      loading="lazy"
+                      decoding="async"
+                      className="block h-auto w-full"
+                    />
+                  </picture>
                 </div>
               </div>
             </m.div>

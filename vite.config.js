@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import staticPages from './scripts/static-pages.mjs';
 
 const cspDev = [
   "default-src 'self'",
@@ -38,7 +39,7 @@ const securityHeaders = {
 };
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), staticPages()],
   server: {
     headers: {
       'Content-Security-Policy': cspDev,

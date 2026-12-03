@@ -54,6 +54,8 @@ function animateScrollTo(targetY, onDone) {
 export function initSectionScroll({ disabled = false } = {}) {
   if (disabled || typeof window === 'undefined') return () => {};
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
+  // Touch-first devices keep native momentum scrolling; wheel/keyboard stepping is for mouse and trackpad users.
+  if (window.matchMedia('(pointer: coarse)').matches) return () => {};
 
   let lockedUntil = 0;
 
@@ -97,13 +99,18 @@ export function initSectionScroll({ disabled = false } = {}) {
   };
 
   const onWheel = (event) => {
-    if (event.ctrlKey || Math.abs(event.deltaY) < 10) return;
+    if (event.ctrlKey || event.defaultPrevented || Math.abs(event.deltaY) < 10) return;
+    // Leave native scrolling alone inside code blocks and dialogs.
+    if (event.target?.closest?.('pre, [role="dialog"]')) return;
     stepDirection(event.deltaY > 0 ? 1 : -1, event);
   };
 
   const onKeyDown = (event) => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
     const tag = event.target?.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'CANVAS') return;
+    // Keep keys that belong to focused controls (links, buttons, form fields, canvas) native.
+    if (['INPUT', 'TEXTAREA', 'SELECT', 'CANVAS', 'A', 'BUTTON', 'SUMMARY'].includes(tag)) return;
+    if (event.target?.isContentEditable) return;
     if (event.key === 'PageDown' || event.key === 'ArrowDown') {
       stepDirection(1, event);
     } else if (event.key === 'PageUp' || event.key === 'ArrowUp') {

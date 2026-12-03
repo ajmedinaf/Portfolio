@@ -35,8 +35,14 @@ export default function InterpretabilityCanvas({ copy, theme }) {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = canvas.clientWidth || 640;
       const h = canvas.clientHeight || 260;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
+      // Reassigning width/height reallocates the backing store, so only do it when the size changes
+      // (hovering or using arrow keys re-runs this effect on every cell change).
+      const pxW = Math.round(w * dpr);
+      const pxH = Math.round(h * dpr);
+      if (canvas.width !== pxW || canvas.height !== pxH) {
+        canvas.width = pxW;
+        canvas.height = pxH;
+      }
       ctx.save();
       ctx.scale(dpr, dpr);
 

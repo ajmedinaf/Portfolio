@@ -25,3 +25,5 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - name: Lighthouse CI (performance, a11y, SEO budgets)
+        run: npx --yes @lhci/cli@0.15.1 autorun --config=lighthouserc.json
