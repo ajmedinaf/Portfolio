@@ -79,9 +79,8 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
         <a
           href="#top"
           className="inline-flex min-h-[44px] items-center gap-2.5 whitespace-nowrap text-sm font-semibold tracking-tight text-[var(--ink)]"
-          aria-label="Alejandro Medina"
         >
-          <span className="hidden h-7 w-7 items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--surface)] font-mono text-xs font-bold text-[var(--ink)] sm:inline-flex">
+          <span aria-hidden="true" className="hidden h-7 w-7 items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--surface)] font-mono text-xs font-bold text-[var(--ink)] sm:inline-flex">
             AM
           </span>
           <span>Alejandro Medina</span>

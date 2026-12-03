@@ -43,13 +43,11 @@ export function initScrollRestoration() {
   };
 
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('pagehide', save);
   window.addEventListener('popstate', restoreFromState);
 
   return () => {
     window.clearTimeout(timer);
     window.removeEventListener('scroll', onScroll);
-    window.removeEventListener('pagehide', save);
     window.removeEventListener('popstate', restoreFromState);
     window.history.scrollRestoration = 'auto';
   };

@@ -130,7 +130,7 @@ export function heroShell(copy) {
                 <div class="min-w-0 lg:col-span-5">
                   <div class="mx-auto max-w-[380px] overflow-hidden rounded-md border border-[var(--border)] bg-[var(--surface)] lg:ml-auto lg:mr-0 xl:max-w-[430px]">
                     <picture>
-                      <source srcSet="/images/portrait.webp" type="image/webp" />
+                      <source srcset="/images/portrait-430.webp 430w, /images/portrait.webp 768w" sizes="(min-width: 1024px) 430px, 100vw" type="image/webp" />
                       <img src="/images/portrait.jpg" alt="${esc(h.portraitAlt)}" width="430" height="468" loading="eager" decoding="async" fetchpriority="high" class="block aspect-[4/4.35] w-full object-cover object-[center_22%] dark:brightness-[0.86] dark:contrast-[1.06]" />
                     </picture>
                   </div>

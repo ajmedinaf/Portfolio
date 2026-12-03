@@ -194,7 +194,7 @@ export default function App({ skipIntro = false }) {
               >
                 <div className="mx-auto max-w-[380px] overflow-hidden rounded-md border border-[var(--border)] bg-[var(--surface)] lg:ml-auto lg:mr-0 xl:max-w-[430px]">
                   <picture>
-                    <source srcSet="/images/portrait.webp" type="image/webp" />
+                    <source srcSet="/images/portrait-430.webp 430w, /images/portrait.webp 768w" sizes="(min-width: 1024px) 430px, 100vw" type="image/webp" />
                     <img
                       src="/images/portrait.jpg"
                       alt={copy.hero.portraitAlt}
