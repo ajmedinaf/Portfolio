@@ -1,6 +1,7 @@
 import { ArrowUpRight } from '@phosphor-icons/react';
 import { PUBLICATIONS } from '../data/papers';
 import Reveal from './Reveal';
+import StickySection from './StickySection';
 
 export default function PapersSection({ copy, lang }) {
   // Group publications by year in descending order while preserving entry order
@@ -15,10 +16,12 @@ export default function PapersSection({ copy, lang }) {
   }, []);
 
   return (
-    <section
+    <StickySection
       id="writing"
+      zIndex={16}
+      surface="surface"
       aria-labelledby="writing-heading"
-      className="section-band scroll-mt-16 border-b border-[var(--border)] bg-[var(--surface)]"
+      className="section-band"
     >
       <div className="section-shell">
         <Reveal className="max-w-2xl">
@@ -125,6 +128,6 @@ export default function PapersSection({ copy, lang }) {
           ))}
         </div>
       </div>
-    </section>
+    </StickySection>
   );
 }

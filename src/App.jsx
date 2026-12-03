@@ -22,6 +22,7 @@ import InterpretabilityCanvas from './components/InterpretabilityCanvas';
 import PapersSection from './components/PapersSection';
 import PrivacyModal from './components/PrivacyModal';
 import Reveal from './components/Reveal';
+import StickySection from './components/StickySection';
 import { CONTENT, LINKS } from './data/content';
 import {
   getPreferenceCookie,
@@ -104,13 +105,14 @@ export default function App() {
 
         <main id="main-content">
           {/* ================= OPENING FOLD: HERO + SELECTED ACHIEVEMENTS ================= */}
-          <div className="flex min-h-[calc(100dvh-4rem)] flex-col">
-            {/* ================= LAYER 1: HERO ================= */}
-            <section
-              ref={heroRef}
-              className="flex flex-1 items-center py-8 sm:py-12 lg:py-14"
-            >
-              <div className="section-shell grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
+          <StickySection zIndex={10} surface="bg" className="!border-b-0">
+            <div className="flex min-h-[calc(100dvh-4rem)] flex-col">
+              {/* ================= LAYER 1: HERO ================= */}
+              <div
+                ref={heroRef}
+                className="flex flex-1 items-center py-8 sm:py-12 lg:py-14"
+              >
+                <div className="section-shell grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
               <motion.div
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -200,10 +202,10 @@ export default function App() {
                 </div>
               </motion.div>
             </div>
-          </section>
+            </div>
 
             {/* ================= LAYER 2: SELECTED ACHIEVEMENTS ================= */}
-            <section
+            <div
               aria-labelledby="achievements-heading"
               className="shrink-0 border-y border-[var(--border)] bg-[var(--surface)] py-7 sm:py-9"
             >
@@ -247,14 +249,12 @@ export default function App() {
                   ))}
                 </div>
               </div>
-            </section>
+            </div>
           </div>
+          </StickySection>
 
           {/* ================= LAYER 3: SELECTED ENGINEERING & RESEARCH ================= */}
-          <section
-            id="work"
-            className="section-band scroll-mt-16 border-b border-[var(--border)]"
-          >
+          <StickySection id="work" zIndex={11} surface="bg" className="section-band">
             <div className="section-shell">
               <Reveal className="max-w-2xl">
                 <h2 className="text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
@@ -304,13 +304,10 @@ export default function App() {
                 ))}
               </div>
             </div>
-          </section>
+          </StickySection>
 
           {/* ================= CODEGUARDIAN CASE STUDY ================= */}
-          <section
-            id="codeguardian"
-            className="section-band scroll-mt-16 border-b border-[var(--border)] bg-[var(--surface)]"
-          >
+          <StickySection id="codeguardian" zIndex={12} surface="surface" className="section-band">
             <div className="section-shell">
               <Reveal className="flex flex-wrap items-end justify-between gap-6">
                 <div className="max-w-2xl">
@@ -450,13 +447,10 @@ export default function App() {
                 </div>
               </Reveal>
             </div>
-          </section>
+          </StickySection>
 
           {/* ================= BIPRISM RESEARCH ================= */}
-          <section
-            id="biprism"
-            className="section-band scroll-mt-16 border-b border-[var(--border)]"
-          >
+          <StickySection id="biprism" zIndex={13} surface="bg" className="section-band">
             <div className="section-shell">
               <Reveal className="flex flex-wrap items-end justify-between gap-6">
                 <div className="max-w-2xl">
@@ -536,13 +530,10 @@ export default function App() {
                 </Reveal>
               </div>
             </div>
-          </section>
+          </StickySection>
 
           {/* ================= EXPERIENCE & EDUCATION ================= */}
-          <section
-            id="experience"
-            className="section-band scroll-mt-16 border-b border-[var(--border)] bg-[var(--surface)]"
-          >
+          <StickySection id="experience" zIndex={14} surface="surface" className="section-band">
             <div className="section-shell">
               <Reveal>
                 <h2 className="text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
@@ -608,13 +599,10 @@ export default function App() {
                 </div>
               </div>
             </div>
-          </section>
+          </StickySection>
 
           {/* ================= TECHNICAL CAPABILITIES ================= */}
-          <section
-            id="capabilities"
-            className="section-band scroll-mt-16 border-b border-[var(--border)]"
-          >
+          <StickySection id="capabilities" zIndex={15} surface="bg" className="section-band">
             <div className="section-shell">
               <Reveal className="max-w-2xl">
                 <h2 className="text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
@@ -642,13 +630,19 @@ export default function App() {
                 ))}
               </div>
             </div>
-          </section>
+          </StickySection>
 
           {/* ================= TECHNICAL REPORTS & PAPERS ================= */}
           <PapersSection copy={copy} lang={lang} />
 
           {/* ================= CONTACT ================= */}
-          <section id="contact" className="section-band scroll-mt-16">
+          <StickySection
+            id="contact"
+            zIndex={17}
+            surface="bg"
+            isLast
+            className="section-band !border-b-0"
+          >
             <div className="section-shell grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
               <Reveal className="lg:col-span-7">
                 <p className="text-sm font-medium text-[var(--accent)]">{copy.contact.heading}</p>
@@ -692,11 +686,11 @@ export default function App() {
                 </a>
               </Reveal>
             </div>
-          </section>
+          </StickySection>
         </main>
 
         {/* ================= FOOTER ================= */}
-        <footer className="border-t border-[var(--border)] py-8 text-xs text-[var(--ink-secondary)]">
+        <footer className="relative z-20 border-t border-[var(--border)] bg-[var(--bg)] py-8 text-xs text-[var(--ink-secondary)]">
           <div className="section-shell flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span>{copy.footer.copyright}</span>
