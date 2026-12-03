@@ -17,32 +17,32 @@ const MAX_WAIT_MS = 7000; // never hold the visitor longer than this for slow as
 const EXIT_MS = 1500;
 const RELEASE_AT = 450; // ms into the exit when the content starts to gather
 
-// Orbits are drawn in a box that matches the screen's orientation and scaled with "slice", so on a phone the
-// whole trip stays on screen instead of being cropped away.
-const ORBITS = {
-  wide: {
-    box: '0 0 1600 900',
-    main: 'M -80 780 C 340 420, 900 160, 1480 128',
-    faint: [
-      'M -80 700 C 360 360, 960 100, 1700 70',
-      'M -80 860 C 320 520, 920 230, 1700 190',
-      'M -80 520 C 420 330, 1000 230, 1700 290',
-      'M -80 920 C 360 760, 980 620, 1700 560',
-    ],
-  },
-  tall: {
-    box: '0 0 900 1600',
-    main: 'M -60 1380 C 100 960, 370 610, 750 360',
-    faint: [
-      'M -60 1250 C 120 860, 440 470, 960 230',
-      'M -60 1500 C 120 1080, 420 700, 960 440',
-      'M -60 1000 C 160 800, 520 700, 960 620',
-    ],
-  },
+// The orbit is built from the real viewport size (pixels), so it always crosses the whole screen from the left
+// edge to the right edge, whatever the device or orientation.
+const buildOrbit = () => {
+  const W = typeof window !== 'undefined' ? window.innerWidth : 1280;
+  const H = typeof window !== 'undefined' ? window.innerHeight : 800;
+  const tall = W < H;
+  const x = (f) => (f * W).toFixed(1);
+  const y = (f) => (f * H).toFixed(1);
+  const curve = (p0, c1, c2, p1) => `M ${x(p0[0])} ${y(p0[1])} C ${x(c1[0])} ${y(c1[1])}, ${x(c2[0])} ${y(c2[1])}, ${x(p1[0])} ${y(p1[1])}`;
+  const main = tall
+    ? curve([-0.08, 0.86], [0.1, 0.62], [0.5, 0.42], [1.08, 0.27])
+    : curve([-0.08, 0.88], [0.22, 0.5], [0.62, 0.16], [1.08, 0.14]);
+  const faint = tall
+    ? [
+        curve([-0.08, 0.78], [0.15, 0.55], [0.55, 0.32], [1.08, 0.16]),
+        curve([-0.08, 0.95], [0.12, 0.7], [0.5, 0.5], [1.08, 0.38]),
+        curve([-0.08, 0.62], [0.25, 0.5], [0.6, 0.45], [1.08, 0.5]),
+      ]
+    : [
+        curve([-0.08, 0.8], [0.2, 0.44], [0.62, 0.1], [1.08, 0.08]),
+        curve([-0.08, 0.96], [0.24, 0.58], [0.64, 0.24], [1.08, 0.22]),
+        curve([-0.08, 0.6], [0.28, 0.38], [0.66, 0.28], [1.08, 0.34]),
+        curve([-0.08, 1.02], [0.26, 0.82], [0.66, 0.68], [1.08, 0.62]),
+      ];
+  return { W, H, box: `0 0 ${W} ${H}`, main, faint, satScale: Math.max(0.55, Math.min(1.2, Math.min(W, H) / 740)) };
 };
-// The satellite flies from just inside the left edge to the very end of its orbit, which is inside the right edge.
-const FLY_FROM = 0.1;
-const FLY_TO = 1;
 
 // Grid line positions (% of the screen).
 const H_LINES = [16, 50, 84];
@@ -62,7 +62,7 @@ export default function IntroLoader() {
   const trailRef = useRef(null);
   const satRef = useRef(null);
 
-  const [orbit] = useState(() => (typeof window !== 'undefined' && window.innerWidth < window.innerHeight ? ORBITS.tall : ORBITS.wide));
+  const [orbit] = useState(buildOrbit);
   const finished = phase === 'done';
 
   // Release the static boot cover (index.html) once React owns the screen.
@@ -93,6 +93,19 @@ export default function IntroLoader() {
     const trail = trailRef.current;
     const arcLen = arc ? arc.getTotalLength() : 0;
     if (trail) trail.style.strokeDasharray = `${arcLen} ${arcLen}`;
+    // The trip runs exactly from the screen's left edge (x = 0) to its right edge (x = width).
+    const crossing = (targetX) => {
+      let lo = 0;
+      let hi = arcLen;
+      for (let i = 0; i < 24; i += 1) {
+        const mid = (lo + hi) / 2;
+        if ((arc ? arc.getPointAtLength(mid).x : 0) < targetX) lo = mid;
+        else hi = mid;
+      }
+      return lo;
+    };
+    const flyFrom = arc ? crossing(0) : 0;
+    const flyTo = arc ? crossing(orbit.W) : arcLen;
 
     const paint = () => {
       const int = Math.round(shown);
@@ -103,14 +116,14 @@ export default function IntroLoader() {
       const f = Math.min(1, shown / 100);
       if (fillLeftRef.current) fillLeftRef.current.style.transform = `scaleX(${f})`;
       if (fillRightRef.current) fillRightRef.current.style.transform = `scaleX(${f})`;
-      // The satellite flies the middle of the orbit so it is on screen from the first to the last frame.
-      const at = (FLY_FROM + Math.max(0, Math.min(1, f)) * (FLY_TO - FLY_FROM)) * arcLen;
+      // The satellite crosses the screen from edge to edge.
+      const at = flyFrom + Math.max(0, Math.min(1, f)) * (flyTo - flyFrom);
       if (trail) trail.style.strokeDashoffset = `${arcLen - at}`;
       if (arc && satRef.current) {
         const p = arc.getPointAtLength(at);
         const q = arc.getPointAtLength(Math.min(arcLen, at + 2));
         const ang = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI;
-        satRef.current.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(1.35)`);
+        satRef.current.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${orbit.satScale})`);
       }
     };
 
@@ -211,7 +224,7 @@ export default function IntroLoader() {
       document.body.style.overflow = prevOverflow;
       unlockScroll();
     };
-  }, [finished]);
+  }, [finished, orbit.W, orbit.satScale]);
 
   if (finished) return null;
 
@@ -219,7 +232,7 @@ export default function IntroLoader() {
     <div className="il" data-phase={phase} aria-hidden="true">
       <div className="il-glow" />
 
-      <svg className="il-orbit" viewBox={orbit.box} preserveAspectRatio="xMidYMid meet" fill="none">
+      <svg className="il-orbit" viewBox={orbit.box} preserveAspectRatio="none" fill="none">
         {orbit.faint.map((d) => (
           <path key={d} d={d} className="il-arc il-arc--faint" />
         ))}
