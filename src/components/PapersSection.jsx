@@ -47,7 +47,7 @@ export default function PapersSection({ copy, lang }) {
                   const localized = pub[lang] || pub.en;
                   return (
                     <Reveal key={pub.id} delay={idx * 0.06} y={14}>
-                      <article className="grid grid-cols-1 gap-6 py-8 sm:grid-cols-[1fr_132px] sm:items-start sm:gap-8">
+                      <article className="grid grid-cols-[1fr_84px] items-start gap-4 py-8 sm:grid-cols-[1fr_132px] sm:gap-8">
                       <div className="min-w-0">
                         <p className="text-xs font-medium text-[var(--ink-secondary)]">
                           <span>{localized.date}</span>
@@ -105,7 +105,7 @@ export default function PapersSection({ copy, lang }) {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`${localized.pdfLabel}: ${localized.title}`}
-                        className="group block w-[124px] shrink-0 overflow-hidden rounded-[3px] border border-[var(--border-strong)] bg-white transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:w-[132px]"
+                        className="group block w-[84px] shrink-0 overflow-hidden rounded-[3px] border border-[var(--border-strong)] bg-white transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:w-[132px]"
                       >
                         <img
                           src={pub.thumbSrc}

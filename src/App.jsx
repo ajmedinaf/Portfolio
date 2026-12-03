@@ -103,12 +103,14 @@ export default function App() {
         <Navbar copy={copy} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} />
 
         <main id="main-content">
-          {/* ================= LAYER 1: HERO ================= */}
-          <section
-            ref={heroRef}
-            className="border-b border-[var(--border)] py-12 sm:py-16 lg:py-20"
-          >
-            <div className="section-shell grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
+          {/* ================= OPENING FOLD: HERO + SELECTED ACHIEVEMENTS ================= */}
+          <div className="flex min-h-[calc(100dvh-4rem)] flex-col">
+            {/* ================= LAYER 1: HERO ================= */}
+            <section
+              ref={heroRef}
+              className="flex flex-1 items-center py-8 sm:py-12 lg:py-14"
+            >
+              <div className="section-shell grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
               <motion.div
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -200,52 +202,53 @@ export default function App() {
             </div>
           </section>
 
-          {/* ================= LAYER 2: SELECTED ACHIEVEMENTS ================= */}
-          <section
-            aria-labelledby="achievements-heading"
-            className="border-b border-[var(--border)] bg-[var(--surface)] py-10 sm:py-12"
-          >
-            <div className="section-shell">
-              <Reveal>
-                <h2
-                  id="achievements-heading"
-                  className="text-sm font-semibold text-[var(--accent)]"
-                >
-                  {copy.achievements.heading}
-                </h2>
-              </Reveal>
-
-              <div className="mt-8 grid grid-cols-1 divide-y divide-[var(--border)] md:grid-cols-3 md:divide-x md:divide-y-0">
-                {copy.achievements.items.map((item, idx) => (
-                  <Reveal
-                    key={idx}
-                    delay={idx * 0.08}
-                    y={16}
-                    className="py-5 first:pt-0 last:pb-0 md:px-6 md:py-0 first:md:pl-0 last:md:pr-0"
+            {/* ================= LAYER 2: SELECTED ACHIEVEMENTS ================= */}
+            <section
+              aria-labelledby="achievements-heading"
+              className="shrink-0 border-y border-[var(--border)] bg-[var(--surface)] py-7 sm:py-9"
+            >
+              <div className="section-shell">
+                <Reveal>
+                  <h2
+                    id="achievements-heading"
+                    className="text-sm font-semibold text-[var(--accent)]"
                   >
-                    <h3 className="text-base font-semibold text-[var(--ink)]">{item.title}</h3>
-                    <div className="mt-1 text-xs font-medium text-[var(--accent)]">
-                      {item.subtitle}
-                    </div>
-                    <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                      {item.detail}
-                    </p>
-                    {item.href && (
-                      <a
-                        href={item.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-2 inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-[var(--ink)] underline-offset-4 hover:text-[var(--accent)] hover:underline"
-                      >
-                        {item.linkLabel}
-                        <ArrowUpRight size={13} />
-                      </a>
-                    )}
-                  </Reveal>
-                ))}
+                    {copy.achievements.heading}
+                  </h2>
+                </Reveal>
+
+                <div className="mt-5 grid grid-cols-1 divide-y divide-[var(--border)] md:grid-cols-3 md:divide-x md:divide-y-0">
+                  {copy.achievements.items.map((item, idx) => (
+                    <Reveal
+                      key={idx}
+                      delay={idx * 0.08}
+                      y={14}
+                      className="py-4 first:pt-0 last:pb-0 md:px-6 md:py-0 first:md:pl-0 last:md:pr-0"
+                    >
+                      <h3 className="text-base font-semibold text-[var(--ink)]">{item.title}</h3>
+                      <div className="mt-1 text-xs font-medium text-[var(--accent)]">
+                        {item.subtitle}
+                      </div>
+                      <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                        {item.detail}
+                      </p>
+                      {item.href && (
+                        <a
+                          href={item.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-1 inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-[var(--ink)] underline-offset-4 hover:text-[var(--accent)] hover:underline"
+                        >
+                          {item.linkLabel}
+                          <ArrowUpRight size={13} />
+                        </a>
+                      )}
+                    </Reveal>
+                  ))}
+                </div>
               </div>
-            </div>
-          </section>
+            </section>
+          </div>
 
           {/* ================= LAYER 3: SELECTED ENGINEERING & RESEARCH ================= */}
           <section
@@ -555,7 +558,7 @@ export default function App() {
                   <div className="divide-y divide-[var(--border)]">
                     {copy.experience.roles.map((item, idx) => (
                       <Reveal key={idx} delay={idx * 0.08} y={14} className="py-6">
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
                           <h4 className="text-base font-semibold text-[var(--ink)]">{item.role}</h4>
                           <span className="font-mono text-xs text-[var(--ink-secondary)] tabular-nums">
                             {item.period}
@@ -587,7 +590,7 @@ export default function App() {
                   <div className="divide-y divide-[var(--border)]">
                     {copy.experience.education.map((item, idx) => (
                       <Reveal key={idx} delay={idx * 0.08} y={14} className="py-6">
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
                           <h4 className="text-base font-semibold text-[var(--ink)]">
                             {item.degree}
                           </h4>
@@ -646,8 +649,8 @@ export default function App() {
 
           {/* ================= CONTACT ================= */}
           <section id="contact" className="section-band scroll-mt-16">
-            <div className="section-shell">
-              <Reveal>
+            <div className="section-shell grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+              <Reveal className="lg:col-span-7">
                 <p className="text-sm font-medium text-[var(--accent)]">{copy.contact.heading}</p>
                 <h2 className="mt-2 max-w-2xl text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
                   {copy.contact.lead}
@@ -657,7 +660,11 @@ export default function App() {
                 </p>
               </Reveal>
 
-              <Reveal delay={0.09} y={14} className="mt-8 flex flex-wrap items-center gap-3">
+              <Reveal
+                delay={0.09}
+                y={14}
+                className="flex flex-wrap items-center gap-3 lg:col-span-5 lg:justify-end"
+              >
                 <a
                   href={LINKS.email}
                   className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full bg-[var(--ink)] px-5 text-sm font-semibold text-[var(--bg)] transition-opacity hover:opacity-90"
