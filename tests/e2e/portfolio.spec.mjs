@@ -36,14 +36,14 @@ test.describe('scroll behaviour', () => {
     expect(top).toBeLessThan(140);
   });
 
-  test('reload restores the reading position', async ({ page }) => {
+  test('reload replays the intro and starts again from the top', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await open(page, '/');
     await page.evaluate(() => window.scrollTo(0, 3000));
     await page.waitForTimeout(500);
     await page.reload();
-    await page.waitForTimeout(800);
-    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(2500);
+    await page.waitForSelector('.il', { state: 'hidden', timeout: 15_000 });
+    expect(await page.evaluate(() => scrollY)).toBe(0);
   });
 });
 
@@ -94,6 +94,7 @@ test.describe('motion', () => {
     const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
     await open(page, '/#codeguardian');
+    await page.waitForSelector('section#codeguardian [role=group] button[aria-pressed]');
     const read = () =>
       page.evaluate(() =>
         [...document.querySelectorAll('section#codeguardian [role=group] button[aria-pressed]')].findIndex(

@@ -78,12 +78,14 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
       <div className="section-shell flex h-full items-center justify-between">
         <a
           href="#top"
+          aria-label="Alejandro Medina"
           className="inline-flex min-h-[44px] items-center gap-2.5 whitespace-nowrap text-sm font-semibold tracking-tight text-[var(--ink)]"
         >
           <span aria-hidden="true" className="hidden h-7 w-7 items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--surface)] font-mono text-xs font-bold text-[var(--ink)] sm:inline-flex">
             AM
           </span>
-          <span>Alejandro Medina</span>
+          <span className="max-[359px]:hidden">Alejandro Medina</span>
+          <span aria-hidden="true" className="hidden max-[359px]:inline">A. Medina</span>
         </a>
 
         <nav aria-label={copy.nav.primaryAria} className="hidden items-center gap-7 lg:flex">
@@ -110,12 +112,12 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
           })}
         </nav>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1 min-[360px]:gap-1.5 sm:gap-2">
           <a
             href={LINKS.cv}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)] sm:hidden"
+            className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)] min-[360px]:px-3 sm:hidden"
           >
             CV
           </a>
@@ -141,7 +143,7 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
                 key={code}
                 type="button"
                 onClick={() => setLang(code)}
-                className={`relative min-h-[36px] min-w-[36px] rounded-full px-2.5 uppercase transition-colors before:absolute before:-inset-x-1 before:-inset-y-1.5 before:content-[''] ${
+                className={`relative min-h-[36px] min-w-[32px] rounded-full px-2 uppercase min-[360px]:min-w-[36px] min-[360px]:px-2.5 transition-colors before:absolute before:-inset-x-1 before:-inset-y-1.5 before:content-[''] ${
                   lang === code
                     ? 'bg-[var(--ink)] font-semibold text-[var(--bg)]'
                     : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
@@ -157,7 +159,7 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
             type="button"
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
             aria-label={theme === 'dark' ? copy.nav.switchLight : copy.nav.switchDark}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)] active:scale-[0.97]"
+            className="inline-flex h-10 w-10 items-center justify-center min-[360px]:h-11 min-[360px]:w-11 rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)] active:scale-[0.97]"
           >
             {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
           </button>
@@ -167,7 +169,7 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
             onClick={() => setOpen((prev) => !prev)}
             aria-expanded={open}
             aria-label={open ? copy.nav.close : copy.nav.menu}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] lg:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center min-[360px]:h-11 min-[360px]:w-11 rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] lg:hidden"
           >
             {open ? <X size={18} /> : <List size={18} />}
           </button>

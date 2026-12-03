@@ -32,7 +32,7 @@ const ORBITS = {
   },
   tall: {
     box: '0 0 900 1600',
-    main: 'M -60 1380 C 100 960, 380 600, 790 350',
+    main: 'M -60 1380 C 100 960, 370 610, 750 360',
     faint: [
       'M -60 1250 C 120 860, 440 470, 960 230',
       'M -60 1500 C 120 1080, 420 700, 960 440',
@@ -152,6 +152,10 @@ export default function IntroLoader() {
         window.setTimeout(() => {
           document.body.style.overflow = prevOverflow;
           unlockScroll();
+          // A deep link (/#codeguardian) lands on its section once the page is released (scroll-padding keeps it under the header).
+          const id = decodeURIComponent(window.location.hash.slice(1));
+          const target = id ? document.getElementById(id) : null;
+          if (target) target.scrollIntoView({ behavior: 'instant', block: 'start' });
           root.classList.add('il-release');
         }, RELEASE_AT),
         window.setTimeout(() => setPhase('done'), EXIT_MS),
@@ -215,7 +219,7 @@ export default function IntroLoader() {
     <div className="il" data-phase={phase} aria-hidden="true">
       <div className="il-glow" />
 
-      <svg className="il-orbit" viewBox={orbit.box} preserveAspectRatio="xMidYMid slice" fill="none">
+      <svg className="il-orbit" viewBox={orbit.box} preserveAspectRatio="xMidYMid meet" fill="none">
         {orbit.faint.map((d) => (
           <path key={d} d={d} className="il-arc il-arc--faint" />
         ))}
