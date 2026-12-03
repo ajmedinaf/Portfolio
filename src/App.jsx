@@ -106,7 +106,7 @@ export default function App() {
           {/* ================= LAYER 1: HERO ================= */}
           <section
             ref={heroRef}
-            className="section-band border-b border-[var(--border)]"
+            className="border-b border-[var(--border)] py-12 sm:py-16 lg:py-20"
           >
             <div className="section-shell grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
               <motion.div
@@ -203,7 +203,7 @@ export default function App() {
           {/* ================= LAYER 2: SELECTED ACHIEVEMENTS ================= */}
           <section
             aria-labelledby="achievements-heading"
-            className="section-band border-b border-[var(--border)] bg-[var(--surface)]"
+            className="border-b border-[var(--border)] bg-[var(--surface)] py-10 sm:py-12"
           >
             <div className="section-shell">
               <Reveal>
@@ -645,10 +645,7 @@ export default function App() {
           <PapersSection copy={copy} lang={lang} />
 
           {/* ================= CONTACT ================= */}
-          <section
-            id="contact"
-            className="flex min-h-[calc(100dvh-9.5rem)] scroll-mt-16 flex-col justify-center py-[clamp(3.5rem,7vh,6rem)]"
-          >
+          <section id="contact" className="section-band scroll-mt-16">
             <div className="section-shell">
               <Reveal>
                 <p className="text-sm font-medium text-[var(--accent)]">{copy.contact.heading}</p>
