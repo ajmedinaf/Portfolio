@@ -202,6 +202,8 @@ export const CONTENT = {
         { value: 'Predictive', label: 'Not causal. About 70% of the gain is also available from a question-state predictor' },
       ],
       sourceLabel: 'Source: study 3 result',
+      plainSummary:
+        'In plain terms: across three independent QA datasets, reading internal layer-17 activations predicts when the model is wrong more accurately than its own output confidence.',
       inspectRepo: 'Inspect repository',
       reproLink: 'Read reproducibility notes',
       statusColumns: [
@@ -228,7 +230,8 @@ export const CONTENT = {
       hypothesisBody:
         'Whether internal activations improve detection of incorrect answers or safety failures over behavioral baselines remains an open empirical question. No benchmarks or safety claims are published yet.',
       heatmap: {
-        title: 'Conceptual activation patching matrix (simulated)',
+        title: 'Activation patching matrix',
+        schematicTag: 'Schematic',
         baselineBtn: 'Baseline',
         interventionBtn: 'Causal patch Δ',
         modeAria: 'Visualization mode',
@@ -299,7 +302,6 @@ export const CONTENT = {
       ],
     },
     capabilities: {
-      eyebrow: 'Frontier AI stack',
       heading: 'Technical skills',
       subtitle:
         'Core methods, frameworks, and systems infrastructure for AI research, evaluation, and verification.',
@@ -384,6 +386,8 @@ export const CONTENT = {
       detail:
         'Available for technical interviews, research collaborations, and engineering discussions in Europe or internationally.',
       emailCta: 'Send email',
+      copyEmail: 'Copy email',
+      copiedEmail: 'Copied',
       cvCta: 'Download CV',
       resolutionLink: 'Official award resolution',
     },
@@ -595,6 +599,8 @@ export const CONTENT = {
         { value: 'Predictivo', label: 'No causal. Unos 70 % de la ganancia también se obtiene con un predictor del estado de la pregunta' },
       ],
       sourceLabel: 'Fuente: resultado del estudio 3',
+      plainSummary:
+        'En lenguaje llano: en tres conjuntos independientes de preguntas, leer las activaciones internas de la capa 17 predice mejor cuándo el modelo falla que su propia confianza de salida.',
       inspectRepo: 'Inspeccionar repositorio',
       reproLink: 'Leer notas de reproducibilidad',
       statusColumns: [
@@ -621,7 +627,8 @@ export const CONTENT = {
       hypothesisBody:
         'Si las activaciones internas mejoran la detección de errores o fallos de seguridad frente a baselines de comportamiento es una cuestión empírica abierta. Aún no hay benchmarks publicados.',
       heatmap: {
-        title: 'Matriz conceptual de activation patching (simulada)',
+        title: 'Matriz de activation patching',
+        schematicTag: 'Esquemático',
         baselineBtn: 'Baseline',
         interventionBtn: 'Parche causal Δ',
         modeAria: 'Modo de visualización',
@@ -692,7 +699,6 @@ export const CONTENT = {
       ],
     },
     capabilities: {
-      eyebrow: 'Stack de IA avanzada',
       heading: 'Skills técnicas',
       subtitle:
         'Métodos, frameworks e infraestructura de sistemas para investigación, evaluación y verificación de IA.',
@@ -777,6 +783,8 @@ export const CONTENT = {
       detail:
         'Disponible para entrevistas técnicas, colaboraciones de investigación y conversaciones de ingeniería en Europa e internacional.',
       emailCta: 'Enviar correo',
+      copyEmail: 'Copiar correo',
+      copiedEmail: 'Copiado',
       cvCta: 'Descargar CV',
       resolutionLink: 'Resolución oficial del premio',
     },

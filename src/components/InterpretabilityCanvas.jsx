@@ -157,7 +157,12 @@ export default function InterpretabilityCanvas({ copy, theme }) {
   return (
     <div className="overflow-hidden rounded-md border border-[var(--border)] bg-[var(--surface)]">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5">
-        <span className="text-xs font-semibold text-[var(--ink)]">{copy.title}</span>
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-semibold text-[var(--ink)]">{copy.title}</span>
+          <span className="rounded border border-[var(--border-strong)] bg-[var(--bg)] px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-[var(--ink-secondary)]">
+            {copy.schematicTag}
+          </span>
+        </div>
         <div
           className="inline-flex rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5 text-xs"
           role="group"

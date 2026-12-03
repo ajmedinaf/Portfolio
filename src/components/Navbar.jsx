@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, m } from 'motion/react';
 import { List, Moon, Sun, X } from '@phosphor-icons/react';
+import { LINKS } from '../data/content';
 
 const SECTION_MAP = {
   work: '#work',
@@ -110,7 +111,16 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <a
+            href={LINKS.cv}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)] sm:hidden"
+          >
+            CV
+          </a>
+
           <a
             href="#contact"
             className={`hidden min-h-[40px] items-center whitespace-nowrap rounded-full border px-4 text-xs font-semibold transition-colors sm:inline-flex ${
@@ -132,7 +142,7 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
                 key={code}
                 type="button"
                 onClick={() => setLang(code)}
-                className={`min-h-[38px] min-w-[38px] rounded-full px-2.5 uppercase transition-colors ${
+                className={`relative min-h-[36px] min-w-[36px] rounded-full px-2.5 uppercase transition-colors before:absolute before:-inset-x-1 before:-inset-y-1.5 before:content-[''] ${
                   lang === code
                     ? 'bg-[var(--ink)] font-semibold text-[var(--bg)]'
                     : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'

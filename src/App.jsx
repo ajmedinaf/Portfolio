@@ -9,6 +9,8 @@ import {
 import {
   ArrowDown,
   ArrowUpRight,
+  Check,
+  Copy,
   DownloadSimple,
   EnvelopeSimple,
   GithubLogo,
@@ -43,6 +45,7 @@ export default function App({ skipIntro = false }) {
   const [consent, setConsent] = useState(() => getStoredConsent());
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [blueprintOpen, setBlueprintOpen] = useState(false);
+  const [emailCopied, setEmailCopied] = useState(false);
   const blueprintRef = useRef(null);
   useDialogFocus(blueprintRef, blueprintOpen);
   const [lang, setLangState] = useState(() => langFromPath() || getPreferenceCookie('lang') || 'en');
@@ -83,6 +86,16 @@ export default function App({ skipIntro = false }) {
   const setTheme = (nextTheme) => {
     setThemeState(nextTheme);
     if (consent?.preferences) setPreferenceCookie('theme', nextTheme);
+  };
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(LINKS.emailRaw);
+      setEmailCopied(true);
+      window.setTimeout(() => setEmailCopied(false), 2200);
+    } catch {
+      window.location.href = LINKS.email;
+    }
   };
 
   const handleTogglePreferences = (enabled) => {
@@ -375,9 +388,80 @@ export default function App({ skipIntro = false }) {
                 />
               </Reveal>
 
-              {/* Compact 3-column bottom row: Recorded evidence | Trade-offs | Run locally */}
+              {/* Mobile: collapsible <details> to reduce scroll; Desktop: compact 3-column row */}
+              <div className="mt-5 space-y-2.5 border-t border-[var(--border)] pt-4 lg:hidden">
+                <details className="rounded-md border border-[var(--border)] bg-[var(--bg)]/60">
+                  <summary className="flex min-h-[44px] cursor-pointer items-center justify-between px-4 text-xs font-semibold text-[var(--ink)]">
+                    <span>{copy.codeguardian.evidenceTitle}</span>
+                  </summary>
+                  <div className="border-t border-[var(--border)] px-4 pb-3 pt-2">
+                    <p className="text-xs leading-snug text-[var(--ink-secondary)]">
+                      {copy.codeguardian.evidenceNote}
+                    </p>
+                    <div className="mt-2 divide-y divide-[var(--border)]">
+                      {copy.codeguardian.evidenceRows.map((row, idx) => (
+                        <div key={idx} className="py-2 text-xs leading-snug">
+                          <div className="font-mono text-xs font-semibold text-[var(--accent)]">
+                            {row.run}
+                          </div>
+                          <div className="mt-0.5 text-[var(--ink)]">{row.observation}</div>
+                          <div className="mt-0.5 text-[var(--ink-secondary)]">{row.takeaway}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </details>
+
+                <details className="rounded-md border border-[var(--border)] bg-[var(--bg)]/60">
+                  <summary className="flex min-h-[44px] cursor-pointer items-center justify-between px-4 text-xs font-semibold text-[var(--ink)]">
+                    <span>{copy.codeguardian.tradeoffsTitle}</span>
+                  </summary>
+                  <ul className="space-y-2 border-t border-[var(--border)] px-4 pb-3 pt-2.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                    {copy.codeguardian.tradeoffs.map((item) => (
+                      <li key={item} className="flex items-start gap-2">
+                        <span
+                          className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]"
+                          aria-hidden="true"
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+
+                <details className="rounded-md border border-[var(--border)] bg-[var(--code-bg)] text-[var(--code-ink)]">
+                  <summary className="flex min-h-[44px] cursor-pointer items-center justify-between px-4 font-mono text-xs font-semibold text-[var(--code-accent)]">
+                    <span>{copy.codeguardian.reproTitle}</span>
+                  </summary>
+                  <div className="border-t border-white/10 px-4 pb-3 pt-2.5">
+                    <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed">
+                      <code>{copy.codeguardian.reproCmd}</code>
+                    </pre>
+                    <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 border-t border-white/10 pt-2 font-mono text-xs">
+                      <a
+                        href={LINKS.codeguardianApache}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[44px] items-center gap-1 text-[var(--code-accent)] hover:underline"
+                      >
+                        {copy.codeguardian.apacheEvidenceLabel} <ArrowUpRight size={13} />
+                      </a>
+                      <a
+                        href={LINKS.codeguardianQuickstart}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[44px] items-center gap-1 opacity-80 hover:opacity-100 hover:underline"
+                      >
+                        {copy.codeguardian.quickstartLabel} <ArrowUpRight size={13} />
+                      </a>
+                    </div>
+                  </div>
+                </details>
+              </div>
+
+              {/* Desktop: compact 3-column bottom row */}
               <Reveal
-                className="mt-5 grid grid-cols-1 gap-6 border-t border-[var(--border)] pt-4 lg:grid-cols-12"
+                className="mt-5 hidden grid-cols-1 gap-6 border-t border-[var(--border)] pt-4 lg:grid lg:grid-cols-12"
               >
                 <div className="lg:col-span-5">
                   <h3 className="text-xs font-semibold text-[var(--ink)]">
@@ -506,15 +590,20 @@ export default function App({ skipIntro = false }) {
                 ))}
               </div>
 
-              <a
-                href={LINKS.biprismStudy}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-1 inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)]"
-              >
-                {copy.biprism.sourceLabel}
-                <ArrowUpRight size={13} />
-              </a>
+              <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                <p className="max-w-3xl text-sm leading-relaxed text-[var(--ink)]">
+                  {copy.biprism.plainSummary}
+                </p>
+                <a
+                  href={LINKS.biprismStudy}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline"
+                >
+                  {copy.biprism.sourceLabel}
+                  <ArrowUpRight size={13} />
+                </a>
+              </div>
 
               <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
                 <div className="space-y-6 lg:col-span-5">
@@ -634,10 +723,7 @@ export default function App({ skipIntro = false }) {
           <Section id="capabilities" surface="bg" className="section-band">
             <div className="section-shell">
               <div className="max-w-2xl">
-                <p className="text-sm font-medium text-[var(--accent)]">
-                  {copy.capabilities.eyebrow}
-                </p>
-                <h2 className="mt-2 text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
+                <h2 className="text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
                   {copy.capabilities.heading}
                 </h2>
                 <p className="mt-2.5 text-base leading-relaxed text-[var(--ink-secondary)]">
@@ -710,14 +796,26 @@ export default function App({ skipIntro = false }) {
                 <p className="mt-3 max-w-xl text-base leading-relaxed text-[var(--ink-secondary)]">
                   {copy.contact.detail}
                 </p>
+                <p className="mt-4 font-mono text-sm font-medium text-[var(--ink)]">
+                  {LINKS.emailRaw}
+                </p>
               </Reveal>
 
               <Reveal
                 className="flex flex-wrap items-center gap-3 lg:col-span-5 lg:justify-end"
               >
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  aria-live="polite"
+                  className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full bg-[var(--ink)] px-5 text-sm font-semibold text-[var(--bg)] transition-opacity hover:opacity-90 active:scale-[0.98]"
+                >
+                  {emailCopied ? <Check size={16} weight="bold" /> : <Copy size={16} />}
+                  {emailCopied ? copy.contact.copiedEmail : copy.contact.copyEmail}
+                </button>
                 <a
                   href={LINKS.email}
-                  className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full bg-[var(--ink)] px-5 text-sm font-semibold text-[var(--bg)] transition-opacity hover:opacity-90"
+                  className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-5 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
                 >
                   <EnvelopeSimple size={16} />
                   {copy.contact.emailCta}
@@ -730,15 +828,6 @@ export default function App({ skipIntro = false }) {
                 >
                   <DownloadSimple size={16} />
                   {copy.contact.cvCta}
-                </a>
-                <a
-                  href={LINKS.resolution}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap px-3 text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)]"
-                >
-                  {copy.contact.resolutionLink}
-                  <ArrowUpRight size={14} />
                 </a>
               </Reveal>
             </div>
