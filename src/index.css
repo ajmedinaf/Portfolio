@@ -476,6 +476,8 @@ body::-webkit-scrollbar {
    Scroll-formed content
    Everything below is driven by the scroll position (CSS scroll-driven animations, no JS per scroll) and works
    in both directions: text and blocks form as they scroll in, and break apart again as they scroll out.
+   Each <section> owns one scroll timeline (--sec): all of its text, links, blocks and rules form together as the
+   section is brought into focus and break together as it leaves, so on screen it is always either whole or in motion.
    The unit motion is donprod.uk's letter flip: it stands up out of the baseline on a 3D hinge and, on the way
    out, folds over the top. Only transform and opacity animate, so it all stays on the compositor.
      - .split .u     letters (headings) or words (paragraphs), staggered by --p across the text
@@ -621,6 +623,15 @@ body::-webkit-scrollbar {
   }
 }
 
+@keyframes rule-undraw {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
 @keyframes media-parallax {
   from {
     transform: translate3d(0, -3%, 0) scale(1.08);
@@ -643,87 +654,63 @@ body::-webkit-scrollbar {
   }
 
   @supports (animation-timeline: view()) {
+    /* One timeline per section: everything inside a section forms together as the section is brought into focus
+       and breaks together as it leaves, never piece by piece. The section is "in focus" (all its content placed)
+       once its top has risen 40vh above the bottom edge of the screen, and it starts to break when its bottom edge
+       is 40vh from the top. Ranges are in screen units, so tall and short sections behave the same. */
+    #main-content > section {
+      view-timeline-name: --sec;
+      view-timeline-axis: block;
+    }
+
     .split {
-      view-timeline: --sp block;
       perspective: 800px;
     }
 
     .split .u {
       transform-origin: 50% 100%;
       animation-name: unit-in, unit-out;
-      animation-timing-function: var(--ease-out-expo), linear;
+      animation-timing-function: ease-out, ease-in;
       animation-fill-mode: backwards, forwards;
-      animation-timeline: --sp, --sp;
-      /* `cover` spans the whole trip across the screen, so even a one-line heading forms over a visible stretch
-         of scroll (its own height would be only a few pixels). Letters form in the first third of the trip,
-         break in the last quarter. */
+      animation-timeline: --sec, --sec;
+      /* Letters are staggered across the text by only 4vh of scroll, so a heading still moves as one piece. */
       animation-range:
-        cover calc(var(--p) * 14%) cover calc(26% + var(--p) * 14%),
-        cover calc(60% + var(--p) * 10%) cover calc(86% + var(--p) * 14%);
-    }
-
-    /* The hero heading arrives with the gather, so its letters only break away on scroll. */
-    .split--hero .u {
-      animation-name: unit-out;
-      animation-timing-function: linear;
-      animation-fill-mode: forwards;
-      animation-timeline: --sp;
-      animation-range: exit calc(var(--p) * 22%) exit calc(50% + var(--p) * 30%);
+        cover calc(var(--p) * 4vh) cover calc(40vh + var(--p) * 4vh),
+        cover calc(100% - 44vh + var(--p) * 4vh) cover calc(100% - 4vh + var(--p) * 4vh);
     }
 
     .reveal,
     .reveal-group .rv {
       transform-origin: 50% 100%;
       animation-name: block-in, block-out;
-      animation-timing-function: var(--ease-out-expo), linear;
+      animation-timing-function: ease-out, ease-in;
       animation-fill-mode: backwards, forwards;
-      animation-timeline: view(), view();
-      /* Blocks use their own entry/exit: a tall block forms over one screenful, a short one over its height. */
-      animation-range: entry 0% entry 75%, exit 25% exit 100%;
+      animation-timeline: --sec, --sec;
+      animation-range: cover 0px cover 40vh, cover calc(100% - 40vh) cover 100%;
     }
 
-    /* Short labels would pop in a few pixels of scroll, so they follow the whole trip across the screen too. */
-    .reveal-group .rv {
-      animation-range:
-        cover calc(var(--rvi, 0) * 5%) cover calc(18% + var(--rvi, 0) * 5%),
-        cover 76% cover 94%;
-    }
-
-    .reveal-group .rv:nth-child(2) {
-      --rvi: 1;
-    }
-    .reveal-group .rv:nth-child(3) {
-      --rvi: 2;
-    }
-    .reveal-group .rv:nth-child(4) {
-      --rvi: 3;
-    }
-
-    /* Everything else in the sections forms and breaks the same way: every text-bearing element at the bottom of the
-       tree (a label, a paragraph, a card title, a stat, a link, a button) has its own scroll timeline, so each one
-       builds when it climbs into view and folds away when it leaves, in both directions. Headings that Split already
-       builds letter by letter are left alone, and so is the header. The entry uses fill `backwards` so, once built, hover
-       and press transforms work as normal. */
+    /* Every text-bearing element at the bottom of the tree (a label, a paragraph, a card title, a stat, a link, a
+       button) follows its section's timeline, so the whole section is built, or broken, in sync. Headings that Split
+       already builds letter by letter are left alone, and so is the header. The entry uses fill `backwards` so, once
+       built, hover and press transforms work as normal. */
     #main-content :is(p, h2, h3, h4, h5, li, dt, dd, th, td, summary, figcaption, blockquote, div, a, button):not(
         :has(:is(p, h2, h3, h4, h5, li, dt, dd, th, td, summary, figcaption, blockquote, div, a, button, ul, ol, table, canvas, section, article))
       ):not(:empty):not(.split *, .split, [data-no-form], [data-no-form] *) {
       transform-origin: 50% 100%;
       animation-name: leaf-in, leaf-out;
-      animation-timing-function: var(--ease-out-expo), linear;
+      animation-timing-function: ease-out, ease-in;
       animation-fill-mode: backwards, forwards;
-      animation-timeline: view(), view();
-      animation-range: cover 0% cover 30%, cover 70% cover 100%;
-    }
-
-    .rule-draw {
-      view-timeline: --rd block;
+      animation-timeline: --sec, --sec;
+      animation-range: cover 0px cover 40vh, cover calc(100% - 40vh) cover 100%;
     }
 
     .rule-draw::before {
       transform: scaleX(0);
-      animation: rule-draw linear both;
-      animation-timeline: --rd;
-      animation-range: entry 10% entry 85%;
+      animation-name: rule-draw, rule-undraw;
+      animation-timing-function: linear;
+      animation-fill-mode: both, forwards;
+      animation-timeline: --sec, --sec;
+      animation-range: cover 0px cover 40vh, cover calc(100% - 40vh) cover 100%;
     }
 
     .media-parallax {
