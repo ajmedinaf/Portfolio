@@ -5,6 +5,8 @@ import {
   MotionConfig,
   domAnimation,
   m,
+  useScroll,
+  useSpring,
 } from 'motion/react';
 import {
   ArrowDown,
@@ -52,6 +54,9 @@ export default function App({ skipIntro = false }) {
   const [theme, setThemeState] = useState(() => getPreferenceCookie('theme') || 'dark');
 
   const copy = CONTENT[lang];
+
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 260, damping: 36, restDelta: 0.001 });
 
   useEffect(() => {
     const root = document.documentElement;
@@ -117,6 +122,12 @@ export default function App({ skipIntro = false }) {
           >
             {copy.skip}
           </a>
+
+          <m.div
+            style={{ scaleX }}
+            aria-hidden="true"
+            className="pointer-events-none fixed left-0 right-0 top-0 z-50 h-[2px] origin-left bg-[var(--accent)]"
+          />
 
         <Navbar copy={copy} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} />
 
