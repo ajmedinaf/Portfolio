@@ -33,6 +33,7 @@ import {
   saveConsent,
   setPreferenceCookie,
 } from './lib/consent';
+import { initSectionScroll } from './lib/sectionScroll';
 
 export default function App() {
   const [consent, setConsent] = useState(() => getStoredConsent());
@@ -59,6 +60,10 @@ export default function App() {
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#0C0E11' : '#F5F5F0');
   }, [theme, lang]);
+
+  useEffect(() => {
+    return initSectionScroll({ disabled: blueprintOpen || privacyOpen });
+  }, [blueprintOpen, privacyOpen]);
 
   useEffect(() => {
     if (!blueprintOpen) return undefined;

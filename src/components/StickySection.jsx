@@ -43,6 +43,11 @@ function DesktopStickySection({ id, zIndex, surface, isLast, className, children
 
   return (
     <>
+      <div
+        data-section-step=""
+        aria-hidden="true"
+        className="pointer-events-none h-0 w-full scroll-mt-16"
+      />
       <section
         ref={sectionRef}
         id={id}
