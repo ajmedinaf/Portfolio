@@ -106,9 +106,9 @@ export default function App() {
           {/* ================= LAYER 1: HERO ================= */}
           <section
             ref={heroRef}
-            className="flex min-h-[clamp(30rem,calc(100dvh-16rem),48rem)] items-center border-b border-[var(--border)]"
+            className="section-band border-b border-[var(--border)]"
           >
-            <div className="section-shell grid grid-cols-1 items-center gap-12 py-[clamp(3rem,6vh,5rem)] lg:grid-cols-12 lg:gap-16">
+            <div className="section-shell grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
               <motion.div
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -203,7 +203,7 @@ export default function App() {
           {/* ================= LAYER 2: SELECTED ACHIEVEMENTS ================= */}
           <section
             aria-labelledby="achievements-heading"
-            className="border-b border-[var(--border)] bg-[var(--surface)] py-[clamp(2.5rem,4.5vh,4rem)]"
+            className="section-band border-b border-[var(--border)] bg-[var(--surface)]"
           >
             <div className="section-shell">
               <Reveal>
@@ -215,10 +215,12 @@ export default function App() {
                 </h2>
               </Reveal>
 
-              <div className="mt-6 grid grid-cols-1 divide-y divide-[var(--border)] md:grid-cols-3 md:divide-x md:divide-y-0">
-                {copy.achievements.items.map((item) => (
-                  <div
+              <div className="mt-8 grid grid-cols-1 divide-y divide-[var(--border)] md:grid-cols-3 md:divide-x md:divide-y-0">
+                {copy.achievements.items.map((item, idx) => (
+                  <Reveal
                     key={item.title}
+                    delay={idx * 0.08}
+                    y={16}
                     className="py-5 first:pt-0 last:pb-0 md:px-6 md:py-0 first:md:pl-0 last:md:pr-0"
                   >
                     <h3 className="text-base font-semibold text-[var(--ink)]">{item.title}</h3>
@@ -239,7 +241,7 @@ export default function App() {
                         <ArrowUpRight size={13} />
                       </a>
                     )}
-                  </div>
+                  </Reveal>
                 ))}
               </div>
             </div>
@@ -261,42 +263,41 @@ export default function App() {
               </Reveal>
 
               <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2">
-                {copy.overview.cards.map((card) => (
-                  <article
-                    key={card.id}
-                    className="flex flex-col justify-between border-t border-[var(--border-strong)] pt-6"
-                  >
-                    <div>
-                      <div className="text-xs font-medium text-[var(--accent)]">{card.status}</div>
-                      <h3 className="mt-2 text-2xl font-bold tracking-tight text-[var(--ink)]">
-                        {card.name}
-                      </h3>
-                      <div className="mt-0.5 font-editorial text-base text-[var(--ink-secondary)]">
-                        {card.focus}
+                {copy.overview.cards.map((card, idx) => (
+                  <Reveal key={card.id} delay={idx * 0.09} y={16} className="h-full">
+                    <article className="flex h-full flex-col justify-between border-t border-[var(--border-strong)] pt-6">
+                      <div>
+                        <div className="text-xs font-medium text-[var(--accent)]">{card.status}</div>
+                        <h3 className="mt-2 text-2xl font-bold tracking-tight text-[var(--ink)]">
+                          {card.name}
+                        </h3>
+                        <div className="mt-0.5 font-editorial text-base text-[var(--ink-secondary)]">
+                          {card.focus}
+                        </div>
+                        <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                          {card.summary}
+                        </p>
                       </div>
-                      <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                        {card.summary}
-                      </p>
-                    </div>
-                    <div className="mt-5 flex items-center gap-5 text-sm font-semibold">
-                      <a
-                        href={card.jumpHref}
-                        className="inline-flex min-h-[44px] items-center gap-1 text-[var(--ink)] hover:text-[var(--accent)]"
-                      >
-                        {card.jumpLabel}
-                        <ArrowDown size={14} />
-                      </a>
-                      <a
-                        href={card.repoHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-[44px] items-center gap-1 text-[var(--ink-secondary)] hover:text-[var(--ink)]"
-                      >
-                        {card.repoLabel}
-                        <ArrowUpRight size={14} />
-                      </a>
-                    </div>
-                  </article>
+                      <div className="mt-5 flex items-center gap-5 text-sm font-semibold">
+                        <a
+                          href={card.jumpHref}
+                          className="inline-flex min-h-[44px] items-center gap-1 text-[var(--ink)] hover:text-[var(--accent)]"
+                        >
+                          {card.jumpLabel}
+                          <ArrowDown size={14} />
+                        </a>
+                        <a
+                          href={card.repoHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[44px] items-center gap-1 text-[var(--ink-secondary)] hover:text-[var(--ink)]"
+                        >
+                          {card.repoLabel}
+                          <ArrowUpRight size={14} />
+                        </a>
+                      </div>
+                    </article>
+                  </Reveal>
                 ))}
               </div>
             </div>
@@ -342,54 +343,60 @@ export default function App() {
               </Reveal>
 
               <div className="mt-10 grid grid-cols-1 divide-y divide-[var(--border)] border-y border-[var(--border)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-                {copy.codeguardian.highlights.map((h) => (
-                  <div key={h.label} className="py-5 sm:px-6 first:sm:pl-0 last:sm:pr-0">
+                {copy.codeguardian.highlights.map((h, idx) => (
+                  <Reveal
+                    key={h.label}
+                    delay={idx * 0.07}
+                    y={14}
+                    className="py-5 sm:px-6 first:sm:pl-0 last:sm:pr-0"
+                  >
                     <div className="font-mono text-xl font-bold text-[var(--ink)] tabular-nums">
                       {h.value}
                     </div>
                     <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
                       {h.label}
                     </p>
-                  </div>
+                  </Reveal>
                 ))}
               </div>
 
-              <div className="mt-12">
+              <Reveal className="mt-12" y={18}>
                 <PipelineScrubber
                   stages={copy.codeguardian.stages}
                   labels={copy.codeguardian.labels}
                   theme={theme}
                 />
-              </div>
+              </Reveal>
 
               {/* Recorded evidence table */}
               <div className="mt-14 border-t border-[var(--border)] pt-8">
-                <h3 className="text-lg font-semibold text-[var(--ink)]">
-                  {copy.codeguardian.evidenceTitle}
-                </h3>
-                <p className="mt-1 max-w-3xl text-sm leading-relaxed text-[var(--ink-secondary)]">
-                  {copy.codeguardian.evidenceNote}
-                </p>
+                <Reveal>
+                  <h3 className="text-lg font-semibold text-[var(--ink)]">
+                    {copy.codeguardian.evidenceTitle}
+                  </h3>
+                  <p className="mt-1 max-w-3xl text-sm leading-relaxed text-[var(--ink-secondary)]">
+                    {copy.codeguardian.evidenceNote}
+                  </p>
+                </Reveal>
 
                 <div className="mt-6 divide-y divide-[var(--border)] border-y border-[var(--border)]">
-                  {copy.codeguardian.evidenceRows.map((row) => (
-                    <div
-                      key={row.run}
-                      className="grid grid-cols-1 gap-2 py-4 text-sm md:grid-cols-12 md:gap-6"
-                    >
-                      <div className="font-mono text-xs font-semibold text-[var(--accent)] md:col-span-3">
-                        {row.run}
+                  {copy.codeguardian.evidenceRows.map((row, idx) => (
+                    <Reveal key={row.run} delay={idx * 0.06} y={12}>
+                      <div className="grid grid-cols-1 gap-2 py-4 text-sm md:grid-cols-12 md:gap-6">
+                        <div className="font-mono text-xs font-semibold text-[var(--accent)] md:col-span-3">
+                          {row.run}
+                        </div>
+                        <div className="text-[var(--ink)] md:col-span-5">{row.observation}</div>
+                        <div className="text-[var(--ink-secondary)] md:col-span-4">
+                          {row.takeaway}
+                        </div>
                       </div>
-                      <div className="text-[var(--ink)] md:col-span-5">{row.observation}</div>
-                      <div className="text-[var(--ink-secondary)] md:col-span-4">
-                        {row.takeaway}
-                      </div>
-                    </div>
+                    </Reveal>
                   ))}
                 </div>
               </div>
 
-              <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
+              <Reveal className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12" y={16}>
                 <div className="lg:col-span-7">
                   <h3 className="text-sm font-semibold text-[var(--ink)]">
                     {copy.codeguardian.tradeoffsTitle}
@@ -438,7 +445,7 @@ export default function App() {
                     </a>
                   </div>
                 </div>
-              </div>
+              </Reveal>
             </div>
           </section>
 
@@ -483,8 +490,13 @@ export default function App() {
 
               <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
                 <div className="space-y-6 lg:col-span-5">
-                  {copy.biprism.statusColumns.map((col) => (
-                    <div key={col.label} className="border-t border-[var(--border)] pt-4">
+                  {copy.biprism.statusColumns.map((col, idx) => (
+                    <Reveal
+                      key={col.label}
+                      delay={idx * 0.08}
+                      y={14}
+                      className="border-t border-[var(--border)] pt-4"
+                    >
                       <h3
                         className={`text-xs font-semibold ${
                           col.tone === 'accent' ? 'text-[var(--accent)]' : 'text-[var(--ink-secondary)]'
@@ -503,22 +515,22 @@ export default function App() {
                           </li>
                         ))}
                       </ul>
-                    </div>
+                    </Reveal>
                   ))}
 
-                  <div className="border-t border-[var(--accent)]/40 pt-4">
+                  <Reveal delay={0.16} y={14} className="border-t border-[var(--accent)]/40 pt-4">
                     <h3 className="text-xs font-semibold text-[var(--accent)]">
                       {copy.biprism.hypothesisLabel}
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-[var(--ink)]">
                       {copy.biprism.hypothesisBody}
                     </p>
-                  </div>
+                  </Reveal>
                 </div>
 
-                <div className="lg:col-span-7">
+                <Reveal delay={0.1} y={18} className="lg:col-span-7">
                   <InterpretabilityCanvas copy={copy.biprism.heatmap} theme={theme} />
-                </div>
+                </Reveal>
               </div>
             </div>
           </section>
@@ -541,8 +553,8 @@ export default function App() {
                     {copy.experience.expHeading}
                   </h3>
                   <div className="divide-y divide-[var(--border)]">
-                    {copy.experience.roles.map((item) => (
-                      <div key={item.role + item.period} className="py-6">
+                    {copy.experience.roles.map((item, idx) => (
+                      <Reveal key={item.role + item.period} delay={idx * 0.08} y={14} className="py-6">
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <h4 className="text-base font-semibold text-[var(--ink)]">{item.role}</h4>
                           <span className="font-mono text-xs text-[var(--ink-secondary)] tabular-nums">
@@ -563,7 +575,7 @@ export default function App() {
                         <p className="mt-3 font-mono text-xs text-[var(--ink-secondary)]">
                           {item.stack.join(' · ')}
                         </p>
-                      </div>
+                      </Reveal>
                     ))}
                   </div>
                 </div>
@@ -573,8 +585,8 @@ export default function App() {
                     {copy.experience.eduHeading}
                   </h3>
                   <div className="divide-y divide-[var(--border)]">
-                    {copy.experience.education.map((item) => (
-                      <div key={item.degree} className="py-6">
+                    {copy.experience.education.map((item, idx) => (
+                      <Reveal key={item.degree} delay={idx * 0.08} y={14} className="py-6">
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <h4 className="text-base font-semibold text-[var(--ink)]">
                             {item.degree}
@@ -587,7 +599,7 @@ export default function App() {
                         <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
                           {item.note}
                         </p>
-                      </div>
+                      </Reveal>
                     ))}
                   </div>
                 </div>
@@ -611,14 +623,19 @@ export default function App() {
               </Reveal>
 
               <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2">
-                {copy.capabilities.tiers.map((tier) => (
-                  <div key={tier.title} className="border-t border-[var(--border-strong)] pt-5">
+                {copy.capabilities.tiers.map((tier, idx) => (
+                  <Reveal
+                    key={tier.title}
+                    delay={idx * 0.07}
+                    y={14}
+                    className="border-t border-[var(--border-strong)] pt-5"
+                  >
                     <h3 className="text-base font-semibold text-[var(--ink)]">{tier.title}</h3>
                     <p className="mt-1 text-xs text-[var(--ink-secondary)]">{tier.basis}</p>
                     <p className="mt-3.5 text-sm leading-relaxed text-[var(--ink)]">
                       {tier.items.join(' · ')}
                     </p>
-                  </div>
+                  </Reveal>
                 ))}
               </div>
             </div>
@@ -628,7 +645,10 @@ export default function App() {
           <PapersSection copy={copy} lang={lang} />
 
           {/* ================= CONTACT ================= */}
-          <section id="contact" className="section-band scroll-mt-16">
+          <section
+            id="contact"
+            className="flex min-h-[calc(100dvh-9.5rem)] scroll-mt-16 flex-col justify-center py-[clamp(3.5rem,7vh,6rem)]"
+          >
             <div className="section-shell">
               <Reveal>
                 <p className="text-sm font-medium text-[var(--accent)]">{copy.contact.heading}</p>
@@ -640,7 +660,7 @@ export default function App() {
                 </p>
               </Reveal>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Reveal delay={0.09} y={14} className="mt-8 flex flex-wrap items-center gap-3">
                 <a
                   href={LINKS.email}
                   className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full bg-[var(--ink)] px-5 text-sm font-semibold text-[var(--bg)] transition-opacity hover:opacity-90"
@@ -666,7 +686,7 @@ export default function App() {
                   {copy.contact.resolutionLink}
                   <ArrowUpRight size={14} />
                 </a>
-              </div>
+              </Reveal>
             </div>
           </section>
         </main>

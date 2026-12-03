@@ -79,8 +79,12 @@ html {
 }
 
 .section-band {
-  padding-top: clamp(4rem, 8vh, 6.75rem);
-  padding-bottom: clamp(4rem, 8vh, 6.75rem);
+  min-height: calc(100dvh - 4rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: clamp(3.5rem, 7vh, 6rem);
+  padding-bottom: clamp(3.5rem, 7vh, 6rem);
 }
 
 @media (prefers-reduced-motion: reduce) {
