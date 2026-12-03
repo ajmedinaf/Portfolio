@@ -11,10 +11,11 @@ import { lockScroll, unlockScroll } from '../lib/smoothScroll';
  * index.css). html.il-release is added mid-exit so the content starts moving under the fading cover.
  */
 
-const MIN_MS = 650; // earliest the page may be released, so the fill always reads
-const MAX_WAIT_MS = 3000; // never hold the visitor longer than this for slow assets
-const EXIT_MS = 1050;
-const RELEASE_AT = 300; // ms into the exit when the content starts to gather
+const RUN_MS = 3200; // the satellite's trip along the orbit; the page is never released before it ends
+const HOLD_MS = 300; // pause at 100% before the exit
+const MAX_WAIT_MS = 5200; // never hold the visitor longer than this for slow assets
+const EXIT_MS = 1500;
+const RELEASE_AT = 450; // ms into the exit when the content starts to gather
 
 // Fixed orbit drawn in a 1600x900 box (scaled with "slice", so it always fills the screen).
 const ARC = 'M -80 780 C 340 420, 940 150, 1700 120';
@@ -24,6 +25,9 @@ const ARCS_FAINT = [
   'M -80 520 C 420 330, 1000 230, 1700 290',
   'M -80 920 C 360 760, 980 620, 1700 560',
 ];
+
+const FLY_FROM = 0.16;
+const FLY_TO = 0.88;
 
 // Grid line positions (% of the screen).
 const H_LINES = [16, 50, 84];
@@ -40,6 +44,7 @@ export default function IntroLoader() {
   const fillLeftRef = useRef(null);
   const fillRightRef = useRef(null);
   const arcRef = useRef(null);
+  const trailRef = useRef(null);
   const satRef = useRef(null);
 
   const finished = phase === 'done';
@@ -67,10 +72,11 @@ export default function IntroLoader() {
     let ready = false;
     let shown = 0;
     let lastInt = -1;
-    let last = performance.now();
-    const start = last;
+    const start = performance.now();
     const arc = arcRef.current;
+    const trail = trailRef.current;
     const arcLen = arc ? arc.getTotalLength() : 0;
+    if (trail) trail.style.strokeDasharray = `${arcLen} ${arcLen}`;
 
     const paint = () => {
       const int = Math.round(shown);
@@ -81,12 +87,14 @@ export default function IntroLoader() {
       const f = Math.min(1, shown / 100);
       if (fillLeftRef.current) fillLeftRef.current.style.transform = `scaleX(${f})`;
       if (fillRightRef.current) fillRightRef.current.style.transform = `scaleX(${f})`;
+      // The satellite flies the middle of the orbit so it is on screen from the first to the last frame.
+      const at = (FLY_FROM + Math.max(0, Math.min(1, f)) * (FLY_TO - FLY_FROM)) * arcLen;
+      if (trail) trail.style.strokeDashoffset = `${arcLen - at}`;
       if (arc && satRef.current) {
-        const at = Math.max(0, Math.min(1, f)) * arcLen;
         const p = arc.getPointAtLength(at);
         const q = arc.getPointAtLength(Math.min(arcLen, at + 2));
         const ang = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI;
-        satRef.current.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
+        satRef.current.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(1.35)`);
       }
     };
 
@@ -134,19 +142,26 @@ export default function IntroLoader() {
       );
     };
 
+    let holdFrom = 0;
+    let prev = start;
     const tick = (now) => {
-      const dt = Math.min(64, now - last);
-      last = now;
-      const elapsed = now - start;
-      const settling = ready && elapsed >= MIN_MS;
-      const cap = settling ? 100 : 90;
-      const tau = settling ? 70 : 420;
-      shown += (cap - shown) * (1 - Math.exp(-dt / tau));
-      if (settling && shown > 99.4) {
-        triggerExit();
-        return;
-      }
+      const dt = Math.min(64, now - prev);
+      prev = now;
+      const t = Math.min(1, (now - start) / RUN_MS);
+      // Ease in and out so the satellite takes off gently and slows into the end of the orbit.
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      // Until the page is really ready the trip stalls just short of the end.
+      const target = (ready ? 1 : Math.min(eased, 0.94)) * 100;
+      shown += (target - shown) * (1 - Math.exp(-dt / 90));
+      if (target >= 100 && shown > 99.6) shown = 100;
       paint();
+      if (shown >= 99.95) {
+        if (!holdFrom) holdFrom = now;
+        if (now - holdFrom >= HOLD_MS) {
+          triggerExit();
+          return;
+        }
+      }
       rafId = window.requestAnimationFrame(tick);
     };
 
@@ -187,12 +202,20 @@ export default function IntroLoader() {
         {ARCS_FAINT.map((d) => (
           <path key={d} d={d} className="il-arc il-arc--faint" />
         ))}
-        <path ref={arcRef} d={ARC} className="il-arc" />
+        <path ref={arcRef} d={ARC} className="il-arc il-arc--main" />
+        <path ref={trailRef} d={ARC} className="il-trail" />
         <g ref={satRef} className="il-sat">
-          <circle r="22" className="il-sat-ring" />
-          <circle r="34" className="il-sat-ring il-sat-ring--outer" />
-          <rect x="-4" y="-5" width="8" height="10" className="il-sat-body" />
-          <path d="M-18 -4h10M-18 0h10M-18 4h10M8 -4h10M8 0h10M8 4h10" className="il-sat-panel" />
+          <circle r="64" className="il-sat-halo" />
+          <circle r="40" className="il-sat-ring il-sat-ring--outer" />
+          <circle r="40" className="il-sat-ring il-sat-pulse" />
+          <circle r="27" className="il-sat-ring" />
+          <path d="M-13 -16h26M-13 16h26" className="il-sat-panel" />
+          <rect x="-12" y="-34" width="24" height="20" className="il-sat-wing" />
+          <rect x="-12" y="14" width="24" height="20" className="il-sat-wing" />
+          <path d="M-4 -34v20M4 -34v20M-4 14v20M4 14v20M-12 -24h24M-12 24h24" className="il-sat-grid" />
+          <rect x="-16" y="-9" width="32" height="18" rx="2" className="il-sat-body" />
+          <circle cx="8" cy="0" r="3.2" className="il-sat-eye" />
+          <path d="M16 0h14M30 -5v10" className="il-sat-panel" />
         </g>
       </svg>
 

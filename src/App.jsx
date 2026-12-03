@@ -78,7 +78,7 @@ export default function App() {
     root.classList.toggle('dark', theme === 'dark');
     root.lang = lang;
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#0C0E11' : '#F5F5F0');
+    if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#0A0909' : '#F5F2EF');
   }, [theme, lang]);
 
   // Client-rendered page: restore #fragments and reload/back-forward positions once content exists.
@@ -914,7 +914,7 @@ export default function App() {
               onClick={(e) => e.stopPropagation()}
               className="animate-modal-in relative max-h-[92vh] w-full max-w-6xl overflow-auto rounded-md border border-[var(--border-strong)] bg-white"
             >
-              <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[#DCDDD6] bg-white/95 px-4 py-2.5 text-[#171A1D] backdrop-blur-sm">
+              <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[#DDD6D1] bg-white/95 px-4 py-2.5 text-[#1A1615] backdrop-blur-sm">
                 <h2 id="blueprint-dialog-title" className="text-sm font-semibold">
                   {copy.codeguardian.blueprintTitle}
                 </h2>
@@ -923,7 +923,7 @@ export default function App() {
                     href="/images/codeguardian-architecture.png"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-[#325EBA] hover:underline"
+                    className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-[#6F5F58] hover:underline"
                   >
                     {copy.codeguardian.openFullImage}
                     <ArrowUpRight size={13} />
@@ -932,7 +932,7 @@ export default function App() {
                     type="button"
                     onClick={() => setBlueprintOpen(false)}
                     aria-label={copy.codeguardian.closeBlueprint}
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#171A1D] text-white"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#1A1615] text-white"
                   >
                     <X size={18} />
                   </button>

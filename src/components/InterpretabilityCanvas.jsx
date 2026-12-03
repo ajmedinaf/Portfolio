@@ -46,7 +46,7 @@ export default function InterpretabilityCanvas({ copy, theme }) {
       ctx.save();
       ctx.scale(dpr, dpr);
 
-      ctx.fillStyle = isDark ? '#13161B' : '#FFFFFF';
+      ctx.fillStyle = isDark ? '#121010' : '#FFFFFF';
       ctx.fillRect(0, 0, w, h);
 
       const isCompact = w < 520;
@@ -61,7 +61,7 @@ export default function InterpretabilityCanvas({ copy, theme }) {
 
       for (let l = 0; l < LAYERS; l++) {
         const rowY = top + (LAYERS - 1 - l) * cellH;
-        ctx.fillStyle = isDark ? '#9EA6B2' : '#565D65';
+        ctx.fillStyle = isDark ? '#A8978F' : '#5E5450';
         ctx.font = '600 9.5px "Cascadia Mono", Consolas, monospace';
         ctx.fillText(`L${l}`, isCompact ? 8 : 14, rowY + cellH * 0.62);
 
@@ -71,29 +71,29 @@ export default function InterpretabilityCanvas({ copy, theme }) {
           if (mode === 'baseline') {
             const alpha = Math.max(0.08, Math.min(0.88, val));
             ctx.fillStyle = isDark
-              ? `rgba(242, 242, 237, ${(alpha * 0.65).toFixed(2)})`
-              : `rgba(23, 26, 29, ${alpha.toFixed(2)})`;
+              ? `rgba(241, 236, 232, ${(alpha * 0.65).toFixed(2)})`
+              : `rgba(26, 22, 21, ${alpha.toFixed(2)})`;
           } else if (val >= 0) {
             const alpha = Math.max(0.08, Math.min(0.92, val));
             ctx.fillStyle = isDark
-              ? `rgba(109, 152, 240, ${alpha.toFixed(2)})`
-              : `rgba(50, 94, 186, ${alpha.toFixed(2)})`;
+              ? `rgba(184, 164, 155, ${alpha.toFixed(2)})`
+              : `rgba(111, 95, 88, ${alpha.toFixed(2)})`;
           } else {
             ctx.fillStyle = isDark
-              ? `rgba(158, 166, 178, ${Math.min(0.35, Math.abs(val)).toFixed(2)})`
-              : `rgba(86, 93, 101, ${Math.min(0.4, Math.abs(val)).toFixed(2)})`;
+              ? `rgba(168, 151, 143, ${Math.min(0.35, Math.abs(val)).toFixed(2)})`
+              : `rgba(94, 84, 80, ${Math.min(0.4, Math.abs(val)).toFixed(2)})`;
           }
           ctx.fillRect(x + 1.5, rowY + 1.5, cellW - 3, cellH - 3);
 
           if (hoverCell.layer === l && hoverCell.token === t) {
-            ctx.strokeStyle = isDark ? '#F2F2ED' : '#171A1D';
+            ctx.strokeStyle = isDark ? '#F1ECE8' : '#1A1615';
             ctx.lineWidth = 1.6;
             ctx.strokeRect(x + 1.5, rowY + 1.5, cellW - 3, cellH - 3);
           }
         }
       }
 
-      ctx.fillStyle = isDark ? '#9EA6B2' : '#565D65';
+      ctx.fillStyle = isDark ? '#A8978F' : '#5E5450';
       ctx.font = '500 9px "Cascadia Mono", Consolas, monospace';
       for (let t = 0; t < TOKENS; t++) {
         if (isCompact) {
@@ -186,7 +186,7 @@ export default function InterpretabilityCanvas({ copy, theme }) {
             aria-pressed={mode === 'intervention'}
             className={`min-h-[40px] rounded-full px-3.5 font-medium transition-colors ${
               mode === 'intervention'
-                ? 'bg-[var(--accent)] font-semibold text-white dark:text-[#0C0E11]'
+                ? 'bg-[var(--accent)] font-semibold text-white dark:text-[#0A0909]'
                 : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
             }`}
           >
@@ -206,8 +206,8 @@ export default function InterpretabilityCanvas({ copy, theme }) {
             style={{
               background:
                 mode === 'intervention'
-                  ? 'linear-gradient(90deg, rgba(158,166,178,0.4) 0%, rgba(158,166,178,0.08) 30%, var(--accent) 100%)'
-                  : 'linear-gradient(90deg, rgba(158,166,178,0.12) 0%, var(--ink) 100%)',
+                  ? 'linear-gradient(90deg, rgba(168,151,143,0.4) 0%, rgba(168,151,143,0.08) 30%, var(--accent) 100%)'
+                  : 'linear-gradient(90deg, rgba(168,151,143,0.12) 0%, var(--ink) 100%)',
             }}
           />
           <span>{mode === 'intervention' ? '+0.95 Δ' : '1.00'}</span>
