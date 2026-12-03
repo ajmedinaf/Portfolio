@@ -31,6 +31,7 @@ export default function PrivacyModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="privacy-modal-title"
+      data-lenis-prevent
       onClick={onClose}
       className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
     >

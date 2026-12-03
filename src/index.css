@@ -1,4 +1,4 @@
-﻿@tailwind base;
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -18,7 +18,7 @@
   font-display: swap;
 }
 
-/* Light mode â€” Research & Engineering palette (WCAG 2.2 AA calibrated) */
+/* Light mode — Research & Engineering palette (WCAG 2.2 AA calibrated) */
 :root {
   color-scheme: light;
   --bg: #F5F5F0;
@@ -36,7 +36,7 @@
   --code-accent: #6D98F0;
 }
 
-/* Dark mode (default) â€” Deep neutral graphite with calibrated Cobalt */
+/* Dark mode (default) — Deep neutral graphite with calibrated Cobalt */
 html.dark {
   color-scheme: dark;
   --bg: #0C0E11;
@@ -93,7 +93,6 @@ body::-webkit-scrollbar {
   padding-top: clamp(3.5rem, 6.5vh, 5.5rem);
   padding-bottom: clamp(3.5rem, 6.5vh, 5.5rem);
 }
-
 
 /* ============================================================
    Intro loader — donprod.uk-inspired full-bleed AI showreel + HUD
@@ -345,27 +344,6 @@ body::-webkit-scrollbar {
   animation: il-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
 }
 
-/* Controlled hand-off: IntroLoader adds html.il-release as the curtain lifts */
-@media (prefers-reduced-motion: no-preference) {
-  html.il-release .hero-settle {
-    animation: hero-settle 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  html.il-release .hero-settle--late {
-    animation-duration: 820ms;
-    animation-delay: 80ms;
-  }
-}
-
-@keyframes hero-settle {
-  from {
-    transform: translateY(14px);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .il {
     display: none;
@@ -395,17 +373,6 @@ body::-webkit-scrollbar {
 }
 
 /* Lightweight UI micro-animations (replaces Framer Motion) */
-@keyframes hero-enter {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @keyframes hero-portrait-enter {
   from {
     opacity: 0;
@@ -449,12 +416,13 @@ body::-webkit-scrollbar {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-enter {
-    animation: hero-enter 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* The portrait settles in once the loader hands over (see "Hero build"). */
+  html:not(.il-release) .hero-portrait-enter {
+    opacity: 0;
   }
 
-  .hero-portrait-enter {
-    animation: hero-portrait-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+  html.il-release .hero-portrait-enter {
+    animation: hero-portrait-enter 1.3s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) 0.35s both;
   }
 
   .animate-fade-in {
@@ -471,29 +439,34 @@ body::-webkit-scrollbar {
 }
 
 /* ============================================================
-   Content reveals, modelled on focusindustries.tech
-   Time-based, not scrubbed: each element is triggered once, when it reaches ~92% of the viewport
-   (see src/lib/revealObserver.js), then plays on the same expo-out curve they use. Only transform and
-   opacity animate, so everything stays on the compositor. Content is never hidden without motion allowed.
-     - .reveal       block rises 24px while fading in; siblings stagger by 90ms
-     - .reveal-group triggers its .rv children (headings area: eyebrow, copy) instead of moving itself
-     - .split        a heading split into words (Split.jsx): each line climbs 30% and fades, line by line
-     - .rule-draw    a hairline drawn across with scaleX once its block is in
-     - .media-parallax  slow scroll-driven drift on the hero portrait
+   Scroll-formed content
+   Everything below is driven by the scroll position (CSS scroll-driven animations, no JS per scroll) and works
+   in both directions: text and blocks form as they scroll in, and break apart again as they scroll out.
+   The unit motion is donprod.uk's letter flip: it stands up out of the baseline on a 3D hinge and, on the way
+   out, folds over the top. Only transform and opacity animate, so it all stays on the compositor.
+     - .split .u     letters (headings) or words (paragraphs), staggered by --p across the text
+     - .reveal       a block forms and breaks as a whole; .reveal-group > .rv does the same, child by child
+     - .rule-draw    a hairline drawn across with scaleX
+     - hero build    on the loader hand-off (html.il-release) the hero lines rise and its letters flip in
+   Where scroll-driven animation is unsupported, or with reduced motion, everything is simply visible.
    ============================================================ */
 :root {
-  --ease-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .section-focus {
   position: relative;
 }
 
+/* Blocks tilt in 3D while they form; perspective can push them past the viewport edge, which must not scroll sideways. */
+#main-content {
+  overflow-x: clip;
+}
+
 .rule-draw {
   position: relative;
 }
 
-/* The hairline is always in the markup so reduced-motion and no-JS keep it. */
 .rule-draw::before {
   content: '';
   position: absolute;
@@ -506,72 +479,76 @@ body::-webkit-scrollbar {
   pointer-events: none;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .reveal,
-  .reveal-group .rv {
-    opacity: 0;
-    transform: translate3d(0, 24px, 0);
-    transition:
-      opacity 0.9s var(--ease-expo),
-      transform 0.9s var(--ease-expo);
-    transition-delay: var(--rv-delay, 0ms);
-  }
+.split .wd {
+  display: inline-block;
+  white-space: nowrap;
+}
 
-  .reveal.is-in,
-  .reveal-group.is-in .rv {
+.split .u {
+  display: inline-block;
+}
+
+@keyframes unit-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0) rotateX(-90deg);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateX(0deg);
+  }
+}
+
+@keyframes unit-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateX(0deg);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -100%, 0) rotateX(90deg);
+  }
+}
+
+@keyframes block-in {
+  from {
+    opacity: 0;
+    transform: perspective(900px) translate3d(0, 64px, 0) rotateX(-26deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg);
+  }
+}
+
+@keyframes block-out {
+  from {
+    opacity: 1;
+    transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg);
+  }
+  to {
+    opacity: 0;
+    transform: perspective(900px) translate3d(0, -48px, 0) rotateX(22deg);
+  }
+}
+
+@keyframes line-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
   }
+}
 
-  /* A group moves only through its .rv children, never as a whole. */
-  .reveal-group {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
-  .reveal-group .rv:nth-child(2) {
-    --rv-delay: 120ms;
-  }
-  .reveal-group .rv:nth-child(3) {
-    --rv-delay: 240ms;
-  }
-  .reveal-group .rv:nth-child(4) {
-    --rv-delay: 360ms;
-  }
-
-  .split .w {
-    display: inline-block;
-    opacity: 0;
-    transform: translate3d(0, 30%, 0);
-    transition:
-      opacity 0.9s var(--ease-expo),
-      transform 0.9s var(--ease-expo);
-    transition-delay: calc(var(--line, 0) * 90ms);
-  }
-
-  .split.is-in .w {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-
-  .rule-draw::before {
+@keyframes rule-draw {
+  from {
     transform: scaleX(0);
-    transition: transform 1.2s var(--ease-expo) 0.25s;
   }
-
-  .is-in .rule-draw::before,
-  .rule-draw.is-in::before {
+  to {
     transform: scaleX(1);
-  }
-
-  @supports (animation-timeline: view()) {
-    .media-parallax {
-      will-change: transform;
-      animation: media-parallax linear both;
-      animation-timeline: view();
-      animation-range: cover 0% cover 100%;
-    }
   }
 }
 
@@ -581,6 +558,104 @@ body::-webkit-scrollbar {
   }
   to {
     transform: translate3d(0, 5%, 0) scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero build: hidden until the loader hands over, then built by html.il-release. */
+  html:not(.il-release) .hl,
+  html:not(.il-release) .split--hero .u {
+    opacity: 0;
+  }
+
+  html.il-release .hl {
+    animation: line-up 1s var(--ease-out-expo) calc(var(--hl, 0) * 110ms + 120ms) both;
+  }
+
+  html.il-release .split--hero .u {
+    animation: unit-in 1s ease calc(var(--i) * 26ms + 160ms) both;
+  }
+
+  .split--hero {
+    perspective: 800px;
+  }
+
+  @supports (animation-timeline: view()) {
+    .split {
+      view-timeline: --sp block;
+      perspective: 800px;
+    }
+
+    .split .u {
+      transform-origin: 50% 100%;
+      animation-name: unit-in, unit-out;
+      animation-timing-function: var(--ease-out-expo), linear;
+      animation-fill-mode: backwards, forwards;
+      animation-timeline: --sp, --sp;
+      /* `cover` spans the whole trip across the screen, so even a one-line heading forms over a visible stretch
+         of scroll (its own height would be only a few pixels). Letters form in the first third of the trip,
+         break in the last quarter. */
+      animation-range:
+        cover calc(var(--p) * 14%) cover calc(16% + var(--p) * 14%),
+        cover calc(72% + var(--p) * 8%) cover calc(90% + var(--p) * 8%);
+    }
+
+    /* The hero letters play their timed build first, then break away on scroll like any other heading. */
+    html.il-release .split--hero .u {
+      animation-name: unit-in, unit-out;
+      animation-duration: 1s, auto;
+      animation-delay: calc(var(--i) * 26ms + 160ms), 0s;
+      animation-timing-function: ease, linear;
+      animation-fill-mode: both, forwards;
+      animation-timeline: auto, --sp;
+      animation-range: normal, exit calc(var(--p) * 22%) exit calc(50% + var(--p) * 30%);
+    }
+
+    .reveal,
+    .reveal-group .rv {
+      transform-origin: 50% 100%;
+      animation-name: block-in, block-out;
+      animation-timing-function: var(--ease-out-expo), linear;
+      animation-fill-mode: backwards, forwards;
+      animation-timeline: view(), view();
+      /* Blocks use their own entry/exit: a tall block forms over one screenful, a short one over its height. */
+      animation-range: entry 0% entry 75%, exit 25% exit 100%;
+    }
+
+    /* Short labels would pop in a few pixels of scroll, so they follow the whole trip across the screen too. */
+    .reveal-group .rv {
+      animation-range:
+        cover calc(var(--rvi, 0) * 5%) cover calc(18% + var(--rvi, 0) * 5%),
+        cover 76% cover 94%;
+    }
+
+    .reveal-group .rv:nth-child(2) {
+      --rvi: 1;
+    }
+    .reveal-group .rv:nth-child(3) {
+      --rvi: 2;
+    }
+    .reveal-group .rv:nth-child(4) {
+      --rvi: 3;
+    }
+
+    .rule-draw {
+      view-timeline: --rd block;
+    }
+
+    .rule-draw::before {
+      transform: scaleX(0);
+      animation: rule-draw linear both;
+      animation-timeline: --rd;
+      animation-range: entry 10% entry 85%;
+    }
+
+    .media-parallax {
+      will-change: transform;
+      animation: media-parallax linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
   }
 }
 
@@ -628,4 +703,27 @@ p,
 li,
 dd {
   text-wrap: pretty;
+}
+
+
+/* Lenis smooth scroll (https://github.com/darkroomengineering/lenis#recommended-css) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
 }

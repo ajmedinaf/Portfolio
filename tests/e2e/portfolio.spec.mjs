@@ -11,13 +11,13 @@ const sectionTop = (page, id) =>
   page.evaluate((i) => document.getElementById(i).getBoundingClientRect().top, id);
 
 test.describe('scroll behaviour', () => {
-  test('wheel scrolling is native (no hijack) and sections are not sticky', async ({ page }) => {
+  test('wheel scrolling is smoothed (Lenis), lands where the wheel says and sections are not sticky', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await open(page, '/');
     await page.mouse.move(700, 450);
     const before = await page.evaluate(() => scrollY);
     await page.mouse.wheel(0, 100);
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(1500); // Lenis eases to the target
     const delta = (await page.evaluate(() => scrollY)) - before;
     expect(delta).toBeGreaterThan(60);
     expect(delta).toBeLessThanOrEqual(130);

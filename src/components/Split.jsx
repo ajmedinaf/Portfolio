@@ -1,60 +1,69 @@
-import { createElement, useEffect, useLayoutEffect, useRef } from 'react';
-import { observeOnce } from '../lib/revealObserver';
+import { cloneElement, createElement, Fragment, isValidElement } from 'react';
 
 /**
- * Heading split into words. Words on the same line share a `--line` index, so each line climbs and fades
- * in together, one after the other (see `.split` in index.css). Text stays real text for readers and search.
+ * Text split into letters or words for the scroll-formed text effect (see "Scroll-formed content" in index.css).
+ * Each unit (`.u`) carries its position in --p (0..1 across the whole text, used to stagger the scroll range)
+ * and --i (index, used by the hero build). The real text stays in the page as a visually-hidden copy for readers and search.
+ *
+ * by="chars" (default) breaks the text into letters (headings), by="words" into words (paragraphs).
+ * `hero` switches the entrance from scroll-driven to the timed build that plays when the loader lifts.
+ * Accepts a string or nested inline elements whose leaves are strings (e.g. a heading made of two spans).
  */
-export default function Split({ as: Tag = 'span', children, className = '', ...rest }) {
-  const ref = useRef(null);
-  const text = typeof children === 'string' ? children : '';
-  const words = text.split(/\s+/).filter(Boolean);
+const textOf = (node) => {
+  if (node == null || typeof node === 'boolean') return '';
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join('');
+  if (isValidElement(node)) return textOf(node.props.children);
+  return '';
+};
 
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const measure = () => {
-      let line = -1;
-      let top = null;
-      el.querySelectorAll('.w').forEach((w) => {
-        if (top === null || Math.abs(w.offsetTop - top) > 2) {
-          line += 1;
-          top = w.offsetTop;
-        }
-        w.style.setProperty('--line', String(line));
-      });
-    };
-    measure();
-    if (typeof ResizeObserver === 'undefined') return undefined;
-    let width = el.offsetWidth;
-    const ro = new ResizeObserver(() => {
-      if (el.offsetWidth !== width) {
-        width = el.offsetWidth;
-        measure();
-      }
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [text]);
+export default function Split({ as: Tag = 'span', by = 'chars', hero = false, children, className = '', ...rest }) {
+  const label = textOf(children).replace(/\s+/g, ' ').trim();
+  const total = by === 'chars' ? label.replace(/\s/g, '').length : label.split(' ').filter(Boolean).length;
+  const ctx = { i: 0 };
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    return observeOnce(el, () => el.classList.add('is-in'));
-  }, []);
+  const unitStyle = () => {
+    const i = ctx.i++;
+    return { '--i': i, '--p': total > 1 ? (i / (total - 1)).toFixed(3) : 0 };
+  };
 
-  if (!text) return createElement(Tag, { className, ...rest }, children);
+  const build = (node, key = 0) => {
+    if (node == null || typeof node === 'boolean') return null;
+    if (typeof node === 'string' || typeof node === 'number') {
+      return String(node)
+        .split(/(\s+)/)
+        .map((token, n) => {
+          if (!token) return null;
+          if (/^\s+$/.test(token)) return ' ';
+          if (by === 'words') {
+            return (
+              <span key={`${key}-${n}`} className="wd u" style={unitStyle()} aria-hidden="true">
+                {token}
+              </span>
+            );
+          }
+          return (
+            <span key={`${key}-${n}`} className="wd" aria-hidden="true">
+              {[...token].map((ch, c) => (
+                <span key={c} className="u" style={unitStyle()}>
+                  {ch}
+                </span>
+              ))}
+            </span>
+          );
+        });
+    }
+    if (Array.isArray(node)) return node.map((child, n) => <Fragment key={n}>{build(child, n)}</Fragment>);
+    if (isValidElement(node)) return cloneElement(node, { key }, build(node.props.children, key));
+    return node;
+  };
 
+  // The visible units are aria-hidden; one visually-hidden copy carries the text for screen readers
+  // (aria-label is not allowed on a plain paragraph).
   return createElement(
     Tag,
-    { ref, className: `split ${className}`, 'aria-label': text, ...rest },
-    words.map((word, i) => (
-      <span key={`${word}-${i}`}>
-        <span className="w" aria-hidden="true">
-          {word}
-        </span>
-        {i < words.length - 1 ? ' ' : null}
-      </span>
-    )),
+    { className: `split ${hero ? 'split--hero' : ''} ${className}`, ...rest },
+    <span className="sr-only">{label}</span>,
+    build(children),
   );
 }

@@ -13,6 +13,7 @@ import {
 import Navbar from './components/Navbar';
 import IntroLoader from './components/IntroLoader';
 import { initScrollRestoration } from './lib/scrollRestoration';
+import { initSmoothScroll, lockScroll, unlockScroll } from './lib/smoothScroll';
 import { useDialogFocus } from './lib/useDialogFocus';
 import PapersSection from './components/PapersSection';
 import Reveal from './components/Reveal';
@@ -34,7 +35,7 @@ import {
 const langFromPath = () =>
   typeof window !== 'undefined' && /^\/es\/?$/.test(window.location.pathname) ? 'es' : null;
 
-export default function App({ skipIntro = false }) {
+export default function App() {
   const [consent, setConsent] = useState(() => getStoredConsent());
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [blueprintOpen, setBlueprintOpen] = useState(false);
@@ -82,6 +83,13 @@ export default function App({ skipIntro = false }) {
 
   // Client-rendered page: restore #fragments and reload/back-forward positions once content exists.
   useEffect(() => initScrollRestoration(), []);
+  useEffect(() => initSmoothScroll(), []);
+  // Modals scroll on their own: pause the page's smooth scroll while one is open.
+  useEffect(() => {
+    if (!blueprintOpen && !privacyOpen) return undefined;
+    lockScroll();
+    return unlockScroll;
+  }, [blueprintOpen, privacyOpen]);
 
   useEffect(() => {
     if (!blueprintOpen) return undefined;
@@ -153,20 +161,23 @@ export default function App({ skipIntro = false }) {
                 className="flex flex-1 items-center py-8 sm:py-12 lg:py-14"
               >
                 <div className="section-shell grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
-              <div className={`min-w-0 lg:col-span-7 ${skipIntro ? 'hero-settle' : 'hero-enter'}`}>
-                <p className="text-sm font-medium text-[var(--accent)]">{copy.hero.eyebrow}</p>
+              <div className="min-w-0 lg:col-span-7">
+                <p className="hl text-sm font-medium text-[var(--accent)]" style={{ '--hl': 0 }}>
+                  {copy.hero.eyebrow}
+                </p>
 
-                <h1 className="mt-4 break-words text-[clamp(2.35rem,4.4vw,4.35rem)] leading-[1.05] tracking-tight text-[var(--ink)]">
+                <Split as="h1" hero className="mt-4 break-words text-[clamp(2.35rem,4.4vw,4.35rem)] leading-[1.05] tracking-tight text-[var(--ink)]">
                   <span className="font-bold tracking-tight">{copy.hero.lead}</span>{' '}
                   <span className="font-editorial font-normal">{copy.hero.statement}</span>
-                </h1>
+                </Split>
 
-                <p className="mt-5 max-w-[46ch] text-[clamp(1.05rem,1.35vw,1.25rem)] leading-relaxed text-[var(--ink-secondary)]">
+                <p className="hl mt-5 max-w-[46ch] text-[clamp(1.05rem,1.35vw,1.25rem)] leading-relaxed text-[var(--ink-secondary)]" style={{ '--hl': 3 }}>
                   {copy.hero.subtitle}
                 </p>
 
                 <ul
-                  className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[var(--ink-secondary)]"
+                  className="hl mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[var(--ink-secondary)]"
+                  style={{ '--hl': 4 }}
                   aria-label={copy.hero.focusAria}
                 >
                   {copy.hero.focusAreas.map((area) => (
@@ -180,7 +191,7 @@ export default function App({ skipIntro = false }) {
                   ))}
                 </ul>
 
-                <div className="mt-8 flex flex-wrap items-center gap-x-2.5 gap-y-2">
+                <div className="hl mt-8 flex flex-wrap items-center gap-x-2.5 gap-y-2" style={{ '--hl': 5 }}>
                   <a
                     href="#work"
                     className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full bg-[var(--ink)] px-5 text-sm font-semibold text-[var(--bg)] transition-opacity hover:opacity-90 active:scale-[0.98]"
@@ -218,7 +229,7 @@ export default function App({ skipIntro = false }) {
                 </div>
               </div>
 
-              <div className={`min-w-0 lg:col-span-5 ${skipIntro ? 'hero-settle hero-settle--late' : 'hero-portrait-enter'}`}>
+              <div className="hero-portrait-enter min-w-0 lg:col-span-5">
                 <div className="mx-auto max-w-[380px] overflow-hidden rounded-md border border-[var(--border)] bg-[var(--surface)] lg:ml-auto lg:mr-0 xl:max-w-[430px]">
                   <picture>
                     <source srcSet="/images/portrait-430.webp 430w, /images/portrait.webp 768w" sizes="(min-width: 1024px) 430px, 100vw" type="image/webp" />
@@ -292,9 +303,9 @@ export default function App({ skipIntro = false }) {
                 <Split as="h2" className="text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
                   {copy.overview.heading}
                 </Split>
-                <p className="rv mt-2.5 text-base leading-relaxed text-[var(--ink-secondary)]">
+                <Split as="p" by="words" className="mt-2.5 text-base leading-relaxed text-[var(--ink-secondary)]">
                   {copy.overview.subtitle}
-                </p>
+                </Split>
               </Reveal>
 
               <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2">
@@ -353,9 +364,9 @@ export default function App({ skipIntro = false }) {
                   <Split as="h2" className="mt-1 text-[clamp(1.7rem,2.4vw,2.25rem)] font-bold tracking-tight text-[var(--ink)]">
                     {copy.codeguardian.title}
                   </Split>
-                  <p className="rv mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  <Split as="p" by="words" className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
                     {copy.codeguardian.problem}
-                  </p>
+                  </Split>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -563,9 +574,9 @@ export default function App({ skipIntro = false }) {
                   <Split as="h2" className="mt-2 text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
                     {copy.biprism.title}
                   </Split>
-                  <p className="rv mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
+                  <Split as="p" by="words" className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
                     {copy.biprism.summary}
-                  </p>
+                  </Split>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -744,9 +755,9 @@ export default function App({ skipIntro = false }) {
                 <Split as="h2" className="text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
                   {copy.capabilities.heading}
                 </Split>
-                <p className="rv mt-2.5 text-base leading-relaxed text-[var(--ink-secondary)]">
+                <Split as="p" by="words" className="mt-2.5 text-base leading-relaxed text-[var(--ink-secondary)]">
                   {copy.capabilities.subtitle}
-                </p>
+                </Split>
               </Reveal>
 
               <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
@@ -811,9 +822,9 @@ export default function App({ skipIntro = false }) {
                 <Split as="h2" className="mt-2 max-w-2xl text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
                   {copy.contact.lead}
                 </Split>
-                <p className="rv mt-3 max-w-xl text-base leading-relaxed text-[var(--ink-secondary)]">
+                <Split as="p" by="words" className="mt-3 max-w-xl text-base leading-relaxed text-[var(--ink-secondary)]">
                   {copy.contact.detail}
-                </p>
+                </Split>
                 <p className="rv mt-4 font-mono text-sm font-medium text-[var(--ink)]">
                   {LINKS.emailRaw}
                 </p>
@@ -895,6 +906,7 @@ export default function App({ skipIntro = false }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="blueprint-dialog-title"
+            data-lenis-prevent
             onClick={() => setBlueprintOpen(false)}
             className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
           >

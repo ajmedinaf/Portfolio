@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { lockScroll, unlockScroll } from '../lib/smoothScroll';
 
 /**
  * Full-bleed video intro loader inspired by donprod.uk, adapted for Alejandro Medina:
@@ -55,6 +56,7 @@ export default function IntroLoader({ lang = 'en', onDone }) {
 
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    lockScroll();
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 
     const timers = new Set();
@@ -72,6 +74,7 @@ export default function IntroLoader({ lang = 'en', onDone }) {
       if (percentRef.current) percentRef.current.textContent = '100%';
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       document.body.style.overflow = prevOverflow;
+      unlockScroll();
       document.documentElement.classList.add('il-release');
       setPhase('exit');
 
@@ -114,6 +117,7 @@ export default function IntroLoader({ lang = 'en', onDone }) {
       timers.forEach((t) => window.clearTimeout(t));
       window.removeEventListener('keydown', onKeyDown);
       document.body.style.overflow = prevOverflow;
+      unlockScroll();
     };
   }, [finished]);
 
