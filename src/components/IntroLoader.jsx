@@ -11,7 +11,7 @@ import { lockScroll, unlockScroll } from '../lib/smoothScroll';
  * index.css). html.il-release is added mid-exit so the content starts moving under the fading cover.
  */
 
-const RUN_MS = 3800; // the satellite's trip along the orbit; the page is never released before it ends
+const RUN_MS = 3000; // the satellite's trip along the orbit; the page is never released before it ends
 const HOLD_MS = 250; // pause at 100% before the exit
 const MAX_WAIT_MS = 7000; // never hold the visitor longer than this for slow assets
 const EXIT_MS = 1500;
