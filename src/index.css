@@ -283,8 +283,8 @@ body::-webkit-scrollbar {
   width: 15rem;
   height: 5.5rem;
   margin: -2.75rem 0 0 -7.5rem;
-  /* Opaque so the orbit line and the satellite pass behind the percentage panel. */
-  background: linear-gradient(rgba(143, 126, 119, 0.05), rgba(143, 126, 119, 0.05)), #060505;
+  /* Translucent: the orbit line and the satellite stay visible, dimmed, as they pass behind the panel. */
+  background: rgba(10, 9, 9, 0.5);
   z-index: 1;
   animation: il-box-in 1100ms var(--ease-out-expo) 200ms both;
 }
