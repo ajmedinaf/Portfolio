@@ -59,7 +59,7 @@ export const CONTENT = {
           title: 'First Prize, University of Oviedo',
           subtitle: 'Cátedra INDRA Awards (2025–2026)',
           detail:
-            'Awarded to CodeGuardian with a 9.82/10 evaluation score, ranking first among 22 bachelor’s and master’s submissions.',
+            'Awarded to CodeGuardian with a 9.82/10 evaluation score, ranking first among 22 valued bachelor’s and master’s candidacies.',
           href: LINKS.resolution,
           linkLabel: 'Read official resolution',
         },
