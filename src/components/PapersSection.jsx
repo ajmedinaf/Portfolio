@@ -1,6 +1,8 @@
 import { ArrowUpRight } from './Icons';
 import { PUBLICATIONS } from '../data/papers';
 import Section from './Section';
+import Reveal from './Reveal';
+import Split from './Split';
 
 export default function PapersSection({ copy, lang }) {
   // Group publications by year in descending order while preserving entry order
@@ -22,17 +24,18 @@ export default function PapersSection({ copy, lang }) {
       className="section-band"
     >
       <div className="section-shell">
-        <div className="max-w-2xl">
-          <h2
+        <Reveal variant="group" className="max-w-2xl">
+          <Split
+            as="h2"
             id="writing-heading"
             className="text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]"
           >
             {copy.writing.heading}
-          </h2>
-          <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
+          </Split>
+          <Split as="p" by="words" className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
             {copy.writing.subtitle}
-          </p>
-        </div>
+          </Split>
+        </Reveal>
 
         <div className="mt-12 space-y-12">
           {groups.map((group) => (
@@ -47,7 +50,7 @@ export default function PapersSection({ copy, lang }) {
                 {group.items.map((pub) => {
                   const localized = pub[lang] || pub.en;
                   return (
-                    <div key={pub.id}>
+                    <Reveal key={pub.id}>
                       <article className="grid grid-cols-[1fr_84px] items-start gap-4 py-8 sm:grid-cols-[1fr_132px] sm:gap-8">
                       <div className="min-w-0">
                         <p className="text-xs font-medium text-[var(--ink-secondary)]">
@@ -119,7 +122,7 @@ export default function PapersSection({ copy, lang }) {
                         />
                       </a>
                       </article>
-                    </div>
+                    </Reveal>
                   );
                 })}
               </div>

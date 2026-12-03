@@ -14,6 +14,7 @@ import Navbar from './components/Navbar';
 import IntroLoader from './components/IntroLoader';
 import { initScrollRestoration } from './lib/scrollRestoration';
 import { initSmoothScroll, lockScroll, unlockScroll } from './lib/smoothScroll';
+import { initFocusSpread } from './lib/focusSpread';
 import { useDialogFocus } from './lib/useDialogFocus';
 import PapersSection from './components/PapersSection';
 import Reveal from './components/Reveal';
@@ -84,6 +85,7 @@ export default function App() {
   // Client-rendered page: restore #fragments and reload/back-forward positions once content exists.
   useEffect(() => initScrollRestoration(), []);
   useEffect(() => initSmoothScroll(), []);
+  useEffect(() => initFocusSpread(), []);
   // Modals scroll on their own: pause the page's smooth scroll while one is open.
   useEffect(() => {
     if (!blueprintOpen && !privacyOpen) return undefined;

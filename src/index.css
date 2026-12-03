@@ -525,44 +525,45 @@ body::-webkit-scrollbar {
 @keyframes unit-in {
   from {
     opacity: 0;
-    transform: translate3d(0, 100%, 0) rotateX(-90deg);
+    transform: translate3d(calc((var(--p, 0.5) - 0.5) * 300px + var(--lx, 0px) * 0.3), 150%, -160px) rotateX(-90deg) scale(0.55);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) rotateX(0deg);
+    transform: translate3d(0, 0, 0) rotateX(0deg) scale(1);
   }
 }
 
 @keyframes unit-out {
   from {
     opacity: 1;
-    transform: translate3d(0, 0, 0) rotateX(0deg);
+    transform: translate3d(0, 0, 0) rotateX(0deg) scale(1);
   }
   to {
     opacity: 0;
-    transform: translate3d(0, -100%, 0) rotateX(90deg);
+    transform: translate3d(calc((var(--p, 0.5) - 0.5) * 300px + var(--lx, 0px) * 0.3), -150%, -160px) rotateX(90deg) scale(0.55);
   }
 }
 
+/* Whole blocks only fade and settle (cheap on big layers); the text and links inside them do the dramatic part. */
 @keyframes block-in {
   from {
     opacity: 0;
-    transform: perspective(900px) translate3d(0, 64px, 0) rotateX(-26deg);
+    transform: translate3d(0, 70px, 0) scale(0.95);
   }
   to {
     opacity: 1;
-    transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes block-out {
   from {
     opacity: 1;
-    transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg);
+    transform: translate3d(0, 0, 0) scale(1);
   }
   to {
     opacity: 0;
-    transform: perspective(900px) translate3d(0, -48px, 0) rotateX(22deg);
+    transform: translate3d(0, -60px, 0) scale(0.95);
   }
 }
 
@@ -588,25 +589,26 @@ body::-webkit-scrollbar {
   }
 }
 
+/* Leaves come in from the outside: pushed away from the centre line (--lx), small and deep, tilted back. */
 @keyframes leaf-in {
   from {
     opacity: 0;
-    transform: perspective(800px) translate3d(0, 56%, 0) rotateX(-62deg);
+    transform: perspective(900px) translate3d(calc(var(--lx, 0px) * 0.7), 170px, -300px) rotateX(-52deg) scale(0.72);
   }
   to {
     opacity: 1;
-    transform: perspective(800px) translate3d(0, 0, 0) rotateX(0deg);
+    transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
   }
 }
 
 @keyframes leaf-out {
   from {
     opacity: 1;
-    transform: perspective(800px) translate3d(0, 0, 0) rotateX(0deg);
+    transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
   }
   to {
     opacity: 0;
-    transform: perspective(800px) translate3d(0, -56%, 0) rotateX(62deg);
+    transform: perspective(900px) translate3d(calc(var(--lx, 0px) * 0.7), -170px, -300px) rotateX(52deg) scale(0.72);
   }
 }
 
@@ -656,8 +658,8 @@ body::-webkit-scrollbar {
          of scroll (its own height would be only a few pixels). Letters form in the first third of the trip,
          break in the last quarter. */
       animation-range:
-        cover calc(var(--p) * 14%) cover calc(16% + var(--p) * 14%),
-        cover calc(72% + var(--p) * 8%) cover calc(90% + var(--p) * 8%);
+        cover calc(var(--p) * 14%) cover calc(26% + var(--p) * 14%),
+        cover calc(60% + var(--p) * 10%) cover calc(86% + var(--p) * 14%);
     }
 
     /* The hero heading arrives with the gather, so its letters only break away on scroll. */
@@ -702,15 +704,15 @@ body::-webkit-scrollbar {
        builds when it climbs into view and folds away when it leaves, in both directions. Headings that Split already
        builds letter by letter are left alone, and so is the header. The entry uses fill `backwards` so, once built, hover
        and press transforms work as normal. */
-    #main-content :is(p, h3, h4, h5, li, dt, dd, th, td, summary, figcaption, blockquote, div, a, button):not(
-        :has(:is(p, h3, h4, h5, li, dt, dd, th, td, summary, figcaption, blockquote, div, a, button, ul, ol, table, canvas, section, article))
+    #main-content :is(p, h2, h3, h4, h5, li, dt, dd, th, td, summary, figcaption, blockquote, div, a, button):not(
+        :has(:is(p, h2, h3, h4, h5, li, dt, dd, th, td, summary, figcaption, blockquote, div, a, button, ul, ol, table, canvas, section, article))
       ):not(:empty):not(.split *, .split, [data-no-form], [data-no-form] *) {
       transform-origin: 50% 100%;
       animation-name: leaf-in, leaf-out;
       animation-timing-function: var(--ease-out-expo), linear;
       animation-fill-mode: backwards, forwards;
       animation-timeline: view(), view();
-      animation-range: cover 0% cover 20%, cover 80% cover 100%;
+      animation-range: cover 0% cover 30%, cover 70% cover 100%;
     }
 
     .rule-draw {
