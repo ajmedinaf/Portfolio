@@ -283,7 +283,9 @@ body::-webkit-scrollbar {
   width: 15rem;
   height: 5.5rem;
   margin: -2.75rem 0 0 -7.5rem;
-  background: rgba(143, 126, 119, 0.05);
+  /* Opaque so the orbit line and the satellite pass behind the percentage panel. */
+  background: linear-gradient(rgba(143, 126, 119, 0.05), rgba(143, 126, 119, 0.05)), #060505;
+  z-index: 1;
   animation: il-box-in 1100ms var(--ease-out-expo) 200ms both;
 }
 
