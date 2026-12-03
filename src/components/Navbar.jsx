@@ -73,7 +73,7 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
   return (
     <header
       style={{ backgroundColor: 'var(--header-bg)' }}
-      className="sticky top-0 z-40 h-16 border-b border-[var(--border)] backdrop-blur-md transition-colors duration-200"
+      className="sticky top-0 z-40 h-16 border-b border-[var(--border)] backdrop-blur-sm transition-colors duration-200 sm:backdrop-blur-md"
     >
       <div className="section-shell flex h-full items-center justify-between">
         <a

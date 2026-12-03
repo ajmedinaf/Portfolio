@@ -4,36 +4,56 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0C0E11" />
-  <meta name="robots" content="index, follow" />
-  <meta name="description" content="Alejandro Medina — Software &amp; AI Systems Engineer building tools for verifying, evaluating, and understanding AI systems. Creator of CodeGuardian and Biprism." />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="author" content="Alejandro Medina" />
+  <meta name="description" content="Alejandro Medina (medinafdzz) — AI Research &amp; Systems Engineer building deterministic AI verification (CodeGuardian) and mechanistic interpretability tools (Biprism). First Prize Cátedra INDRA (9.82/10)." />
+  <meta name="keywords" content="Alejandro Medina, medinafdzz, AI Systems Engineer, AI Research Engineer, AI Verification, Mechanistic Interpretability, AI Safety, CodeGuardian, Biprism, LLM Evaluation, University of Oviedo" />
   <link rel="canonical" href="https://medinafdzz.is-a.dev/" />
+  <link rel="alternate" hreflang="en" href="https://medinafdzz.is-a.dev/" />
+  <link rel="alternate" hreflang="es" href="https://medinafdzz.is-a.dev/" />
+  <link rel="alternate" hreflang="x-default" href="https://medinafdzz.is-a.dev/" />
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <link rel="preload" href="/fonts/Satoshi-Variable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/images/portrait.webp" as="image" type="image/webp" fetchpriority="high" />
 
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Alejandro Medina" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="es_ES" />
   <meta property="og:url" content="https://medinafdzz.is-a.dev/" />
-  <meta property="og:title" content="Alejandro Medina — Engineering reliable AI" />
-  <meta property="og:description" content="I build tools for verifying, evaluating, and understanding AI systems. Creator of CodeGuardian and Biprism." />
+  <meta property="og:title" content="Alejandro Medina — AI Research &amp; Systems Engineering" />
+  <meta property="og:description" content="Engineering reliable AI: deterministic verification tooling (CodeGuardian), mechanistic interpretability research (Biprism), and technical reports." />
   <meta property="og:image" content="https://medinafdzz.is-a.dev/images/codeguardian-architecture.png" />
+  <meta property="og:image:alt" content="CodeGuardian deterministic AI verification system architecture blueprint by Alejandro Medina" />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Alejandro Medina — Engineering reliable AI" />
-  <meta name="twitter:description" content="Tools for verifying, evaluating, and understanding AI systems." />
+  <meta name="twitter:title" content="Alejandro Medina — AI Research &amp; Systems Engineering" />
+  <meta name="twitter:description" content="Tools for verifying, evaluating, and understanding AI systems. Creator of CodeGuardian and Biprism." />
   <meta name="twitter:image" content="https://medinafdzz.is-a.dev/images/codeguardian-architecture.png" />
 
-  <title>Alejandro Medina — Engineering reliable AI</title>
+  <title>Alejandro Medina — AI Research &amp; Systems Engineering</title>
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "WebSite",
+        "@id": "https://medinafdzz.is-a.dev/#website",
+        "url": "https://medinafdzz.is-a.dev/",
+        "name": "Alejandro Medina — Engineering reliable AI",
+        "inLanguage": ["en", "es"],
+        "author": { "@id": "https://medinafdzz.is-a.dev/#person" }
+      },
+      {
         "@type": "Person",
+        "@id": "https://medinafdzz.is-a.dev/#person",
         "name": "Alejandro Jesús Medina Fernández",
-        "alternateName": "Alejandro Medina",
+        "alternateName": ["Alejandro Medina", "medinafdzz"],
         "jobTitle": "Software & AI Systems Engineer",
         "url": "https://medinafdzz.is-a.dev/",
+        "image": "https://medinafdzz.is-a.dev/images/portrait.webp",
         "email": "mailto:amedinaf.it@gmail.com",
         "sameAs": [
           "https://github.com/medinafdzz",
@@ -66,6 +86,7 @@
       {
         "@type": "SoftwareSourceCode",
         "name": "CodeGuardian",
+        "author": { "@id": "https://medinafdzz.is-a.dev/#person" },
         "codeRepository": "https://github.com/medinafdzz/CodeGuardian",
         "programmingLanguage": ["Python", "Java"],
         "license": "https://opensource.org/licenses/MIT",
@@ -74,10 +95,35 @@
       {
         "@type": "SoftwareSourceCode",
         "name": "Biprism",
+        "author": { "@id": "https://medinafdzz.is-a.dev/#person" },
         "codeRepository": "https://github.com/medinafdzz/Biprism",
         "programmingLanguage": "Python",
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
-        "description": "Early-stage research project studying mechanistic interpretability for safety assurance in large language models."
+        "description": "Mechanistic interpretability research project studying internal LLM representations and causal activation patching."
+      },
+      {
+        "@type": "TechArticle",
+        "headline": "Beyond Compilation: Empirical Failure Modes of Bounded LLM Code Patches Under Fail-Closed Verification",
+        "author": { "@id": "https://medinafdzz.is-a.dev/#person" },
+        "datePublished": "2026-11-17",
+        "url": "https://medinafdzz.is-a.dev/papers/beyond-compilation-llm-verification.html",
+        "encodingFormat": "text/html"
+      },
+      {
+        "@type": "TechArticle",
+        "headline": "Local-First, Credential-Free Verification: Isolating Coding Agents via Two-Process Execution",
+        "author": { "@id": "https://medinafdzz.is-a.dev/#person" },
+        "datePublished": "2026-11-17",
+        "url": "https://medinafdzz.is-a.dev/papers/local-first-credential-free-verification.html",
+        "encodingFormat": "text/html"
+      },
+      {
+        "@type": "TechArticle",
+        "headline": "Biprism: Internal-State Predictive Gains Across Three Preregistered Studies and Causal Interpretability Protocol",
+        "author": { "@id": "https://medinafdzz.is-a.dev/#person" },
+        "datePublished": "2026-12-02",
+        "url": "https://medinafdzz.is-a.dev/papers/biprism-causal-interpretability-protocol.html",
+        "encodingFormat": "text/html"
       }
     ]
   }
@@ -92,6 +138,9 @@
       <ul>
         <li><a href="https://github.com/medinafdzz/CodeGuardian">CodeGuardian</a> — Deterministic AI code verification with isolated Docker testing.</li>
         <li><a href="https://github.com/medinafdzz/Biprism">Biprism</a> — Mechanistic interpretability research for language models.</li>
+        <li><a href="/papers/beyond-compilation-llm-verification.html">Beyond Compilation: Empirical Failure Modes of Bounded LLM Code Patches</a> (<a href="/papers/beyond-compilation-llm-verification.pdf">PDF</a>)</li>
+        <li><a href="/papers/local-first-credential-free-verification.html">Local-First, Credential-Free Verification</a> (<a href="/papers/local-first-credential-free-verification.pdf">PDF</a>)</li>
+        <li><a href="/papers/biprism-causal-interpretability-protocol.html">Biprism: Internal-State Predictive Gains and Causal Protocol</a> (<a href="/papers/biprism-causal-interpretability-protocol.pdf">PDF</a>)</li>
         <li><a href="/CV.pdf">Download CV</a> · <a href="https://www.linkedin.com/in/medinafdzz">LinkedIn</a> · <a href="mailto:amedinaf.it@gmail.com">amedinaf.it@gmail.com</a></li>
       </ul>
     </main>

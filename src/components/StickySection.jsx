@@ -1,33 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { m, useScroll, useTransform } from 'motion/react';
 
-/**
- * Apple-style sticky curtain section with smooth scroll-linked receding fade.
- * Uses a non-sticky exit sentinel immediately following the sticky section so
- * useScroll tracks 0 -> 1 cleanly as the next curtain rises over this section.
- */
-export default function StickySection({
-  id,
-  zIndex = 10,
-  surface = 'bg',
-  isLast = false,
-  className = '',
-  children,
-  ...rest
-}) {
+function DesktopStickySection({ id, zIndex, surface, isLast, className, children, rest }) {
   const sectionRef = useRef(null);
   const exitTriggerRef = useRef(null);
   const [stickyTop, setStickyTop] = useState(64);
-  const [isDesktop, setIsDesktop] = useState(false);
 
   useEffect(() => {
     const update = () => {
-      const desktop = window.innerWidth >= 1024;
-      setIsDesktop(desktop);
-      if (!desktop || !sectionRef.current) {
-        setStickyTop(64);
-        return;
-      }
+      if (!sectionRef.current) return;
       const vh = window.innerHeight;
       const rectH = sectionRef.current.offsetHeight;
       const computedTop = rectH > vh - 64 ? vh - rectH : 64;
@@ -37,7 +18,7 @@ export default function StickySection({
     update();
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
     if (ro && sectionRef.current) ro.observe(sectionRef.current);
-    window.addEventListener('resize', update);
+    window.addEventListener('resize', update, { passive: true });
     return () => {
       if (ro) ro.disconnect();
       window.removeEventListener('resize', update);
@@ -65,26 +46,18 @@ export default function StickySection({
       <section
         ref={sectionRef}
         id={id}
-        style={
-          isDesktop
-            ? { position: 'sticky', top: `${stickyTop}px`, zIndex }
-            : { position: 'relative', zIndex }
-        }
+        style={{ position: 'sticky', top: `${stickyTop}px`, zIndex }}
         className={`scroll-mt-16 border-b border-[var(--border)] lg:flex lg:min-h-[calc(100dvh-4rem)] lg:flex-col lg:justify-center ${bgClass} ${curtainShadow} ${className}`}
         {...rest}
       >
         <m.div
-          style={
-            isDesktop && !isLast
-              ? { opacity, scale, y, transformOrigin: 'center center' }
-              : undefined
-          }
-          className={isDesktop && !isLast ? 'w-full will-change-transform' : 'w-full'}
+          style={!isLast ? { opacity, scale, y, transformOrigin: 'center center' } : undefined}
+          className={!isLast ? 'w-full will-change-transform' : 'w-full'}
         >
           {children}
         </m.div>
 
-        {isDesktop && !isLast && (
+        {!isLast && (
           <m.div
             aria-hidden="true"
             style={{ opacity: scrimOpacity }}
@@ -93,11 +66,60 @@ export default function StickySection({
         )}
       </section>
 
-      <div
-        ref={exitTriggerRef}
-        aria-hidden="true"
-        className="pointer-events-none h-0 w-full"
-      />
+      <div ref={exitTriggerRef} aria-hidden="true" className="pointer-events-none h-0 w-full" />
     </>
+  );
+}
+
+/**
+ * On mobile (<1024px), renders a zero-JS-overhead plain <section> with no scroll
+ * listeners or ResizeObservers so touch momentum scrolling stays 100% native.
+ * On desktop (>=1024px), mounts the Apple-style sticky curtain with receding fade.
+ */
+export default function StickySection({
+  id,
+  zIndex = 10,
+  surface = 'bg',
+  isLast = false,
+  className = '',
+  children,
+  ...rest
+}) {
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onChange = (e) => setIsDesktop(e.matches);
+    setIsDesktop(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  if (isDesktop) {
+    return (
+      <DesktopStickySection
+        id={id}
+        zIndex={zIndex}
+        surface={surface}
+        isLast={isLast}
+        className={className}
+        rest={rest}
+      >
+        {children}
+      </DesktopStickySection>
+    );
+  }
+
+  const bgClass = surface === 'surface' ? 'bg-[var(--surface)]' : 'bg-[var(--bg)]';
+  return (
+    <section
+      id={id}
+      className={`relative scroll-mt-16 border-b border-[var(--border)] ${bgClass} ${className}`}
+      {...rest}
+    >
+      {children}
+    </section>
   );
 }

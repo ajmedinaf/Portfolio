@@ -211,7 +211,7 @@ export default function InterpretabilityCanvas({ copy, theme }) {
         onKeyDown={handleKeyDown}
         role="img"
         aria-label={copy.aria}
-        className="block h-[270px] w-full cursor-crosshair focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]"
+        className="block h-[270px] w-full cursor-crosshair touch-pan-y focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]"
       />
 
       <div

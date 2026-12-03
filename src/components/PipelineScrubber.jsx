@@ -329,6 +329,7 @@ export default function PipelineScrubber({ stages, labels, theme }) {
     let rafId = 0;
     let isVisible = false;
     let lastTs = performance.now();
+    let lastDrawTs = 0;
 
     const stopLoop = () => {
       if (rafId) {
@@ -346,7 +347,13 @@ export default function PipelineScrubber({ stages, labels, theme }) {
       lastTs = now;
       const nextP = (progressRef.current + dt / CYCLE_MS) % 1;
       progressRef.current = nextP;
-      drawBlueprintFrame(canvasRef.current, nextP, themeRef.current);
+
+      const isCompact = (canvasRef.current?.clientWidth || 720) < 520;
+      if (!isCompact || now - lastDrawTs >= 32) {
+        lastDrawTs = now;
+        drawBlueprintFrame(canvasRef.current, nextP, themeRef.current);
+      }
+
       const nextStage = Math.min(3, Math.floor(nextP * 4));
       setActiveStage((prev) => (prev === nextStage ? prev : nextStage));
       rafId = window.requestAnimationFrame(tick);
