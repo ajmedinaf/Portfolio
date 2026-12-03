@@ -1,0 +1,160 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>html,body{margin:0;background:#050608}canvas{display:block}</style>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+// Flight through a silicon die: copper traces, data pulses, chips and model tokens.
+// Fully deterministic and periodic in t (0..1), so the rendered video loops without a seam.
+const W = 1280, H = 720, CELLS = 6; // the camera advances exactly CELLS cells per loop
+const main = document.getElementById('c').getContext('2d');
+const off = document.createElement('canvas'); off.width = W; off.height = H;
+const g = off.getContext('2d');
+
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = rng(20261203);
+
+const PLANE = 1.15, NEAR = 0.22, FAR = 34, F = 0.95 * H;
+const ACC = [109, 152, 240], ACC2 = [50, 94, 186], PULSE = [214, 230, 255], SPARK = [255, 150, 70];
+
+// traces: Manhattan routes on floor (+1) and ceiling (-1) planes, period CELLS in z
+const traces = [];
+for (let i = 0; i < 46; i++) {
+  const side = i % 2 ? 1 : -1;
+  let x = Math.round((R() * 10 - 5) * 4) / 4, z = R() * CELLS;
+  const pts = [[x, z]];
+  const n = 2 + Math.floor(R() * 3);
+  for (let k = 0; k < n; k++) {
+    if (k % 2 === 0) z += 0.8 + R() * 1.8; else x += (R() < 0.5 ? -1 : 1) * (0.5 + R() * 1.5);
+    pts.push([x, z]);
+  }
+  traces.push({ side, pts, speed: 1 + Math.floor(R() * 3), phase: R(), spark: R() < 0.12 });
+}
+const chips = [];
+for (let i = 0; i < 16; i++) chips.push({ side: i % 2 ? 1 : -1, x: (R() * 8 - 4), z: R() * CELLS, w: 0.25 + R() * 0.35, d: 0.25 + R() * 0.45, hot: R() < 0.3 });
+const WORDS = ['0x3F', 'attn', 'softmax', 'ReLU', '∂L/∂w', 'INT8', 'q·kᵀ', 'LLM', 'tok', 'σ(x)', 'SAE', 'FFN', 'logits', 'verify()', 'bf16', 'KV'];
+const tokens = [];
+for (let i = 0; i < 12; i++) tokens.push({ s: WORDS[i % WORDS.length], x: R() * 4.2 - 2.1, y: R() * 1.6 - 0.8, z: R() * CELLS, a: 0.3 + R() * 0.4 });
+
+function proj(x, y, z, cx, cy) { return [cx + F * x / z, cy + F * y / z]; }
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${Math.max(0, Math.min(1, a))})`;
+const depthAlpha = (z) => Math.min(1, (z - NEAR) / 0.9) * Math.pow(1 - Math.min(1, z / FAR), 1.6);
+
+function line3(ctx, a, b, col, w, cx, cy, camz) {
+  // segment between world points (x,y,z) a,b with z in world coords; clipped to the near plane
+  let [ax, ay, az] = a, [bx, by, bz] = b; az -= camz; bz -= camz;
+  if (az < NEAR && bz < NEAR) return;
+  if (az < NEAR) { const t = (NEAR - az) / (bz - az); ax += (bx - ax) * t; ay += (by - ay) * t; az = NEAR; }
+  if (bz < NEAR) { const t = (NEAR - bz) / (az - bz); bx += (ax - bx) * t; by += (ay - by) * t; bz = NEAR; }
+  const p = proj(ax, ay, az, cx, cy), q = proj(bx, by, bz, cx, cy);
+  const al = depthAlpha((az + bz) / 2);
+  if (al <= 0.01) return;
+  ctx.strokeStyle = rgba(col, al); ctx.lineWidth = Math.max(0.6, w * F / ((az + bz) / 2) * 0.012);
+  ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
+}
+
+function drawScene(ctx, u) {
+  const camz = u * CELLS, sway = Math.sin(u * Math.PI * 2);
+  const cx = W / 2 + sway * 46, cy = H / 2 + Math.cos(u * Math.PI * 2) * 22;
+  ctx.save();
+  ctx.fillStyle = '#050608'; ctx.fillRect(0, 0, W, H);
+  ctx.translate(W / 2, H / 2); ctx.rotate(sway * 0.035); ctx.translate(-W / 2, -H / 2);
+  const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, H * 0.9);
+  const pulse = 0.5 + 0.5 * Math.sin(u * Math.PI * 4);
+  bg.addColorStop(0, `rgba(60,110,230,${0.28 + 0.12 * pulse})`); bg.addColorStop(0.35, 'rgba(20,40,100,0.16)'); bg.addColorStop(1, 'rgba(5,6,8,0)');
+  ctx.fillStyle = bg; ctx.fillRect(-100, -100, W + 200, H + 200);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+  for (const side of [-1, 1]) {
+    const y = side * PLANE;
+    // longitudinal rails
+    for (let k = -9; k <= 9; k++) {
+      const x = k * 0.6;
+      let prev = null;
+      for (let z = camz + NEAR; z <= camz + FAR; z += 1.7) {
+        const p = [x, y, z];
+        if (prev) line3(ctx, prev, p, ACC2, 0.9, cx, cy, camz);
+        prev = p;
+      }
+    }
+    // lateral rungs every cell (moving toward the camera)
+    for (let j = Math.floor(camz); j < camz + FAR; j++) line3(ctx, [-6, y, j], [6, y, j], ACC2, 0.7, cx, cy, camz);
+  }
+
+  // traces and their data packets
+  const rep0 = Math.floor(camz / CELLS) - 0, reps = Math.ceil(FAR / CELLS) + 1;
+  for (const tr of traces) for (let r = rep0; r < rep0 + reps; r++) {
+    const y = tr.side * PLANE, zo = r * CELLS;
+    const world = tr.pts.map(([x, z]) => [x, y, z + zo]);
+    let total = 0; const segs = [];
+    for (let i = 1; i < world.length; i++) { const a = world[i - 1], b = world[i]; const l = Math.hypot(b[0] - a[0], b[2] - a[2]); segs.push([a, b, l]); total += l; }
+    const col = tr.spark ? SPARK : ACC;
+    for (const [a, b] of segs) { line3(ctx, a, b, col, 2.4, cx, cy, camz); }
+    // packet position (integer speed => seamless loop)
+    let d = ((u * tr.speed + tr.phase) % 1) * total;
+    for (const [a, b, l] of segs) {
+      if (d <= l) {
+        const t = d / l, p = [a[0] + (b[0] - a[0]) * t, y, a[2] + (b[2] - a[2]) * t], z = p[2] - camz;
+        if (z > NEAR) {
+          const s = proj(p[0], y, z, cx, cy), al = depthAlpha(z), rad = Math.max(1.5, 0.07 * F / z);
+          const gr = ctx.createRadialGradient(s[0], s[1], 0, s[0], s[1], rad * 5);
+          gr.addColorStop(0, rgba(tr.spark ? [255, 220, 170] : PULSE, al)); gr.addColorStop(0.25, rgba(col, al * 0.55)); gr.addColorStop(1, rgba(col, 0));
+          ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(s[0], s[1], rad * 5, 0, 7); ctx.fill();
+        }
+        break;
+      }
+      d -= l;
+    }
+  }
+
+  // chips
+  for (const c of chips) for (let r = rep0; r < rep0 + reps; r++) {
+    const y = c.side * PLANE, z0 = c.z + r * CELLS;
+    if (z0 + c.d < camz + NEAR || z0 > camz + FAR) continue;
+    const q = [[c.x - c.w, z0], [c.x + c.w, z0], [c.x + c.w, z0 + c.d * 2], [c.x - c.w, z0 + c.d * 2]];
+    for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4]; line3(ctx, [a[0], y, a[1]], [b[0], y, b[1]], c.hot ? PULSE : ACC, 2.2, cx, cy, camz); }
+    for (let i = 0; i <= 6; i++) { // pins along the long sides
+      const zz = z0 + (c.d * 2) * (i / 6);
+      line3(ctx, [c.x - c.w, y, zz], [c.x - c.w - 0.14, y, zz], ACC, 1.2, cx, cy, camz);
+      line3(ctx, [c.x + c.w, y, zz], [c.x + c.w + 0.14, y, zz], ACC, 1.2, cx, cy, camz);
+    }
+    const zc = z0 + c.d - camz;
+    if (zc > NEAR) { // die glow
+      const s = proj(c.x, y, zc, cx, cy), rad = c.w * F / zc, al = depthAlpha(zc) * (c.hot ? 0.8 : 0.35);
+      const gr = ctx.createRadialGradient(s[0], s[1], 0, s[0], s[1], rad * 1.6);
+      gr.addColorStop(0, rgba(c.hot ? PULSE : ACC, al)); gr.addColorStop(1, rgba(ACC, 0));
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(s[0], s[1], rad * 1.6, 0, 7); ctx.fill();
+    }
+  }
+
+  // floating model tokens
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const t of tokens) for (let r = rep0; r < rep0 + reps; r++) {
+    const z = t.z + r * CELLS - camz;
+    if (z < 0.5 || z > FAR * 0.7) continue;
+    const s = proj(t.x, t.y, z, cx, cy), size = Math.max(7, 0.15 * F / z);
+    ctx.font = `500 ${size}px "DejaVu Sans Mono", monospace`;
+    ctx.fillStyle = rgba(PULSE, depthAlpha(z) * t.a);
+    ctx.fillText(t.s, s[0], s[1]);
+  }
+
+  // vanishing-point bloom + vignette
+  const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, 120);
+  core.addColorStop(0, `rgba(190,215,255,${0.5 + 0.2 * pulse})`); core.addColorStop(1, 'rgba(60,110,230,0)');
+  ctx.fillStyle = core; ctx.fillRect(cx - 140, cy - 140, 280, 280);
+  ctx.restore();
+  const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.95);
+  vg.addColorStop(0, 'rgba(5,6,8,0)'); vg.addColorStop(1, 'rgba(5,6,8,0.85)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+}
+
+// motion-blurred frame: average of K sub-frames across a shutter of `shutter` frame intervals
+window.renderFrame = (frame, frames, K = 5, shutter = 0.7) => {
+  for (let s = 0; s < K; s++) {
+    const u = (frame + (s / (K - 1) - 0.5) * shutter) / frames;
+    drawScene(g, ((u % 1) + 1) % 1);
+    main.globalAlpha = 1 / (s + 1); main.drawImage(off, 0, 0);
+  }
+  main.globalAlpha = 1;
+  return document.getElementById('c').toDataURL('image/jpeg', 0.93);
+};
+</script>

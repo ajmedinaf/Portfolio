@@ -95,30 +95,23 @@ body::-webkit-scrollbar {
 }
 
 /* ============================================================
-   Intro loader — donprod.uk-inspired full-bleed AI showreel + HUD
+   Intro loader: a flight through the die
+   Full-screen video (public/media/loader.*) under a live counter, a cube that turns through the name and
+   the portfolio keywords in the corners. On exit the whole layer lifts away like a curtain (one transform,
+   compositor only) while the hero builds itself underneath (see "Hero build" below).
    ============================================================ */
 .il {
-  --il-bg: #050608;
-  --il-ink: #f2f2ed;
-  --il-muted: rgba(242, 242, 237, 0.72);
-  --il-accent: #6d98f0;
+  --il-cube: 54px;
+  --il-cube-half: 27px;
   position: fixed;
   inset: 0;
   z-index: 100;
   overflow: hidden;
-  background: var(--il-bg);
-  color: var(--il-ink);
-  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-  clip-path: inset(0 0 0 0);
-  transition: clip-path 460ms cubic-bezier(0.83, 0, 0.17, 1), opacity 320ms ease;
-}
-
-.il[data-phase='exit'] {
-  pointer-events: none;
-  clip-path: inset(0 0 100% 0);
+  background: #050608;
+  color: #eaf0ff;
+  font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+  contain: strict;
+  will-change: transform;
 }
 
 .il-video {
@@ -127,221 +120,120 @@ body::-webkit-scrollbar {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: contrast(1.06) brightness(0.74);
-  transform: scale(1.02);
 }
 
-.il-scrim {
+.il-shade {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 50% 50%, rgba(5, 6, 8, 0.18) 0%, rgba(5, 6, 8, 0.72) 85%),
-    linear-gradient(to bottom, rgba(5, 6, 8, 0.55) 0%, transparent 24%, transparent 76%, rgba(5, 6, 8, 0.6) 100%);
+    radial-gradient(ellipse at center, rgba(5, 6, 8, 0.15) 0%, rgba(5, 6, 8, 0.55) 70%, rgba(5, 6, 8, 0.85) 100%);
 }
 
-/* Edge HUD bars */
-.il-hud {
+.il-corner {
   position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: clamp(1rem, 2.6vw, 1.85rem) clamp(1.1rem, 3.2vw, 2.5rem);
-  font-size: clamp(0.65rem, 1.05vw, 0.78rem);
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  font-size: 11px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--il-ink);
-}
-
-.il-hud--top {
-  top: 0;
-}
-
-.il-hud--bottom {
-  bottom: 0;
-}
-
-.il-hud-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.il-hud-group--right {
-  justify-content: flex-end;
-}
-
-.il-hud-center {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  color: rgba(234, 240, 255, 0.82);
   white-space: nowrap;
 }
+.il-corner--tl { top: 20px; left: 20px; }
+.il-corner--tc { top: 20px; left: 50%; transform: translateX(-50%); }
+.il-corner--tr { top: 20px; right: 20px; }
+.il-corner--bl { bottom: 20px; left: 20px; }
+.il-corner--br { bottom: 20px; right: 20px; }
 
-@media (max-width: 639px) {
-  .il-hud-center {
-    display: none;
-  }
+@media (max-width: 720px) {
+  .il-corner { font-size: 9.5px; letter-spacing: 0.1em; }
+  .il-corner--tc, .il-corner--tr { display: none; }
 }
 
-.il-diamonds {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  opacity: 0.8;
-}
-
-.il-accent {
-  color: var(--il-accent);
-}
-
-.il-mask {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: bottom;
-}
-
-.il-rise {
-  display: inline-block;
-  animation: il-rise 580ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
-}
-
-.il-rise--d1 {
-  animation-delay: 220ms;
-}
-
-.il-rise--d2 {
-  animation-delay: 300ms;
-}
-
-@keyframes il-rise {
-  from {
-    transform: translate3d(0, 110%, 0);
-    opacity: 0;
-  }
-  to {
-    transform: translate3d(0, 0, 0);
-    opacity: 1;
-  }
-}
-
-/* Animated Cobalt strikethrough on TRUST / CONFIAR */
-.il-strike {
-  position: relative;
-  display: inline-block;
-  color: var(--il-muted);
-}
-
-.il-strike::after {
-  content: '';
-  position: absolute;
-  left: -3%;
-  right: -3%;
-  top: 52%;
-  height: 2px;
-  background: var(--il-accent);
-  transform-origin: left center;
-  transform: scaleX(0);
-  animation: il-strike-draw 520ms cubic-bezier(0.83, 0, 0.17, 1) 720ms forwards;
-}
-
-@keyframes il-strike-draw {
-  to {
-    transform: scaleX(1);
-  }
-}
-
-/* Center frosted letter tile (M · E · D · I · N · A) + percentage */
 .il-center {
-  position: relative;
-  z-index: 2;
+  position: absolute;
+  top: 50%;
+  left: 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  height: 100%;
-  gap: 0.9rem;
+  gap: 18px;
+  transform: translate(-50%, -50%);
 }
 
 .il-cube {
-  position: relative;
-  width: clamp(68px, 11vmin, 86px);
-  height: clamp(68px, 11vmin, 86px);
-  overflow: hidden;
-  border-radius: 6px;
-  border: 1px solid rgba(242, 242, 237, 0.24);
-  background: rgba(12, 14, 17, 0.42);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  width: var(--il-cube);
+  height: var(--il-cube);
+  perspective: 420px;
 }
 
-.il-cube-letter {
+.il-cube-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 460ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.il-cube-face {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  font-size: clamp(2rem, 5.2vmin, 2.85rem);
+  font-family: var(--font-sans, 'Satoshi', system-ui, sans-serif);
+  font-size: 28px;
   font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--il-ink);
-  transform: translate3d(0, 105%, 0);
-  opacity: 0;
-  animation: il-letter-cycle 660ms cubic-bezier(0.83, 0, 0.17, 1) calc(var(--idx) * 410ms + 120ms) both;
+  color: #050608;
+  background: #eaf0ff;
+  backface-visibility: hidden;
+  border-radius: 3px;
 }
 
-.il-cube-letter:last-child {
-  animation: il-letter-hold 520ms cubic-bezier(0.83, 0, 0.17, 1) calc(var(--idx) * 410ms + 120ms) both;
-}
-
-@keyframes il-letter-cycle {
-  0% {
-    transform: translate3d(0, 105%, 0);
-    opacity: 0;
-  }
-  26% {
-    transform: translate3d(0, 0, 0);
-    opacity: 1;
-  }
-  72% {
-    transform: translate3d(0, 0, 0);
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(0, -105%, 0);
-    opacity: 0;
-  }
-}
-
-@keyframes il-letter-hold {
-  0% {
-    transform: translate3d(0, 105%, 0);
-    opacity: 0;
-  }
-  100% {
-    transform: translate3d(0, 0, 0);
-    opacity: 1;
-  }
-}
-
-.il-perc-wrap {
-  overflow: hidden;
-}
-
-.il-perc {
-  display: inline-block;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
+.il-count {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  font-size: 13px;
+  letter-spacing: 0.12em;
   font-variant-numeric: tabular-nums;
-  color: var(--il-ink);
-  animation: il-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+.il-status {
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(234, 240, 255, 0.6);
+}
+
+.il-line {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 48px;
+  height: 1px;
+  background: rgba(234, 240, 255, 0.18);
+}
+.il-line > span {
+  display: block;
+  height: 100%;
+  background: #eaf0ff;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* Exit: the center fades first, then the whole layer lifts away while the video drifts the other way. */
+.il[data-phase='exit'] {
+  transform: translate3d(0, -100%, 0);
+  transition: transform var(--il-exit, 1000ms) cubic-bezier(0.76, 0, 0.24, 1);
+}
+.il[data-phase='exit'] .il-video {
+  transform: translate3d(0, 28%, 0) scale(1.08);
+  transition: transform var(--il-exit, 1000ms) cubic-bezier(0.76, 0, 0.24, 1);
+}
+.il[data-phase='exit'] .il-center,
+.il[data-phase='exit'] .il-line,
+.il[data-phase='exit'] .il-corner {
+  opacity: 0;
+  transition: opacity 280ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
