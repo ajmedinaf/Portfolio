@@ -95,145 +95,256 @@ body::-webkit-scrollbar {
 }
 
 /* ============================================================
-   Intro loader: a flight through the die
-   Full-screen video (public/media/loader.*) under a live counter, a cube that turns through the name and
-   the portfolio keywords in the corners. On exit the whole layer lifts away like a curtain (one transform,
-   compositor only) while the hero builds itself underneath (see "Hero build" below).
+   Intro loader (after theastralfrontier.com): a star chart that draws itself, a satellite on its orbit and a
+   framed box that fills from both edges. Pure CSS + one inline SVG; every animation is transform or opacity.
+   Exit: the chart collapses onto the centre while the page gathers there (see "Gather" below).
    ============================================================ */
 .il {
-  --il-cube: 54px;
-  --il-cube-half: 27px;
+  --il-ink: #8f7e77;
+  --il-ink-soft: rgba(143, 126, 119, 0.5);
   position: fixed;
   inset: 0;
   z-index: 100;
   overflow: hidden;
-  background: #050608;
-  color: #eaf0ff;
+  background: #000;
+  color: var(--il-ink);
   font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
   contain: strict;
-  will-change: transform;
+  cursor: progress;
 }
 
-.il-video {
+.il-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 45% at 50% 0%, rgba(143, 126, 119, 0.13), transparent 70%),
+    radial-gradient(70% 40% at 50% 100%, rgba(143, 126, 119, 0.1), transparent 72%);
+}
+
+.il-orbit {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  transform-origin: 50% 50%;
 }
 
-.il-shade {
+.il-arc {
+  stroke: rgba(143, 126, 119, 0.34);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.il-arc--faint {
+  stroke: rgba(143, 126, 119, 0.12);
+}
+
+.il-sat-ring {
+  stroke: rgba(143, 126, 119, 0.55);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.il-sat-ring--outer {
+  stroke: rgba(143, 126, 119, 0.22);
+}
+
+.il-sat-body {
+  fill: var(--il-ink);
+}
+
+.il-sat-panel {
+  stroke: var(--il-ink);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Dashed grid, drawn in from the start. */
+.il-line {
   position: absolute;
-  inset: 0;
+  display: block;
+  opacity: 0.5;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse at center, rgba(5, 6, 8, 0.15) 0%, rgba(5, 6, 8, 0.55) 70%, rgba(5, 6, 8, 0.85) 100%);
+}
+
+.il-line--h {
+  left: 0;
+  right: 0;
+  top: calc(var(--n) * 1%);
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--il-ink-soft) 0 9px, transparent 9px 18px);
+  transform-origin: 0 50%;
+  animation: il-draw-x 900ms var(--ease-out-expo) calc(var(--i) * 90ms) both;
+}
+
+.il-line--v {
+  top: 0;
+  bottom: 0;
+  left: calc(var(--n) * 1%);
+  width: 1px;
+  background: repeating-linear-gradient(180deg, var(--il-ink-soft) 0 9px, transparent 9px 18px);
+  transform-origin: 50% 0;
+  animation: il-draw-y 900ms var(--ease-out-expo) calc(var(--i) * 90ms + 80ms) both;
 }
 
 .il-corner {
   position: absolute;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(234, 240, 255, 0.82);
-  white-space: nowrap;
+  display: block;
+  width: 18px;
+  height: 18px;
+  border: 0 solid var(--il-ink);
+  opacity: 0.7;
 }
-.il-corner--tl { top: 20px; left: 20px; }
-.il-corner--tc { top: 20px; left: 50%; transform: translateX(-50%); }
-.il-corner--tr { top: 20px; right: 20px; }
-.il-corner--bl { bottom: 20px; left: 20px; }
-.il-corner--br { bottom: 20px; right: 20px; }
+.il-corner--tl { top: 18px; left: 18px; border-top-width: 1px; border-left-width: 1px; }
+.il-corner--tr { top: 18px; right: 18px; border-top-width: 1px; border-right-width: 1px; }
+.il-corner--bl { bottom: 18px; left: 18px; border-bottom-width: 1px; border-left-width: 1px; }
+.il-corner--br { bottom: 18px; right: 18px; border-bottom-width: 1px; border-right-width: 1px; }
 
-@media (max-width: 720px) {
-  .il-corner { font-size: 9.5px; letter-spacing: 0.1em; }
-  .il-corner--tc, .il-corner--tr { display: none; }
-}
-
-.il-center {
+.il-tag {
   position: absolute;
+  left: 38px;
   top: 50%;
-  left: 50%;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 18px;
-  transform: translate(-50%, -50%);
+  gap: 8px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--il-ink-soft);
+  animation: il-fade 700ms ease 300ms both;
 }
 
-.il-cube {
-  width: var(--il-cube);
-  height: var(--il-cube);
-  perspective: 420px;
+.il-reticle {
+  position: absolute;
+  left: 34px;
+  bottom: 36px;
+  stroke: var(--il-ink);
+  stroke-width: 1;
+  opacity: 0.8;
+  animation: il-spin 9s linear infinite;
 }
 
-.il-cube-body {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transition: transform 460ms cubic-bezier(0.16, 1, 0.3, 1);
+/* Centre box: 15rem x 5.5rem, corner brackets, filling from both edges towards the middle. */
+.il-box {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 15rem;
+  height: 5.5rem;
+  margin: -2.75rem 0 0 -7.5rem;
+  background: rgba(143, 126, 119, 0.05);
+  animation: il-box-in 700ms var(--ease-out-expo) 120ms both;
 }
 
-.il-cube-face {
+.il-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: rgba(143, 126, 119, 0.22);
+  transform: scaleX(0);
+  will-change: transform;
+}
+.il-fill--l { left: 0; transform-origin: 0 50%; }
+.il-fill--r { right: 0; transform-origin: 100% 50%; }
+
+.il-bracket {
+  position: absolute;
+  display: block;
+  width: 12px;
+  height: 12px;
+  border: 0 solid var(--il-ink);
+}
+.il-bracket--tl { top: 0; left: 0; border-top-width: 1.5px; border-left-width: 1.5px; }
+.il-bracket--tr { top: 0; right: 0; border-top-width: 1.5px; border-right-width: 1.5px; }
+.il-bracket--bl { bottom: 0; left: 0; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+.il-bracket--br { bottom: 0; right: 0; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+.il-pct {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-sans, 'Satoshi', system-ui, sans-serif);
-  font-size: 28px;
-  font-weight: 800;
-  color: #050608;
-  background: #eaf0ff;
-  backface-visibility: hidden;
-  border-radius: 3px;
-}
-
-.il-count {
   display: flex;
-  align-items: baseline;
-  gap: 2px;
+  align-items: center;
+  justify-content: center;
   font-size: 13px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   font-variant-numeric: tabular-nums;
+  color: var(--il-ink);
 }
 
-.il-status {
-  font-size: 10px;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: rgba(234, 240, 255, 0.6);
+@keyframes il-draw-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes il-draw-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes il-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes il-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes il-box-in {
+  from { opacity: 0; transform: scale(0.88); }
+  to { opacity: 1; transform: scale(1); }
 }
 
-.il-line {
-  position: absolute;
-  left: 20px;
-  right: 20px;
-  bottom: 48px;
-  height: 1px;
-  background: rgba(234, 240, 255, 0.18);
-}
-.il-line > span {
-  display: block;
-  height: 100%;
-  background: #eaf0ff;
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-}
-
-/* Exit: the center fades first, then the whole layer lifts away while the video drifts the other way. */
+/* ---- Exit: everything is pulled onto the centre, then the cover dissolves over the arriving page. ---- */
 .il[data-phase='exit'] {
-  transform: translate3d(0, -100%, 0);
-  transition: transform var(--il-exit, 1000ms) cubic-bezier(0.76, 0, 0.24, 1);
+  pointer-events: none;
+  animation: il-cover-out 420ms ease-in 330ms both;
 }
-.il[data-phase='exit'] .il-video {
-  transform: translate3d(0, 28%, 0) scale(1.08);
-  transition: transform var(--il-exit, 1000ms) cubic-bezier(0.76, 0, 0.24, 1);
+
+.il[data-phase='exit'] .il-line--h {
+  animation: il-to-centre-y 520ms cubic-bezier(0.7, 0, 0.2, 1) both;
 }
-.il[data-phase='exit'] .il-center,
-.il[data-phase='exit'] .il-line,
-.il[data-phase='exit'] .il-corner {
-  opacity: 0;
-  transition: opacity 280ms ease-out;
+.il[data-phase='exit'] .il-line--v {
+  animation: il-to-centre-x 520ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+.il[data-phase='exit'] .il-box {
+  animation: il-box-out 520ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+.il[data-phase='exit'] .il-orbit {
+  animation: il-orbit-out 520ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+.il[data-phase='exit'] .il-tag,
+.il[data-phase='exit'] .il-reticle {
+  animation: il-fade-out 240ms ease both;
+}
+.il[data-phase='exit'] .il-corner--tl { animation: il-corner-tl 560ms cubic-bezier(0.7, 0, 0.2, 1) both; }
+.il[data-phase='exit'] .il-corner--tr { animation: il-corner-tr 560ms cubic-bezier(0.7, 0, 0.2, 1) both; }
+.il[data-phase='exit'] .il-corner--bl { animation: il-corner-bl 560ms cubic-bezier(0.7, 0, 0.2, 1) both; }
+.il[data-phase='exit'] .il-corner--br { animation: il-corner-br 560ms cubic-bezier(0.7, 0, 0.2, 1) both; }
+
+@keyframes il-cover-out {
+  to { opacity: 0; visibility: hidden; }
+}
+@keyframes il-fade-out {
+  to { opacity: 0; }
+}
+@keyframes il-to-centre-y {
+  to { transform: translateY(calc((50 - var(--n)) * 1vh)) scaleX(0.2); opacity: 0; }
+}
+@keyframes il-to-centre-x {
+  to { transform: translateX(calc((50 - var(--n)) * 1vw)) scaleY(0.2); opacity: 0; }
+}
+@keyframes il-box-out {
+  0% { opacity: 1; transform: scale(1, 1); }
+  55% { opacity: 1; transform: scale(1, 0.04); }
+  100% { opacity: 0; transform: scale(0, 0.04); }
+}
+@keyframes il-orbit-out {
+  to { transform: scale(0.45); opacity: 0; }
+}
+@keyframes il-corner-tl { to { transform: translate(calc(50vw - 27px), calc(50vh - 27px)); opacity: 0; } }
+@keyframes il-corner-tr { to { transform: translate(calc(-50vw + 27px), calc(50vh - 27px)); opacity: 0; } }
+@keyframes il-corner-bl { to { transform: translate(calc(50vw - 27px), calc(-50vh + 27px)); opacity: 0; } }
+@keyframes il-corner-br { to { transform: translate(calc(-50vw + 27px), calc(-50vh + 27px)); opacity: 0; } }
+
+@media (max-width: 640px) {
+  .il-tag { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -265,17 +376,6 @@ body::-webkit-scrollbar {
 }
 
 /* Lightweight UI micro-animations (replaces Framer Motion) */
-@keyframes hero-portrait-enter {
-  from {
-    opacity: 0;
-    transform: scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -308,15 +408,6 @@ body::-webkit-scrollbar {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* The portrait settles in once the loader hands over (see "Hero build"). */
-  html:not(.il-release) .hero-portrait-enter {
-    opacity: 0;
-  }
-
-  html.il-release .hero-portrait-enter {
-    animation: hero-portrait-enter 1.3s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) 0.35s both;
-  }
-
   .animate-fade-in {
     animation: fade-in 0.16s ease-out both;
   }
@@ -435,6 +526,39 @@ body::-webkit-scrollbar {
   }
 }
 
+@keyframes gather {
+  from {
+    translate: var(--gx, 0) var(--gy, 0);
+    scale: 1.16;
+  }
+  to {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes leaf-in {
+  from {
+    opacity: 0;
+    transform: perspective(800px) translate3d(0, 56%, 0) rotateX(-62deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(800px) translate3d(0, 0, 0) rotateX(0deg);
+  }
+}
+
+@keyframes leaf-out {
+  from {
+    opacity: 1;
+    transform: perspective(800px) translate3d(0, 0, 0) rotateX(0deg);
+  }
+  to {
+    opacity: 0;
+    transform: perspective(800px) translate3d(0, -56%, 0) rotateX(62deg);
+  }
+}
+
 @keyframes rule-draw {
   from {
     transform: scaleX(0);
@@ -454,18 +578,11 @@ body::-webkit-scrollbar {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Hero build: hidden until the loader hands over, then built by html.il-release. */
-  html:not(.il-release) .hl,
-  html:not(.il-release) .split--hero .u {
-    opacity: 0;
-  }
-
-  html.il-release .hl {
-    animation: line-up 1s var(--ease-out-expo) calc(var(--hl, 0) * 110ms + 120ms) both;
-  }
-
-  html.il-release .split--hero .u {
-    animation: unit-in 1s ease calc(var(--i) * 26ms + 160ms) both;
+  /* Gather: when the loader hands over, the first screen converges on the centre. IntroLoader tags each element
+     with its offset from the centre (--gx/--gy) and a distance rank (--gd). translate/scale are used (not transform)
+     so they never fight the scroll-driven transforms below. */
+  .gather {
+    animation: gather 1.25s var(--ease-out-expo) calc(var(--gd, 0) * 140ms) backwards;
   }
 
   .split--hero {
@@ -492,15 +609,13 @@ body::-webkit-scrollbar {
         cover calc(72% + var(--p) * 8%) cover calc(90% + var(--p) * 8%);
     }
 
-    /* The hero letters play their timed build first, then break away on scroll like any other heading. */
-    html.il-release .split--hero .u {
-      animation-name: unit-in, unit-out;
-      animation-duration: 1s, auto;
-      animation-delay: calc(var(--i) * 26ms + 160ms), 0s;
-      animation-timing-function: ease, linear;
-      animation-fill-mode: both, forwards;
-      animation-timeline: auto, --sp;
-      animation-range: normal, exit calc(var(--p) * 22%) exit calc(50% + var(--p) * 30%);
+    /* The hero heading arrives with the gather, so its letters only break away on scroll. */
+    .split--hero .u {
+      animation-name: unit-out;
+      animation-timing-function: linear;
+      animation-fill-mode: forwards;
+      animation-timeline: --sp;
+      animation-range: exit calc(var(--p) * 22%) exit calc(50% + var(--p) * 30%);
     }
 
     .reveal,
@@ -529,6 +644,22 @@ body::-webkit-scrollbar {
     }
     .reveal-group .rv:nth-child(4) {
       --rvi: 3;
+    }
+
+    /* Everything else in the sections forms and breaks the same way: every text-bearing element at the bottom of the
+       tree (a label, a paragraph, a card title, a stat, a link, a button) has its own scroll timeline, so each one
+       builds when it climbs into view and folds away when it leaves, in both directions. Headings that Split already
+       builds letter by letter are left alone, and so is the header. The entry uses fill `backwards` so, once built, hover
+       and press transforms work as normal. */
+    #main-content :is(p, h3, h4, h5, li, dt, dd, th, td, summary, figcaption, blockquote, div, a, button):not(
+        :has(:is(p, h3, h4, h5, li, dt, dd, th, td, summary, figcaption, blockquote, div, a, button, ul, ol, table, canvas, section, article))
+      ):not(:empty):not(.split *, .split, [data-no-form], [data-no-form] *) {
+      transform-origin: 50% 100%;
+      animation-name: leaf-in, leaf-out;
+      animation-timing-function: var(--ease-out-expo), linear;
+      animation-fill-mode: backwards, forwards;
+      animation-timeline: view(), view();
+      animation-range: cover 0% cover 20%, cover 80% cover 100%;
     }
 
     .rule-draw {

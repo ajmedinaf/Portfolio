@@ -2,227 +2,234 @@ import { useEffect, useRef, useState } from 'react';
 import { lockScroll, unlockScroll } from '../lib/smoothScroll';
 
 /**
- * Intro loader — a flight through the die.
+ * Intro loader modelled on theastralfrontier.com: a dark chart of the sky, a dashed grid that draws itself in,
+ * a satellite riding an orbit while a framed box fills from both sides with the percentage inside it.
+ * Differences on purpose: no text at the bottom right, no "begin" click (it hands over as soon as the page is
+ * ready), and it is built from CSS + one inline SVG only (no video, images, fonts or animation library).
  *
- * A full-screen video (public/media/loader.*, rendered by scripts/loader-video) plays behind a live
- * 000–100 counter and a small cube that turns through the letters of the name as loading advances,
- * with the portfolio's own keywords in the four corners. When it is ready the whole layer lifts away
- * like a curtain and the hero builds itself line by line and letter by letter underneath.
- *
- * Progress is real: it cannot pass 90% until fonts and the window `load` event are done.
- * Any click or key skips ahead. Reduced-motion visitors never see it.
+ * Hand-off: the chart collapses to the centre while the page content converges on the centre (see "Gather" in
+ * index.css). html.il-release is added mid-exit so the content starts moving under the fading cover.
  */
 
-const LETTERS = 'MEDINAFDZZ'.split('');
-const MIN_PROGRESS_MS = 2600;
-const MAX_WAIT_MS = 4600;
-const HOLD_MS = 350;
-const EXIT_MS = 1000;
-// Fraction of the exit at which the hero starts to build: the curtain is already moving.
-const RELEASE_AT = 0.4;
+const MIN_MS = 650; // earliest the page may be released, so the fill always reads
+const MAX_WAIT_MS = 3000; // never hold the visitor longer than this for slow assets
+const EXIT_MS = 1050;
+const RELEASE_AT = 300; // ms into the exit when the content starts to gather
 
-const COPY = {
-  en: { status: 'loading', tl: 'Software AI Engineer', tc: 'AI verification', tr: 'Mechanistic interpretability', bl: 'AI safety & evaluation', br: '@medinafdzz' },
-  es: { status: 'cargando', tl: 'Software AI Engineer', tc: 'Verificación de IA', tr: 'Interpretabilidad mecanicista', bl: 'Seguridad y evaluación de IA', br: '@medinafdzz' },
-};
+// Fixed orbit drawn in a 1600x900 box (scaled with "slice", so it always fills the screen).
+const ARC = 'M -80 780 C 340 420, 940 150, 1700 120';
+const ARCS_FAINT = [
+  'M -80 700 C 360 360, 960 100, 1700 70',
+  'M -80 860 C 320 520, 920 230, 1700 190',
+  'M -80 520 C 420 330, 1000 230, 1700 290',
+  'M -80 920 C 360 760, 980 620, 1700 560',
+];
 
-// The cube has four faces; face f shows the letter that will come up next when it is `delta` quarter turns away.
-function faceLetter(face, step) {
-  const delta = (((face - step) % 4) + 4) % 4;
-  return LETTERS[Math.min(LETTERS.length - 1, step + delta)];
-}
+// Grid line positions (% of the screen).
+const H_LINES = [16, 50, 84];
+const V_LINES = [9, 24, 50, 76, 91];
 
-export default function IntroLoader({ lang = 'en', onDone }) {
+export default function IntroLoader() {
   const [phase, setPhase] = useState(() => {
     if (typeof window === 'undefined') return 'done';
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return 'done';
     return 'loading';
   });
-  const [step, setStep] = useState(0);
-  // Faces are relabelled only after the turn has finished, so a face leaving the front never changes letter in view.
-  const [labelStep, setLabelStep] = useState(0);
+
   const percentRef = useRef(null);
-  const lineRef = useRef(null);
-  const videoRef = useRef(null);
-  const finishRef = useRef(() => {});
-  const onDoneRef = useRef(onDone);
-  onDoneRef.current = onDone;
+  const fillLeftRef = useRef(null);
+  const fillRightRef = useRef(null);
+  const arcRef = useRef(null);
+  const satRef = useRef(null);
 
   const finished = phase === 'done';
-  const text = COPY[lang] || COPY.en;
 
-  // Releases the boot cover declared in index.html: from here on this component owns the screen.
+  // Release the static boot cover (index.html) once React owns the screen.
   useEffect(() => {
     document.documentElement.classList.add('il-ready');
   }, []);
 
   useEffect(() => {
     if (finished) {
-      onDoneRef.current?.();
+      document.documentElement.classList.add('il-release');
       return undefined;
     }
 
+    const root = document.documentElement;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     lockScroll();
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 
-    const timers = new Set();
+    const timers = [];
     let rafId = 0;
-    let stopped = false;
+    let exiting = false;
     let ready = false;
-    let current = 'loading';
-    let lastStep = 0;
+    let shown = 0;
+    let lastInt = -1;
+    let last = performance.now();
+    const start = last;
+    const arc = arcRef.current;
+    const arcLen = arc ? arc.getTotalLength() : 0;
 
-    const later = (fn, ms) => {
-      const id = window.setTimeout(() => {
-        timers.delete(id);
-        fn();
-      }, ms);
-      timers.add(id);
-    };
-
-    const finish = () => {
-      if (current === 'done') return;
-      current = 'done';
-      document.documentElement.classList.add('il-release');
-      setPhase('done');
-    };
-    finishRef.current = finish;
-
-    const startExit = () => {
-      if (current !== 'loading') return;
-      window.cancelAnimationFrame(rafId);
-      current = 'exit';
-      setPhase('exit');
-      later(() => document.documentElement.classList.add('il-release'), EXIT_MS * RELEASE_AT);
-      later(finish, EXIT_MS + 300);
-    };
-
-    const paint = (value) => {
-      const pct = Math.round(value);
-      if (percentRef.current) percentRef.current.textContent = String(pct).padStart(3, '0');
-      if (lineRef.current) lineRef.current.style.transform = `scaleX(${value / 100})`;
-      const next = Math.min(LETTERS.length - 1, Math.floor(value / 10));
-      if (next !== lastStep) {
-        lastStep = next;
-        setStep(next);
+    const paint = () => {
+      const int = Math.round(shown);
+      if (int !== lastInt) {
+        lastInt = int;
+        if (percentRef.current) percentRef.current.textContent = `${int}%`;
+      }
+      const f = Math.min(1, shown / 100);
+      if (fillLeftRef.current) fillLeftRef.current.style.transform = `scaleX(${f})`;
+      if (fillRightRef.current) fillRightRef.current.style.transform = `scaleX(${f})`;
+      if (arc && satRef.current) {
+        const at = Math.max(0, Math.min(1, f)) * arcLen;
+        const p = arc.getPointAtLength(at);
+        const q = arc.getPointAtLength(Math.min(arcLen, at + 2));
+        const ang = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI;
+        satRef.current.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
       }
     };
 
-    // Real readiness: fonts + window load, with a hard timeout so a slow asset never traps the visitor.
+    // Give every element of the first screen its distance from the centre; the CSS turns it into a gather.
+    const prepareGather = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const nodes = document.querySelectorAll(
+        'header a, header button, .hl, .split--hero, .hero-portrait-enter, #main-content > section:first-child .reveal',
+      );
+      const items = [];
+      nodes.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0 || r.bottom < 0 || r.top > h * 1.15) return;
+        const dx = r.left + r.width / 2 - w / 2;
+        const dy = r.top + r.height / 2 - h / 2;
+        items.push([el, dx, dy, Math.hypot(dx / (w / 2), dy / (h / 2))]);
+      });
+      items.forEach(([el, dx, dy, d]) => {
+        const k = 0.75;
+        el.style.setProperty('--gx', `${(dx * k).toFixed(0)}px`);
+        el.style.setProperty('--gy', `${(dy * k).toFixed(0)}px`);
+        el.style.setProperty('--gd', Math.min(1, d / 1.4).toFixed(2));
+        el.classList.add('gather');
+      });
+    };
+
+    const triggerExit = () => {
+      if (exiting) return;
+      exiting = true;
+      window.cancelAnimationFrame(rafId);
+      shown = 100;
+      paint();
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      prepareGather();
+      setPhase('exit');
+
+      timers.push(
+        window.setTimeout(() => {
+          document.body.style.overflow = prevOverflow;
+          unlockScroll();
+          root.classList.add('il-release');
+        }, RELEASE_AT),
+        window.setTimeout(() => setPhase('done'), EXIT_MS),
+      );
+    };
+
+    const tick = (now) => {
+      const dt = Math.min(64, now - last);
+      last = now;
+      const elapsed = now - start;
+      const settling = ready && elapsed >= MIN_MS;
+      const cap = settling ? 100 : 90;
+      const tau = settling ? 70 : 420;
+      shown += (cap - shown) * (1 - Math.exp(-dt / tau));
+      if (settling && shown > 99.4) {
+        triggerExit();
+        return;
+      }
+      paint();
+      rafId = window.requestAnimationFrame(tick);
+    };
+
     const markReady = () => {
       ready = true;
     };
-    const fontsReady = document.fonts?.ready ?? Promise.resolve();
-    const loadReady = document.readyState === 'complete'
-      ? Promise.resolve()
-      : new Promise((resolve) => window.addEventListener('load', resolve, { once: true }));
-    Promise.all([fontsReady, loadReady]).then(markReady, markReady);
-    later(markReady, MAX_WAIT_MS);
-
-    const startedAt = performance.now();
-    let shown = 0;
-    const tick = (now) => {
-      if (stopped) return;
-      const elapsed = now - startedAt;
-      // Eased time-based progress, held at 90% until the page is genuinely ready.
-      const eased = 1 - Math.pow(1 - Math.min(1, elapsed / MIN_PROGRESS_MS), 2.2);
-      const cap = ready ? 100 : 90;
-      shown = Math.max(shown, Math.min(cap, eased * 100));
-      paint(shown);
-      if (shown >= 100) {
-        later(startExit, HOLD_MS);
-        return;
-      }
-      rafId = window.requestAnimationFrame(tick);
-    };
-    rafId = window.requestAnimationFrame(tick);
+    const whenLoaded = document.readyState === 'complete' ? Promise.resolve() : new Promise((res) => window.addEventListener('load', res, { once: true }));
+    Promise.all([document.fonts?.ready ?? Promise.resolve(), whenLoaded]).then(markReady, markReady);
+    timers.push(window.setTimeout(markReady, MAX_WAIT_MS));
 
     const skip = (e) => {
-      if (e.type === 'keydown' && !['Enter', ' ', 'Escape'].includes(e.key)) return;
-      ready = true;
-      shown = 100;
-      paint(100);
-      window.cancelAnimationFrame(rafId);
-      startExit();
+      if (e.type === 'keydown' && e.key !== 'Escape' && e.key !== ' ' && e.key !== 'Enter') return;
+      markReady();
     };
-    window.addEventListener('pointerdown', skip);
     window.addEventListener('keydown', skip);
+    window.addEventListener('pointerdown', skip);
+
+    paint();
+    rafId = window.requestAnimationFrame(tick);
 
     return () => {
-      stopped = true;
       window.cancelAnimationFrame(rafId);
-      timers.forEach((id) => window.clearTimeout(id));
-      window.removeEventListener('pointerdown', skip);
+      timers.forEach((t) => window.clearTimeout(t));
       window.removeEventListener('keydown', skip);
+      window.removeEventListener('pointerdown', skip);
       document.body.style.overflow = prevOverflow;
       unlockScroll();
     };
   }, [finished]);
 
-  useEffect(() => {
-    const id = window.setTimeout(() => setLabelStep(step), 520);
-    return () => window.clearTimeout(id);
-  }, [step]);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (video) video.play?.().catch(() => {});
-  }, [phase]);
-
   if (finished) return null;
 
   return (
-    <div
-      aria-hidden
-      className="il"
-      data-phase={phase}
-      style={{ '--il-exit': `${EXIT_MS}ms` }}
-      onTransitionEnd={(e) => {
-        if (phase === 'exit' && e.target === e.currentTarget && e.propertyName === 'transform') finishRef.current();
-      }}
-    >
-      <video
-        ref={videoRef}
-        className="il-video"
-        muted
-        loop
-        autoPlay
-        playsInline
-        preload="auto"
-        poster="/media/loader-poster.webp"
-        disablePictureInPicture
-      >
-        <source src="/media/loader.webm" type="video/webm" />
-        <source src="/media/loader.mp4" type="video/mp4" />
-      </video>
-      <div className="il-shade" />
+    <div className="il" data-phase={phase} aria-hidden="true">
+      <div className="il-glow" />
 
-      <span className="il-corner il-corner--tl">{text.tl}</span>
-      <span className="il-corner il-corner--tc">{text.tc}</span>
-      <span className="il-corner il-corner--tr">{text.tr}</span>
-      <span className="il-corner il-corner--bl">{text.bl}</span>
-      <span className="il-corner il-corner--br">{text.br}</span>
+      <svg className="il-orbit" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" fill="none">
+        {ARCS_FAINT.map((d) => (
+          <path key={d} d={d} className="il-arc il-arc--faint" />
+        ))}
+        <path ref={arcRef} d={ARC} className="il-arc" />
+        <g ref={satRef} className="il-sat">
+          <circle r="22" className="il-sat-ring" />
+          <circle r="34" className="il-sat-ring il-sat-ring--outer" />
+          <rect x="-4" y="-5" width="8" height="10" className="il-sat-body" />
+          <path d="M-18 -4h10M-18 0h10M-18 4h10M8 -4h10M8 0h10M8 4h10" className="il-sat-panel" />
+        </g>
+      </svg>
 
-      <div className="il-center">
-        <div className="il-cube">
-          <div className="il-cube-body" style={{ transform: `rotateX(${-step * 90}deg)` }}>
-            {[0, 1, 2, 3].map((face) => (
-              <span key={face} className="il-cube-face" style={{ transform: `rotateX(${face * 90}deg) translateZ(var(--il-cube-half))` }}>
-                {faceLetter(face, labelStep)}
-              </span>
-            ))}
-          </div>
-        </div>
-        <div className="il-count">
-          <span ref={percentRef}>000</span>
-          <span>%</span>
-        </div>
-        <div className="il-status">{text.status}</div>
+      {H_LINES.map((n, i) => (
+        <i key={`h${n}`} className="il-line il-line--h" style={{ '--n': n, '--i': i }} />
+      ))}
+      {V_LINES.map((n, i) => (
+        <i key={`v${n}`} className="il-line il-line--v" style={{ '--n': n, '--i': i }} />
+      ))}
+
+      <i className="il-corner il-corner--tl" />
+      <i className="il-corner il-corner--tr" />
+      <i className="il-corner il-corner--bl" />
+      <i className="il-corner il-corner--br" />
+
+      <div className="il-tag">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
+          <path d="M3 0l3 3-3 3-3-3zM11 0l3 3-3 3-3-3zM3 8l3 3-3 3-3-3z" opacity=".9" />
+        </svg>
+        <span>43.54N 5.66W</span>
       </div>
 
-      <div className="il-line">
-        <span ref={lineRef} />
+      <svg className="il-reticle" width="30" height="30" viewBox="0 0 30 30" fill="none">
+        <circle cx="15" cy="15" r="9" />
+        <path d="M15 0v8M15 22v8M0 15h8M22 15h8" />
+      </svg>
+
+      <div className="il-box">
+        <div className="il-fill il-fill--l" ref={fillLeftRef} />
+        <div className="il-fill il-fill--r" ref={fillRightRef} />
+        <i className="il-bracket il-bracket--tl" />
+        <i className="il-bracket il-bracket--tr" />
+        <i className="il-bracket il-bracket--bl" />
+        <i className="il-bracket il-bracket--br" />
+        <span ref={percentRef} className="il-pct">
+          0%
+        </span>
       </div>
     </div>
   );

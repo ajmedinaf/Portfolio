@@ -141,6 +141,9 @@ test.describe('accessibility (axe, WCAG 2.2 AA tags)', () => {
         await page.evaluate((s) => {
           document.documentElement.classList.toggle('dark', s === 'dark');
         }, scheme);
+        // The scroll effect deliberately fades content near the screen edges; axe would measure that mid-fade colour,
+        // so scan the settled design (animations off) instead.
+        await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; }' });
         await page.waitForTimeout(500);
         const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
         expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
