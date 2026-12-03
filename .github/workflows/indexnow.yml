@@ -1,0 +1,55 @@
+name: Auto-Index (IndexNow)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/data/papers.js'
+      - 'public/papers/**'
+      - 'public/sitemap.xml'
+      - 'index.html'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notify-indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Regenerate sitemap from papers registry
+        run: node scripts/generate-sitemap.mjs
+
+      - name: Wait for Vercel deployment to propagate
+        run: sleep 45
+
+      - name: Notify IndexNow (Bing, DuckDuckGo, Yandex, AI search)
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            const xml = fs.readFileSync('public/sitemap.xml', 'utf8');
+            const urlList = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+            const key = '8f3c9a2e7b1d4065a9e2c4f7b8103d5e';
+            const payload = {
+              host: 'medinafdzz.is-a.dev',
+              key,
+              keyLocation: 'https://medinafdzz.is-a.dev/' + key + '.txt',
+              urlList,
+            };
+            fetch('https://api.indexnow.org/indexnow', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json; charset=utf-8' },
+              body: JSON.stringify(payload),
+            }).then(async (res) => {
+              console.log('IndexNow status:', res.status, await res.text());
+              if (!res.ok) process.exit(1);
+            });
+          "
