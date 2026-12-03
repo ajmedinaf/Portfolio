@@ -152,7 +152,7 @@ export default function App({ skipIntro = false }) {
                 className="flex flex-1 items-center py-8 sm:py-12 lg:py-14"
               >
                 <div className="section-shell grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-16">
-              <div className={`min-w-0 lg:col-span-7 ${skipIntro ? '' : 'hero-enter'}`}>
+              <div className={`min-w-0 lg:col-span-7 ${skipIntro ? 'hero-settle' : 'hero-enter'}`}>
                 <p className="text-sm font-medium text-[var(--accent)]">{copy.hero.eyebrow}</p>
 
                 <h1 className="mt-4 break-words text-[clamp(2.35rem,4.4vw,4.35rem)] leading-[1.05] tracking-tight text-[var(--ink)]">
@@ -217,7 +217,7 @@ export default function App({ skipIntro = false }) {
                 </div>
               </div>
 
-              <div className={`min-w-0 lg:col-span-5 ${skipIntro ? '' : 'hero-portrait-enter'}`}>
+              <div className={`min-w-0 lg:col-span-5 ${skipIntro ? 'hero-settle hero-settle--late' : 'hero-portrait-enter'}`}>
                 <div className="mx-auto max-w-[380px] overflow-hidden rounded-md border border-[var(--border)] bg-[var(--surface)] lg:ml-auto lg:mr-0 xl:max-w-[430px]">
                   <picture>
                     <source srcSet="/images/portrait-430.webp 430w, /images/portrait.webp 768w" sizes="(min-width: 1024px) 430px, 100vw" type="image/webp" />

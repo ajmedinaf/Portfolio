@@ -132,24 +132,6 @@ body::-webkit-scrollbar {
   will-change: opacity;
 }
 
-.il[data-phase='exit'] .il-void {
-  animation: il-curtain 1000ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-.il[data-phase='exit'] .il-haze {
-  animation: il-curtain 1000ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-@keyframes il-curtain {
-  0%,
-  58% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
 .il-haze {
   position: absolute;
   inset: 0;
@@ -297,7 +279,7 @@ body::-webkit-scrollbar {
 }
 
 .il[data-phase='exit'] .il-camera {
-  animation: il-camera-dive 1000ms cubic-bezier(0.45, 0, 0.2, 1) forwards;
+  animation: il-camera-dive var(--il-exit, 1100ms) cubic-bezier(0.45, 0, 0.2, 1) forwards;
 }
 
 @keyframes il-camera-in {
@@ -328,7 +310,7 @@ body::-webkit-scrollbar {
 }
 
 .il[data-phase='exit'] .il-board {
-  animation: il-board-dive 1000ms cubic-bezier(0.45, 0, 0.2, 1) forwards;
+  animation: il-board-dive var(--il-exit, 1100ms) cubic-bezier(0.45, 0, 0.2, 1) forwards;
 }
 
 @keyframes il-board-in {
@@ -620,21 +602,35 @@ body::-webkit-scrollbar {
   );
 }
 
-/* The die disappears behind the bloom, then the bloom resolves into the page */
+/* ---------- Exit choreography ----------
+   One clock (--il-exit, set from IntroLoader's EXIT_MS). In order:
+     0–50%   camera dives into the core, the bloom grows
+     44–54%  the die disappears behind the bloom
+     42–64%  ALL the blue light (bloom + haze) resolves to nothing, while the backdrop is still opaque
+     56–100% only then does the dark backdrop lift, so the page never sits under a blue wash
+   These rules must stay below the reveal rules above: same specificity, last one wins. */
 .il[data-phase='exit'] .il-scene {
-  animation: il-scene-out 1000ms linear forwards;
+  animation: il-scene-out var(--il-exit, 1100ms) linear forwards;
 }
 
 .il[data-phase='exit'] .il-flash {
-  animation: il-flash 1000ms cubic-bezier(0.45, 0, 0.2, 1) forwards;
+  animation: il-flash var(--il-exit, 1100ms) linear forwards;
+}
+
+.il[data-phase='exit'] .il-haze {
+  animation: il-haze-out var(--il-exit, 1100ms) linear forwards;
+}
+
+.il[data-phase='exit'] .il-void {
+  animation: il-void-out var(--il-exit, 1100ms) linear forwards;
 }
 
 @keyframes il-scene-out {
   0%,
-  46% {
+  44% {
     opacity: 1;
   }
-  62%,
+  54%,
   100% {
     opacity: 0;
   }
@@ -644,14 +640,62 @@ body::-webkit-scrollbar {
   0% {
     opacity: 0;
     transform: scale(0.35);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
   }
-  50% {
+  42% {
     opacity: 1;
-    transform: scale(1);
+    transform: scale(0.95);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  64%,
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+@keyframes il-haze-out {
+  0%,
+  38% {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  62%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes il-void-out {
+  0%,
+  56% {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
   }
   100% {
     opacity: 0;
-    transform: scale(1.5);
+  }
+}
+
+/* Controlled hand-off: IntroLoader adds html.il-release just as the backdrop starts to lift, so the hero
+   settles into place while the page is revealed (the 14px jump is hidden under the still-opaque backdrop). */
+@media (prefers-reduced-motion: no-preference) {
+  html.il-release .hero-settle {
+    animation: hero-settle 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  html.il-release .hero-settle--late {
+    animation-duration: 860ms;
+    animation-delay: 90ms;
+  }
+}
+
+@keyframes hero-settle {
+  from {
+    transform: translateY(14px);
+  }
+  to {
+    transform: translateY(0);
   }
 }
 

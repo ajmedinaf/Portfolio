@@ -18,7 +18,9 @@ const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 const MIN_PROGRESS_MS = 1300;
 const MAX_WAIT_MS = 4200;
 const REVEAL_MS = 1800;
-const EXIT_MS = 1000;
+const EXIT_MS = 1100;
+// Fraction of the exit at which the dark backdrop starts to lift: the page is handed over here.
+const RELEASE_AT = 0.54;
 
 // Raised components on the slab: [x, y, width, depth, height] in board units (board = 100×100).
 const CHIPS = [
@@ -87,6 +89,7 @@ export default function IntroLoader({ lang = 'en', onDone }) {
   });
 
   const percentRef = useRef(null);
+  const finishRef = useRef(() => {});
   const arcRef = useRef(null);
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
@@ -113,6 +116,7 @@ export default function IntroLoader({ lang = 'en', onDone }) {
     let stopped = false;
     let ready = false;
     let current = 'loading';
+    let finish = () => {};
 
     const later = (fn, ms) => {
       const id = window.setTimeout(() => {
@@ -131,9 +135,10 @@ export default function IntroLoader({ lang = 'en', onDone }) {
       if (current === 'exit' || current === 'done') return;
       window.cancelAnimationFrame(rafId);
       go('exit');
-      later(() => {
-        go('done');
-      }, EXIT_MS);
+      // Hand the page over just before the backdrop starts to lift (see .hero-settle in index.css).
+      later(() => document.documentElement.classList.add('il-release'), EXIT_MS * RELEASE_AT);
+      // Done when the backdrop's own animation ends; the timer is only a safety net (background tabs, etc.).
+      later(finish, EXIT_MS + 400);
     };
 
     const startReveal = () => {
@@ -175,6 +180,13 @@ export default function IntroLoader({ lang = 'en', onDone }) {
     };
     rafId = window.requestAnimationFrame(tick);
 
+    finish = () => {
+      if (current === 'done') return;
+      document.documentElement.classList.add('il-release');
+      go('done');
+    };
+    finishRef.current = finish;
+
     const onSkip = (event) => {
       if (event.type === 'keydown' && !['Escape', 'Enter', ' '].includes(event.key)) return;
       startExit();
@@ -197,7 +209,15 @@ export default function IntroLoader({ lang = 'en', onDone }) {
   const status = lang === 'es' ? 'cargando' : 'loading';
 
   return (
-    <div aria-hidden="true" className="il" data-phase={phase}>
+    <div
+      aria-hidden="true"
+      className="il"
+      data-phase={phase}
+      style={{ '--il-exit': `${EXIT_MS}ms` }}
+      onAnimationEnd={(event) => {
+        if (phase === 'exit' && event.target.classList.contains('il-void')) finishRef.current();
+      }}
+    >
       <div className="il-void" />
       <div className="il-haze" />
 
