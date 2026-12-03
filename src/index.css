@@ -94,6 +94,41 @@ body::-webkit-scrollbar {
   padding-bottom: clamp(3.5rem, 6.5vh, 5.5rem);
 }
 
+/* CSS Scroll-Driven Symmetric Focus: enters cleanly, holds 100% sharp while reading, dims softly on exit. */
+@keyframes section-focus-in {
+  from {
+    opacity: 0.3;
+    transform: translateY(28px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes section-focus-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0.45;
+    transform: translateY(-20px) scale(0.98);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .section-focus > .section-shell {
+      animation-name: section-focus-in, section-focus-out;
+      animation-timing-function: linear, linear;
+      animation-fill-mode: backwards, forwards;
+      animation-timeline: view(), view();
+      animation-range: entry 0% entry 70%, exit 15% exit 100%;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

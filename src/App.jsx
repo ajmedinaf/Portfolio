@@ -133,7 +133,7 @@ export default function App({ skipIntro = false }) {
 
         <main id="main-content">
           {/* ================= OPENING FOLD: HERO + SELECTED ACHIEVEMENTS ================= */}
-          <Section surface="bg" className="!border-b-0">
+          <Section surface="bg" focus={false} className="!border-b-0">
             <div className="flex min-h-[calc(100dvh-4rem)] flex-col">
               {/* ================= LAYER 1: HERO ================= */}
               <div
