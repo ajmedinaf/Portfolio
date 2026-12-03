@@ -634,7 +634,10 @@ export default function App({ skipIntro = false }) {
           <Section id="capabilities" surface="bg" className="section-band">
             <div className="section-shell">
               <div className="max-w-2xl">
-                <h2 className="text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
+                <p className="text-sm font-medium text-[var(--accent)]">
+                  {copy.capabilities.eyebrow}
+                </p>
+                <h2 className="mt-2 text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
                   {copy.capabilities.heading}
                 </h2>
                 <p className="mt-2.5 text-base leading-relaxed text-[var(--ink-secondary)]">
@@ -642,21 +645,40 @@ export default function App({ skipIntro = false }) {
                 </p>
               </div>
 
-              <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2">
+              <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
                 {copy.capabilities.tiers.map((tier) => (
-                  <div key={tier.title} className="border-t border-[var(--border-strong)] pt-5">
-                    <h3 className="text-base font-semibold text-[var(--ink)]">{tier.title}</h3>
-                    <p className="mt-2 max-w-[33rem] text-sm leading-relaxed text-[var(--ink)]">
-                      {tier.claim}
-                    </p>
-                    <p className="mt-3 max-w-[33rem] text-xs leading-relaxed text-[var(--ink-secondary)]">
-                      {tier.items.join(' · ')}
-                    </p>
-                    <p className="mt-3 text-xs text-[var(--ink-secondary)]">
+                  <div
+                    key={tier.index}
+                    className="flex flex-col justify-between rounded-md border border-[var(--border)] bg-[var(--surface)]/60 p-6 transition-colors hover:border-[var(--border-strong)]"
+                  >
+                    <div>
+                      <div className="flex items-baseline justify-between gap-3">
+                        <h3 className="text-base font-semibold tracking-tight text-[var(--ink)]">
+                          {tier.title}
+                        </h3>
+                        <span className="font-mono text-xs font-semibold text-[var(--accent)]">
+                          {tier.index}
+                        </span>
+                      </div>
+                      <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                        {tier.claim}
+                      </p>
+                      <ul className="mt-4 flex flex-wrap gap-2">
+                        {tier.items.map((skill) => (
+                          <li
+                            key={skill}
+                            className="rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 font-mono text-xs text-[var(--ink)] transition-colors hover:border-[var(--accent)]/60"
+                          >
+                            {skill}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <p className="mt-4 border-t border-[var(--border)] pt-3 text-xs text-[var(--ink-secondary)]">
                       {tier.href ? (
                         <a
                           href={tier.href}
-                          className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-[var(--accent)] hover:underline"
+                          className="inline-flex min-h-[36px] items-center gap-1 font-semibold text-[var(--accent)] hover:underline"
                         >
                           {copy.capabilities.evidenceLabel}: {tier.basis} →
                         </a>
