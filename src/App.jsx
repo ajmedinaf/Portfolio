@@ -332,17 +332,22 @@ export default function App({ skipIntro = false }) {
           </StickySection>
 
           {/* ================= CODEGUARDIAN CASE STUDY ================= */}
-          <StickySection id="codeguardian" zIndex={12} surface="surface" className="section-band">
+          <StickySection
+            id="codeguardian"
+            zIndex={12}
+            surface="surface"
+            className="py-12 lg:py-7"
+          >
             <div className="section-shell">
-              <Reveal className="flex flex-wrap items-end justify-between gap-6">
+              <Reveal className="flex flex-wrap items-end justify-between gap-4">
                 <div className="max-w-2xl">
-                  <p className="text-sm font-medium text-[var(--accent)]">
+                  <p className="text-xs font-medium text-[var(--accent)]">
                     {copy.codeguardian.eyebrow}
                   </p>
-                  <h2 className="mt-2 text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
+                  <h2 className="mt-1 text-[clamp(1.7rem,2.4vw,2.25rem)] font-bold tracking-tight text-[var(--ink)]">
                     {copy.codeguardian.title}
                   </h2>
-                  <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
+                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
                     {copy.codeguardian.problem}
                   </p>
                 </div>
@@ -351,7 +356,7 @@ export default function App({ skipIntro = false }) {
                   <button
                     type="button"
                     onClick={() => setBlueprintOpen(true)}
-                    className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)] active:scale-[0.98]"
+                    className="inline-flex min-h-[40px] items-center whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)] active:scale-[0.98]"
                   >
                     {copy.codeguardian.openBlueprint}
                   </button>
@@ -359,7 +364,7 @@ export default function App({ skipIntro = false }) {
                     href={LINKS.codeguardian}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--ink)] px-5 text-xs font-semibold text-[var(--bg)] transition-opacity hover:opacity-90 active:scale-[0.98]"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--ink)] px-5 text-xs font-semibold text-[var(--bg)] transition-opacity hover:opacity-90 active:scale-[0.98]"
                   >
                     {copy.codeguardian.inspectRepo}
                     <ArrowUpRight size={14} />
@@ -367,25 +372,25 @@ export default function App({ skipIntro = false }) {
                 </div>
               </Reveal>
 
-              <div className="mt-10 grid grid-cols-1 divide-y divide-[var(--border)] border-y border-[var(--border)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+              <div className="mt-4 grid grid-cols-1 divide-y divide-[var(--border)] border-y border-[var(--border)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                 {copy.codeguardian.highlights.map((h, idx) => (
                   <Reveal
                     key={idx}
-                    delay={idx * 0.07}
-                    y={14}
-                    className="py-5 sm:px-6 first:sm:pl-0 last:sm:pr-0"
+                    delay={idx * 0.05}
+                    y={10}
+                    className="py-2.5 sm:px-5 first:sm:pl-0 last:sm:pr-0"
                   >
-                    <div className="font-mono text-xl font-bold text-[var(--ink)] tabular-nums">
+                    <div className="font-mono text-lg font-bold text-[var(--ink)] tabular-nums">
                       {h.value}
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                    <p className="mt-0.5 text-xs leading-snug text-[var(--ink-secondary)]">
                       {h.label}
                     </p>
                   </Reveal>
                 ))}
               </div>
 
-              <Reveal className="mt-12" y={18}>
+              <Reveal className="mt-5" y={12}>
                 <PipelineScrubber
                   stages={copy.codeguardian.stages}
                   labels={copy.codeguardian.labels}
@@ -393,44 +398,43 @@ export default function App({ skipIntro = false }) {
                 />
               </Reveal>
 
-              {/* Recorded evidence table */}
-              <div className="mt-14 border-t border-[var(--border)] pt-8">
-                <Reveal>
-                  <h3 className="text-lg font-semibold text-[var(--ink)]">
+              {/* Compact 3-column bottom row: Recorded evidence | Trade-offs | Run locally */}
+              <Reveal
+                className="mt-5 grid grid-cols-1 gap-6 border-t border-[var(--border)] pt-4 lg:grid-cols-12"
+                y={12}
+              >
+                <div className="lg:col-span-5">
+                  <h3 className="text-xs font-semibold text-[var(--ink)]">
                     {copy.codeguardian.evidenceTitle}
                   </h3>
-                  <p className="mt-1 max-w-3xl text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  <p className="mt-0.5 text-[11px] leading-snug text-[var(--ink-secondary)]">
                     {copy.codeguardian.evidenceNote}
                   </p>
-                </Reveal>
 
-                <div className="mt-6 divide-y divide-[var(--border)] border-y border-[var(--border)]">
-                  {copy.codeguardian.evidenceRows.map((row, idx) => (
-                    <Reveal key={idx} delay={idx * 0.06} y={12}>
-                      <div className="grid grid-cols-1 gap-2 py-4 text-sm md:grid-cols-12 md:gap-6">
-                        <div className="font-mono text-xs font-semibold text-[var(--accent)] md:col-span-3">
+                  <div className="mt-2.5 divide-y divide-[var(--border)] border-y border-[var(--border)]">
+                    {copy.codeguardian.evidenceRows.map((row, idx) => (
+                      <div key={idx} className="py-2 text-xs leading-snug">
+                        <div className="font-mono text-[11px] font-semibold text-[var(--accent)]">
                           {row.run}
                         </div>
-                        <div className="text-[var(--ink)] md:col-span-5">{row.observation}</div>
-                        <div className="text-[var(--ink-secondary)] md:col-span-4">
+                        <div className="mt-0.5 text-[var(--ink)]">{row.observation}</div>
+                        <div className="mt-0.5 text-[11px] text-[var(--ink-secondary)]">
                           {row.takeaway}
                         </div>
                       </div>
-                    </Reveal>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
 
-              <Reveal className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12" y={16}>
-                <div className="lg:col-span-7">
-                  <h3 className="text-sm font-semibold text-[var(--ink)]">
+                <div className="lg:col-span-4">
+                  <h3 className="text-xs font-semibold text-[var(--ink)]">
                     {copy.codeguardian.tradeoffsTitle}
                   </h3>
-                  <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                  <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
                     {copy.codeguardian.tradeoffs.map((item) => (
-                      <li key={item} className="flex items-start gap-2.5">
+                      <li key={item} className="flex items-start gap-2">
                         <span
-                          className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]"
+                          className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]"
                           aria-hidden="true"
                         />
                         <span>{item}</span>
@@ -441,22 +445,22 @@ export default function App({ skipIntro = false }) {
 
                 <div
                   style={{ backgroundColor: 'var(--code-bg)', color: 'var(--code-ink)' }}
-                  className="flex flex-col justify-between rounded-md border border-[var(--border)] p-5 lg:col-span-5"
+                  className="flex flex-col justify-between rounded-md border border-[var(--border)] p-4 lg:col-span-3"
                 >
                   <div>
                     <div className="font-mono text-xs font-semibold text-[var(--accent)]">
                       {copy.codeguardian.reproTitle}
                     </div>
-                    <pre className="mt-3 whitespace-pre-wrap break-words font-mono text-xs leading-relaxed">
+                    <pre className="mt-2.5 whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed">
                       <code>{copy.codeguardian.reproCmd}</code>
                     </pre>
                   </div>
-                  <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 border-t border-white/10 pt-2 font-mono text-xs">
+                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-white/10 pt-2 font-mono text-xs">
                     <a
                       href={LINKS.codeguardianApache}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] items-center gap-1 text-[var(--accent)] hover:underline"
+                      className="inline-flex min-h-[40px] items-center gap-1 text-[var(--accent)] hover:underline"
                     >
                       {copy.codeguardian.apacheEvidenceLabel} <ArrowUpRight size={13} />
                     </a>
@@ -464,7 +468,7 @@ export default function App({ skipIntro = false }) {
                       href={LINKS.codeguardianQuickstart}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] items-center gap-1 opacity-80 hover:opacity-100 hover:underline"
+                      className="inline-flex min-h-[40px] items-center gap-1 opacity-80 hover:opacity-100 hover:underline"
                     >
                       {copy.codeguardian.quickstartLabel} <ArrowUpRight size={13} />
                     </a>

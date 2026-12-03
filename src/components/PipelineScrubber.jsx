@@ -154,10 +154,10 @@ function drawBlueprintFrame(canvas, progress, theme) {
 
     panelY = topY + nodeH * 2 + gap + 14;
   } else {
-    const gap = Math.max(12, w * 0.025);
+    const gap = Math.max(10, w * 0.022);
     const nodeW = (w - padX * 2 - gap * 3) / 4;
-    const nodeH = 108;
-    const topY = 74;
+    const nodeH = h < 330 ? 90 : 104;
+    const topY = h < 330 ? 46 : 64;
 
     for (let i = 0; i < 3; i++) {
       const x1 = padX + i * (nodeW + gap) + nodeW;
@@ -208,26 +208,26 @@ function drawBlueprintFrame(canvas, progress, theme) {
       ctx.setLineDash([]);
 
       ctx.fillStyle = isCurrent ? pal.accent : isReached ? pal.ink : pal.badgeIdle;
-      ctx.fillRect(x + 12, topY + 12, 24, 16);
+      ctx.fillRect(x + 10, topY + 10, 22, 15);
       ctx.fillStyle = isCurrent ? pal.badgeTextOnAccent : isReached ? pal.bg : pal.muted;
-      ctx.font = '700 9.5px "Cascadia Mono", Consolas, monospace';
-      ctx.fillText(node.idx, x + 17, topY + 23.5);
+      ctx.font = '700 9px "Cascadia Mono", Consolas, monospace';
+      ctx.fillText(node.idx, x + 15, topY + 21);
 
       ctx.fillStyle = isReached || isCurrent ? pal.ink : pal.muted;
-      ctx.font = '700 11.5px "Satoshi", sans-serif';
-      ctx.fillText(node.title, x + 12, topY + 52, nodeW - 24);
+      ctx.font = '700 11px "Satoshi", sans-serif';
+      ctx.fillText(node.title, x + 10, topY + 44, nodeW - 20);
 
       ctx.fillStyle = pal.muted;
-      ctx.font = '500 10px "Cascadia Mono", Consolas, monospace';
-      ctx.fillText(node.sub1, x + 12, topY + 72, nodeW - 24);
-      ctx.fillText(node.sub2, x + 12, topY + 89, nodeW - 24);
+      ctx.font = '500 9.5px "Cascadia Mono", Consolas, monospace';
+      ctx.fillText(node.sub1, x + 10, topY + 62, nodeW - 20);
+      ctx.fillText(node.sub2, x + 10, topY + 77, nodeW - 20);
       ctx.restore();
     });
 
-    panelY = topY + nodeH + 30;
+    panelY = topY + nodeH + (h < 330 ? 14 : 24);
   }
 
-  const panelH = h - panelY - 14;
+  const panelH = h - panelY - 12;
   ctx.fillStyle = pal.panelBg;
   ctx.strokeStyle = pal.border;
   ctx.lineWidth = 1.1;
@@ -284,10 +284,10 @@ function drawBlueprintFrame(canvas, progress, theme) {
   ctx.fillStyle = pal.accent;
   ctx.fillRect(barX, barY, barW * p, 2.5);
 
-  const rowStep = isCompact ? 24 : 28;
-  const keyColW = isCompact ? 76 : 96;
+  const rowStep = isCompact || h < 330 ? 22 : 26;
+  const keyColW = isCompact ? 76 : 92;
   spec.metrics.forEach(([k, v], idx) => {
-    const ry = panelY + (isCompact ? 54 : 62) + idx * rowStep;
+    const ry = panelY + (isCompact || h < 330 ? 52 : 60) + idx * rowStep;
     if (ry > panelY + panelH - 8) return;
     ctx.fillStyle = pal.muted;
     ctx.font = '600 9.5px "Cascadia Mono", Consolas, monospace';
@@ -408,8 +408,8 @@ export default function PipelineScrubber({ stages, labels, theme }) {
   };
 
   return (
-    <div ref={containerRef} className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-      <div className="space-y-3 lg:col-span-5" role="tablist" aria-label={labels.tablistAria}>
+    <div ref={containerRef} className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch lg:gap-6">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:col-span-6 lg:grid-cols-2" role="tablist" aria-label={labels.tablistAria}>
         {stages.map((stage, index) => {
           const isActive = index === activeStage;
           return (
@@ -419,37 +419,35 @@ export default function PipelineScrubber({ stages, labels, theme }) {
               role="tab"
               aria-selected={isActive}
               onClick={() => jumpToStage(index)}
-              className={`block min-h-[44px] w-full rounded-md border p-4 text-left transition-colors ${
+              className={`flex min-h-[44px] w-full flex-col justify-start rounded-md border p-3 text-left transition-colors ${
                 isActive
                   ? 'border-[var(--accent)] bg-[var(--surface)]'
                   : 'border-[var(--border)] bg-transparent hover:border-[var(--border-strong)] hover:bg-[var(--surface)]/50'
               }`}
             >
-              <div className="flex items-center justify-between gap-2 font-mono text-xs">
+              <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
                 <span className={isActive ? 'font-semibold text-[var(--accent)]' : 'text-[var(--ink-secondary)]'}>
                   {stage.index}
                 </span>
-                <span className="text-[11px] text-[var(--ink-secondary)]">{stage.tag}</span>
+                <span className="truncate text-[10px] text-[var(--ink-secondary)]">{stage.tag}</span>
               </div>
-              <h3 className="mt-1.5 text-base font-semibold text-[var(--ink)]">{stage.title}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">{stage.body}</p>
+              <h3 className="mt-1 text-sm font-semibold leading-snug text-[var(--ink)]">{stage.title}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">{stage.body}</p>
             </button>
           );
         })}
       </div>
 
-      <div className="lg:col-span-7">
-        <div className="lg:sticky lg:top-24">
-          <div className="overflow-hidden rounded-md border border-[var(--border)] bg-[var(--surface)]">
-            <canvas
-              ref={canvasRef}
-              className="block h-[360px] w-full sm:h-[390px]"
-              role="img"
-              aria-label={labels.canvasAria}
-            />
-          </div>
-          <p className="mt-2.5 text-xs text-[var(--ink-secondary)]">{labels.scrollHint}</p>
+      <div className="flex flex-col lg:col-span-6">
+        <div className="flex-1 overflow-hidden rounded-md border border-[var(--border)] bg-[var(--surface)]">
+          <canvas
+            ref={canvasRef}
+            className="block h-[340px] w-full lg:h-[300px]"
+            role="img"
+            aria-label={labels.canvasAria}
+          />
         </div>
+        <p className="mt-1.5 text-[11px] text-[var(--ink-secondary)]">{labels.scrollHint}</p>
       </div>
     </div>
   );
