@@ -11,23 +11,38 @@ import { lockScroll, unlockScroll } from '../lib/smoothScroll';
  * index.css). html.il-release is added mid-exit so the content starts moving under the fading cover.
  */
 
-const RUN_MS = 3000; // the satellite's trip along the orbit; the page is never released before it ends
-const HOLD_MS = 250; // pause at 100% before the exit
+const RUN_MS = 2200; // the satellite's trip along the orbit; the page is never released before it ends
+const HOLD_MS = 200; // pause at 100% before the exit
 const MAX_WAIT_MS = 7000; // never hold the visitor longer than this for slow assets
 const EXIT_MS = 1500;
 const RELEASE_AT = 450; // ms into the exit when the content starts to gather
 
-// Fixed orbit drawn in a 1600x900 box (scaled with "slice", so it always fills the screen).
-const ARC = 'M -80 780 C 340 420, 940 150, 1700 120';
-const ARCS_FAINT = [
-  'M -80 700 C 360 360, 960 100, 1700 70',
-  'M -80 860 C 320 520, 920 230, 1700 190',
-  'M -80 520 C 420 330, 1000 230, 1700 290',
-  'M -80 920 C 360 760, 980 620, 1700 560',
-];
-
-const FLY_FROM = 0.16;
-const FLY_TO = 0.88;
+// Orbits are drawn in a box that matches the screen's orientation and scaled with "slice", so on a phone the
+// whole trip stays on screen instead of being cropped away.
+const ORBITS = {
+  wide: {
+    box: '0 0 1600 900',
+    main: 'M -80 780 C 340 420, 900 160, 1480 128',
+    faint: [
+      'M -80 700 C 360 360, 960 100, 1700 70',
+      'M -80 860 C 320 520, 920 230, 1700 190',
+      'M -80 520 C 420 330, 1000 230, 1700 290',
+      'M -80 920 C 360 760, 980 620, 1700 560',
+    ],
+  },
+  tall: {
+    box: '0 0 900 1600',
+    main: 'M -60 1380 C 100 960, 380 600, 790 350',
+    faint: [
+      'M -60 1250 C 120 860, 440 470, 960 230',
+      'M -60 1500 C 120 1080, 420 700, 960 440',
+      'M -60 1000 C 160 800, 520 700, 960 620',
+    ],
+  },
+};
+// The satellite flies from just inside the left edge to the very end of its orbit, which is inside the right edge.
+const FLY_FROM = 0.1;
+const FLY_TO = 1;
 
 // Grid line positions (% of the screen).
 const H_LINES = [16, 50, 84];
@@ -47,6 +62,7 @@ export default function IntroLoader() {
   const trailRef = useRef(null);
   const satRef = useRef(null);
 
+  const [orbit] = useState(() => (typeof window !== 'undefined' && window.innerWidth < window.innerHeight ? ORBITS.tall : ORBITS.wide));
   const finished = phase === 'done';
 
   // Release the static boot cover (index.html) once React owns the screen.
@@ -199,12 +215,12 @@ export default function IntroLoader() {
     <div className="il" data-phase={phase} aria-hidden="true">
       <div className="il-glow" />
 
-      <svg className="il-orbit" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" fill="none">
-        {ARCS_FAINT.map((d) => (
+      <svg className="il-orbit" viewBox={orbit.box} preserveAspectRatio="xMidYMid slice" fill="none">
+        {orbit.faint.map((d) => (
           <path key={d} d={d} className="il-arc il-arc--faint" />
         ))}
-        <path ref={arcRef} d={ARC} className="il-arc il-arc--main" />
-        <path ref={trailRef} d={ARC} className="il-trail" />
+        <path ref={arcRef} d={orbit.main} className="il-arc il-arc--main" />
+        <path ref={trailRef} d={orbit.main} className="il-trail" />
         <g ref={satRef} className="il-sat">
           <circle r="64" className="il-sat-halo" />
           <circle r="40" className="il-sat-ring il-sat-ring--outer" />
