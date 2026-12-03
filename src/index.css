@@ -833,14 +833,43 @@ body::-webkit-scrollbar {
   }
 }
 
+/* Content comes up out of a mask (like text sliding out from under a line), it does not just fade. */
 @keyframes reveal-in {
   from {
-    opacity: 0;
+    clip-path: inset(0 0 100% 0);
     transform: translate3d(0, var(--reveal-y, 24px), 0);
   }
   to {
-    opacity: 1;
+    clip-path: inset(-12px -12px -12px -12px);
     transform: translate3d(0, 0, 0);
+  }
+}
+
+/* The incoming section is a sheet: it starts narrower with rounded top corners and opens to full width. */
+@keyframes sheet-in {
+  from {
+    clip-path: inset(0 var(--sheet-x, 4%) 0 var(--sheet-x, 4%) round var(--sheet-r, 28px) var(--sheet-r, 28px) 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 0 0 0 0);
+  }
+}
+
+@keyframes rule-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes media-parallax {
+  from {
+    transform: translate3d(0, -3%, 0) scale(1.08);
+  }
+  to {
+    transform: translate3d(0, 5%, 0) scale(1.08);
   }
 }
 
@@ -861,7 +890,23 @@ body::-webkit-scrollbar {
 
 .section-focus {
   position: relative;
-  contain: layout style;
+}
+
+.rule-draw {
+  position: relative;
+}
+
+/* A hairline that is drawn across as the block scrolls in (see the scroll-driven block below). */
+.rule-draw::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--border-strong);
+  transform-origin: 0 50%;
+  pointer-events: none;
 }
 
 @supports (animation-timeline: view()) {
@@ -880,6 +925,26 @@ body::-webkit-scrollbar {
 
     .section-focus {
       view-timeline: --section block;
+    }
+
+    .section-focus {
+      transform-origin: 50% 0;
+      animation: sheet-in linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 50%;
+    }
+
+    .rule-draw::before {
+      animation: rule-draw cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+
+    .media-parallax {
+      will-change: transform;
+      animation: media-parallax linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
     }
 
     .section-focus > .section-shell {

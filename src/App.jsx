@@ -229,7 +229,7 @@ export default function App({ skipIntro = false }) {
                       loading="eager"
                       decoding="async"
                       fetchPriority="high"
-                      className="block aspect-[4/4.35] w-full object-cover object-[center_22%] dark:brightness-[0.86] dark:contrast-[1.06]"
+                      className="media-parallax block aspect-[4/4.35] w-full object-cover object-[center_22%] dark:brightness-[0.86] dark:contrast-[1.06]"
                     />
                   </picture>
                 </div>
@@ -299,7 +299,7 @@ export default function App({ skipIntro = false }) {
               <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2">
                 {copy.overview.cards.map((card) => (
                   <Reveal key={card.id} className="h-full">
-                    <article className="flex h-full flex-col justify-between border-t border-[var(--border-strong)] pt-6">
+                    <article className="rule-draw flex h-full flex-col justify-between pt-6">
                       <div>
                         <div className="text-xs font-medium text-[var(--accent)]">{card.status}</div>
                         <h3 className="mt-2 text-2xl font-bold tracking-tight text-[var(--ink)]">
