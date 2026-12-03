@@ -94,15 +94,17 @@ body::-webkit-scrollbar {
   padding-bottom: clamp(3.5rem, 6.5vh, 5.5rem);
 }
 
-/* CSS Scroll-Driven Symmetric Focus: enters cleanly, holds 100% sharp while reading, dims softly on exit. */
+/* CSS Scroll-Driven Symmetric Focus: strong foreground/background depth with blur on receding layers. */
 @keyframes section-focus-in {
   from {
-    opacity: 0.3;
-    transform: translateY(28px) scale(0.975);
+    opacity: 0.14;
+    transform: translateY(56px) scale(0.92);
+    filter: blur(8px);
   }
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+    filter: blur(0px);
   }
 }
 
@@ -110,21 +112,35 @@ body::-webkit-scrollbar {
   from {
     opacity: 1;
     transform: translateY(0) scale(1);
+    filter: blur(0px);
   }
   to {
-    opacity: 0.45;
-    transform: translateY(-20px) scale(0.98);
+    opacity: 0.14;
+    transform: translateY(-48px) scale(0.92);
+    filter: blur(8px);
   }
 }
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .section-focus > .section-shell {
+      transform-origin: center center;
+      will-change: transform, opacity, filter;
       animation-name: section-focus-in, section-focus-out;
       animation-timing-function: linear, linear;
       animation-fill-mode: backwards, forwards;
       animation-timeline: view(), view();
-      animation-range: entry 0% entry 70%, exit 15% exit 100%;
+      animation-range: entry 0% entry 80%, exit 10% exit 100%;
+    }
+
+    .section-focus-exit > div {
+      transform-origin: center center;
+      will-change: transform, opacity, filter;
+      animation-name: section-focus-out;
+      animation-timing-function: linear;
+      animation-fill-mode: forwards;
+      animation-timeline: view();
+      animation-range: exit 10% exit 100%;
     }
   }
 }
