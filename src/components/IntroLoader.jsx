@@ -288,7 +288,7 @@ export default function IntroLoader({ lang = 'en', onDone }) {
           />
         </svg>
         <div className="il-wordmark">
-          <span className="il-name">medinafdzz</span>
+          <span className="il-name">amedinaf</span>
           <span className="il-tagline">Software AI Engineer</span>
         </div>
         <div className="il-counter">
