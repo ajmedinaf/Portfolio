@@ -8,6 +8,7 @@ export const LINKS = {
   cv: '/CV.pdf',
   resolution:
     'https://www.funiovi.org/empresas/noticias/-/asset_publisher/wBPvnuGZI84p/content/catedra-ind-8',
+  thesisRecord: '/docs/Acta-TFG-Alejandro-Medina.pdf',
   codeguardian: 'https://github.com/medinafdzz/CodeGuardian',
   codeguardianApache:
     'https://github.com/medinafdzz/CodeGuardian/blob/main/examples/apache-commons-compress/README.md',
@@ -67,7 +68,9 @@ export const CONTENT = {
           title: 'Thesis Honors (10/10)',
           subtitle: 'B.Sc. in Computer Engineering, University of Oviedo',
           detail:
-            'Top academic distinction at the Escuela Politécnica de Ingeniería de Gijón.',
+            'Top academic distinction at the Escuela Politécnica de Ingeniería de Gijón, proposed for Honors (Matrícula de Honor) by the examining board on 22 July 2026.',
+          href: LINKS.thesisRecord,
+          linkLabel: 'View official thesis grade record',
         },
         {
           title: 'M.Sc. in Artificial Intelligence',
@@ -464,7 +467,9 @@ export const CONTENT = {
           title: 'Matrícula de Honor TFG (10/10)',
           subtitle: 'Grado en Ingeniería Informática, Universidad de Oviedo',
           detail:
-            'Máxima calificación académica en la Escuela Politécnica de Ingeniería de Gijón.',
+            'Máxima calificación académica en la Escuela Politécnica de Ingeniería de Gijón, con propuesta de Matrícula de Honor del tribunal el 22 de julio de 2026.',
+          href: LINKS.thesisRecord,
+          linkLabel: 'Ver acta oficial del TFG',
         },
         {
           title: 'Máster en Inteligencia Artificial',
