@@ -148,8 +148,8 @@ const SPANISH_NOSCRIPT = `<noscript>
       <h1>Alejandro Medina — Ingeniería de IA fiable.</h1>
       <p>Construyo herramientas para verificar, evaluar y comprender sistemas de IA.</p>
       <ul>
-        <li><a href="https://github.com/medinafdzz/CodeGuardian">CodeGuardian</a> — Verificación determinista de código generado por IA con pruebas aisladas en Docker.</li>
-        <li><a href="https://github.com/medinafdzz/Biprism">Biprism</a> — Investigación en interpretabilidad mecanística de modelos de lenguaje.</li>
+        <li><a href="https://github.com/amedinaf/CodeGuardian">CodeGuardian</a> — Verificación determinista de código generado por IA con pruebas aisladas en Docker.</li>
+        <li><a href="https://github.com/amedinaf/Biprism">Biprism</a> — Investigación en interpretabilidad mecanística de modelos de lenguaje.</li>
         <li><a href="/papers/beyond-compilation-llm-verification.html">Beyond Compilation: Empirical Failure Modes of Bounded LLM Code Patches</a> (<a href="/papers/beyond-compilation-llm-verification.pdf">PDF</a>)</li>
         <li><a href="/papers/local-first-credential-free-verification.html">Local-First, Credential-Free Verification</a> (<a href="/papers/local-first-credential-free-verification.pdf">PDF</a>)</li>
         <li><a href="/papers/biprism-causal-interpretability-protocol.html">Biprism: Internal-State Predictive Gains and Causal Protocol</a> (<a href="/papers/biprism-causal-interpretability-protocol.pdf">PDF</a>)</li>
