@@ -1,7 +1,7 @@
 # RFC 9116 Security Policy
 Contact: mailto:amedinaf.it@gmail.com
-Contact: https://github.com/amedinaf/Portfolio/issues
+Contact: https://github.com/ajmedinaf/Portfolio/issues
 Expires: 2027-12-31T23:59:59.000Z
 Preferred-Languages: en, es
 Canonical: https://medinafdzz.is-a.dev/.well-known/security.txt
-Policy: https://github.com/amedinaf/Portfolio/security/policy
+Policy: https://github.com/ajmedinaf/Portfolio/security/policy

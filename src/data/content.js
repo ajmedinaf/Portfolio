@@ -1,22 +1,22 @@
 export const LINKS = {
   biprismStudy:
-    'https://github.com/amedinaf/Biprism/blob/main/docs/validation/h1-study3-nqopen-result.md',
-  github: 'https://github.com/amedinaf',
+    'https://github.com/ajmedinaf/Biprism/blob/main/docs/validation/h1-study3-nqopen-result.md',
+  github: 'https://github.com/ajmedinaf',
   linkedin: 'https://www.linkedin.com/in/medinafdzz',
   email: 'mailto:amedinaf.it@gmail.com',
   emailRaw: 'amedinaf.it@gmail.com',
   cv: '/CV.pdf',
   resolution:
     'https://www.funiovi.org/empresas/noticias/-/asset_publisher/wBPvnuGZI84p/content/catedra-ind-8',
-  codeguardian: 'https://github.com/amedinaf/CodeGuardian',
+  codeguardian: 'https://github.com/ajmedinaf/CodeGuardian',
   codeguardianApache:
-    'https://github.com/amedinaf/CodeGuardian/blob/main/examples/apache-commons-compress/README.md',
+    'https://github.com/ajmedinaf/CodeGuardian/blob/main/examples/apache-commons-compress/README.md',
   codeguardianQuickstart:
-    'https://github.com/amedinaf/CodeGuardian/blob/main/docs/developer-quickstart.md',
+    'https://github.com/ajmedinaf/CodeGuardian/blob/main/docs/developer-quickstart.md',
   noteCompilation: '/notes/why-compilation-is-insufficient.html',
-  biprism: 'https://github.com/amedinaf/Biprism',
-  biprismRepro: 'https://github.com/amedinaf/Biprism/blob/main/docs/reproducibility.md',
-  dbutils: 'https://github.com/amedinaf/commons-dbutils',
+  biprism: 'https://github.com/ajmedinaf/Biprism',
+  biprismRepro: 'https://github.com/ajmedinaf/Biprism/blob/main/docs/reproducibility.md',
+  dbutils: 'https://github.com/ajmedinaf/commons-dbutils',
   securityTxt: '/.well-known/security.txt',
 };
 
