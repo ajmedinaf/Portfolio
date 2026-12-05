@@ -1,6 +1,6 @@
 # Portfolio audit — summary and findings
 
-Scope: https://github.com/medinafdzz/Portfolio at `main` 457c722, audited on branch `audit/scroll-a11y-polish`.
+Scope: https://github.com/ajmedinaf/Portfolio at `main` 457c722, audited on branch `audit/scroll-a11y-polish`.
 All measurements were taken against a local production build (`vite build` + `vite preview`) in headless
 Chrome for Testing 158.0.8127.88 on Linux. Production (medinafdzz.is-a.dev) was not reachable from the
 audit environment (proxy 403), so nothing here is field data or a production measurement.
