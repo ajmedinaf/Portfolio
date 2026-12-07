@@ -153,7 +153,7 @@ const SPANISH_NOSCRIPT = `<noscript>
         <li><a href="/papers/beyond-compilation-llm-verification.html">Beyond Compilation: Empirical Failure Modes of Bounded LLM Code Patches</a> (<a href="/papers/beyond-compilation-llm-verification.pdf">PDF</a>)</li>
         <li><a href="/papers/local-first-credential-free-verification.html">Local-First, Credential-Free Verification</a> (<a href="/papers/local-first-credential-free-verification.pdf">PDF</a>)</li>
         <li><a href="/papers/biprism-causal-interpretability-protocol.html">Biprism: Internal-State Predictive Gains and Causal Protocol</a> (<a href="/papers/biprism-causal-interpretability-protocol.pdf">PDF</a>)</li>
-        <li><a href="/CV.pdf">Descargar CV</a> · <a href="https://www.linkedin.com/in/medinafdzz">LinkedIn</a> · <a href="mailto:amedinaf.it@gmail.com">amedinaf.it@gmail.com</a></li>
+        <li><a href="/CV.pdf">Descargar CV</a> · <a href="https://www.linkedin.com/in/ajmedinaf/">LinkedIn</a> · <a href="mailto:amedinaf.it@gmail.com">amedinaf.it@gmail.com</a></li>
       </ul>
     </main>
   </noscript>`;

@@ -2,7 +2,7 @@ export const LINKS = {
   biprismStudy:
     'https://github.com/ajmedinaf/Biprism/blob/main/docs/validation/h1-study3-nqopen-result.md',
   github: 'https://github.com/ajmedinaf',
-  linkedin: 'https://www.linkedin.com/in/medinafdzz',
+  linkedin: 'https://www.linkedin.com/in/ajmedinaf/',
   email: 'mailto:amedinaf.it@gmail.com',
   emailRaw: 'amedinaf.it@gmail.com',
   cv: '/CV.pdf',
