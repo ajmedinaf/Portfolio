@@ -24,8 +24,8 @@ const SPANISH_HEAD = [
     '<link rel="canonical" href="https://medinafdzz.is-a.dev/es/" />',
   ],
   [
-    '<meta name="description" content="Alejandro Medina (medinafdzz) — AI Research &amp; Systems Engineer building deterministic AI verification (CodeGuardian) and mechanistic interpretability tools (Biprism). First Prize Cátedra INDRA (9.82/10)." />',
-    '<meta name="description" content="Alejandro Medina (medinafdzz) — ingeniero de investigación y sistemas de IA. Desarrolla verificación determinista de IA (CodeGuardian) e interpretabilidad mecanística (Biprism). Primer premio Cátedra INDRA (9,82/10)." />',
+    '<meta name="description" content="Alejandro Medina (ajmedinaf) — AI Research &amp; Systems Engineer building deterministic AI verification (CodeGuardian) and mechanistic interpretability tools (Biprism). First Prize Cátedra INDRA (9.82/10)." />',
+    '<meta name="description" content="Alejandro Medina (ajmedinaf) — ingeniero de investigación y sistemas de IA. Desarrolla verificación determinista de IA (CodeGuardian) e interpretabilidad mecanística (Biprism). Primer premio Cátedra INDRA (9,82/10)." />',
   ],
   [
     '<meta property="og:locale" content="en_US" />',
