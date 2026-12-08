@@ -1,7 +1,8 @@
 export const LINKS = {
   pulse: 'https://github.com/ajmedinaf/Pulse',
-  pulseRelease: 'https://github.com/ajmedinaf/Pulse/releases/tag/v1.2.1-rc.1',
-  pulseDocs: 'https://github.com/ajmedinaf/Pulse/blob/v1.2.1-rc.1/docs/compute-validation.md',
+  pulseRelease: 'https://github.com/ajmedinaf/Pulse/releases/tag/v1.3.0-rc.1',
+  pulseDocs: 'https://github.com/ajmedinaf/Pulse/blob/v1.3.0-rc.1/docs/user-guide.md',
+  pulseEvidence: 'https://github.com/ajmedinaf/Pulse/blob/v1.3.0-rc.1/docs/compute-validation.md',
   biprismStudy:
     'https://github.com/ajmedinaf/Biprism/blob/main/docs/validation/h1-study3-nqopen-result.md',
   github: 'https://github.com/ajmedinaf',
@@ -213,10 +214,11 @@ export const CONTENT = {
       "focus": "AI Infrastructure & Performance Engineering",
       "summary": "Native Rust tooling for measuring streaming LLM inference, finding capacity within a latency budget, and catching regressions.",
       "jump": "Explore Pulse",
-      "body": "Higher throughput can hide missed latency targets. Pulse generates controlled open- and closed-loop load, measures how much traffic meets the latency budget, and checks whether the experiment actually reached its intended concurrency.",
+      "body": "Pulse is a native Rust CLI for testing a running inference server. With Ollama running locally, start with pulse gemma3:4b. Add --tui to watch latency and throughput in the terminal, then use capacity or compare to check where the server misses its targets or regresses.",
       "evidence": "In a paired Gemma 3 4B study on one host, raising GPU client concurrency from 4 to 8 slightly improved short-prompt goodput (7.69 → 7.96 req/s) but reduced it for long prompts (5.09 → 4.46 req/s). This is a workload-specific result, not a universal concurrency recommendation.",
       "alt": "Pulse terminal showing a capacity study with observed concurrency and latency objectives",
-      "docs": "Methodology"
+      "docs": "User guide",
+      "study": "Benchmark evidence"
     },
     biprism: {
       eyebrow: 'Ongoing research',
@@ -633,10 +635,11 @@ export const CONTENT = {
       "focus": "Infraestructura de IA e ingeniería de rendimiento",
       "summary": "Herramienta nativa en Rust para medir inferencia de LLM en streaming, estimar capacidad con límites de latencia y detectar regresiones.",
       "jump": "Ver Pulse",
-      "body": "Más solicitudes por segundo no significa que se respondan a tiempo. Pulse genera carga controlada en lazo abierto y cerrado, mide cuántas solicitudes cumplen el presupuesto de latencia y comprueba si el experimento alcanzó la concurrencia prevista.",
+      "body": "Pulse es una herramienta en Rust para medir el rendimiento de un servidor de inferencia. Con Ollama en marcha, empieza con pulse gemma3:4b. Añade --tui para ver la latencia y el ritmo de respuestas en la terminal, y usa capacity o compare para detectar cuándo deja de cumplir sus objetivos o pierde rendimiento.",
       "evidence": "En un estudio emparejado con Gemma 3 4B en un solo equipo, subir la concurrencia de cliente en GPU de 4 a 8 mejoró ligeramente las solicitudes por segundo dentro del objetivo con prompts cortos (7,69 → 7,96), pero las redujo con prompts largos (5,09 → 4,46). El resultado describe esta carga, no una recomendación universal.",
       "alt": "Terminal de Pulse con un estudio de capacidad, concurrencia observada y objetivos de latencia",
-      "docs": "Metodología"
+      "docs": "Guía de uso",
+      "study": "Evidencia del benchmark"
     },
     biprism: {
       eyebrow: 'Investigación activa',

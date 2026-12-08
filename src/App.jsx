@@ -695,7 +695,7 @@ export default function App() {
                 <p className="mt-4 border-l-2 border-[var(--accent)] pl-4 text-sm leading-relaxed text-[var(--ink-secondary)]">{copy.pulse.evidence}</p>
                 <p className="mt-4 font-mono text-xs text-[var(--ink-secondary)]">Rust · Tokio · Ratatui</p>
                 <div className="mt-4 flex flex-wrap gap-x-5 text-sm font-semibold">
-                  {[[LINKS.pulse, 'GitHub'], [LINKS.pulseRelease, 'v1.2.1-rc.1'], [LINKS.pulseDocs, copy.pulse.docs]].map(([href, label]) => (
+                  {[[LINKS.pulse, 'GitHub'], [LINKS.pulseRelease, 'v1.3.0-rc.1'], [LINKS.pulseDocs, copy.pulse.docs], [LINKS.pulseEvidence, copy.pulse.study]].map(([href, label]) => (
                     <a key={href} href={href} className="inline-flex min-h-[44px] items-center gap-1 text-[var(--ink)] hover:text-[var(--accent)]">
                       {label} <ArrowUpRight size={14} aria-hidden="true" />
                     </a>
