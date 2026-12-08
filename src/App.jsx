@@ -702,7 +702,7 @@ export default function App() {
                   ))}
                 </div>
               </div>
-              <img src="/images/pulse-capacity.webp" width="1280" height="720" alt={copy.pulse.alt} loading="lazy" decoding="async" className="h-auto w-full rounded-md border border-[var(--border)]" />
+              <img src="/images/pulse-capacity.webp" srcSet="/images/pulse-capacity-384.webp 384w, /images/pulse-capacity-640.webp 640w, /images/pulse-capacity-960.webp 960w, /images/pulse-capacity.webp 1280w" sizes="(min-width: 1280px) 560px, (min-width: 1024px) 46vw, calc(100vw - 48px)" width="1280" height="720" alt={copy.pulse.alt} loading="lazy" decoding="async" className="h-auto w-full rounded-md border border-[var(--border)]" />
             </div>
           </Section>
 
