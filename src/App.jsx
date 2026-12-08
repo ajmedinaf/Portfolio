@@ -310,7 +310,7 @@ export default function App() {
                 </Split>
               </Reveal>
 
-              <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2">
+              <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
                 {copy.overview.cards.map((card) => (
                   <Reveal key={card.id} className="h-full">
                     <article className="rule-draw flex h-full flex-col justify-between pt-6">
@@ -678,6 +678,31 @@ export default function App() {
                   </Suspense>
                 </Reveal>
               </div>
+            </div>
+          </Section>
+
+          <Section id="pulse" surface="bg" className="section-band" aria-labelledby="pulse-title">
+            <div className="section-shell grid items-start gap-8 lg:grid-cols-2">
+              <div>
+                <div className="flex items-center gap-3">
+                  <img src="/images/pulse-mark.svg" width="32" height="32" alt="" />
+                  <p className="text-sm font-medium text-[var(--accent)]">{copy.pulse.focus}</p>
+                </div>
+                <h2 id="pulse-title" className="mt-2 text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
+                  Pulse
+                </h2>
+                <p className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">{copy.pulse.body}</p>
+                <p className="mt-4 border-l-2 border-[var(--accent)] pl-4 text-sm leading-relaxed text-[var(--ink-secondary)]">{copy.pulse.evidence}</p>
+                <p className="mt-4 font-mono text-xs text-[var(--ink-secondary)]">Rust · Tokio · Ratatui</p>
+                <div className="mt-4 flex flex-wrap gap-x-5 text-sm font-semibold">
+                  {[[LINKS.pulse, 'GitHub'], [LINKS.pulseRelease, 'v1.2.1-rc.1'], [LINKS.pulseDocs, copy.pulse.docs]].map(([href, label]) => (
+                    <a key={href} href={href} className="inline-flex min-h-[44px] items-center gap-1 text-[var(--ink)] hover:text-[var(--accent)]">
+                      {label} <ArrowUpRight size={14} aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+              <img src="/images/pulse-capacity.webp" width="1280" height="720" alt={copy.pulse.alt} loading="lazy" decoding="async" className="h-auto w-full rounded-md border border-[var(--border)]" />
             </div>
           </Section>
 

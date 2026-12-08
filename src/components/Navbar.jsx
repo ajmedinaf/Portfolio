@@ -6,6 +6,7 @@ const SECTION_MAP = {
   work: '#work',
   codeguardian: '#work',
   biprism: '#work',
+  pulse: '#work',
   experience: '#experience',
   capabilities: '#capabilities',
   writing: '#writing',
