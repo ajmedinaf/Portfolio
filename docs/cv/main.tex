@@ -1,0 +1,108 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[a4paper,top=0.6in,bottom=0.6in,left=0.75in,right=0.75in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks,colorlinks=false,pdfborder={0 0 0}]{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+\setlist[itemize]{leftmargin=1.2em, itemsep=0pt, topsep=2pt, parsep=0pt, partopsep=0pt}
+
+\titleformat{\section}{\large\bfseries\uppercase}{}{0em}{}[\vspace{-2pt}\titlerule]
+\titlespacing*{\section}{0pt}{9pt}{5pt}
+
+\newcommand{\entry}[2]{\noindent\textbf{#1}\hfill #2\par\nopagebreak}
+\newcommand{\sub}[1]{\noindent\textit{#1}\par\nopagebreak}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Alejandro Jesus Medina Fernández}\\[3pt]
+Asturias, Spain \textbar{} +34 684 632 435 \textbar{} \href{mailto:amedinaf.it@gmail.com}{amedinaf.it@gmail.com}\\
+\href{https://linkedin.com/in/ajmedinaf/}{linkedin.com/in/ajmedinaf/} \textbar{}
+\href{https://github.com/ajmedinaf}{github.com/ajmedinaf} \textbar{}
+\href{https://medinafdzz.is-a.dev}{medinafdzz.is-a.dev}
+\end{center}
+
+\section{Professional Profile}
+Software engineer working on LLM verification, evaluation and benchmarking. At Indra I build CI/CD-integrated automation and deterministic validation for safety-critical air-traffic software; my open-source work ships tools for verifying LLM-generated code (CodeGuardian), probing LLM reliability (Biprism) and benchmarking LLM providers (Pulse). Seeking a new-grad software engineering role on infrastructure, developer tools or AI systems.
+
+\section{Professional Experience}
+\entry{Software Engineer, Safety-Critical Air Traffic Management}{Aug 2026 -- Present}
+\sub{Indra Sistemas, Spain (remote)}
+\begin{itemize}
+  \item Build backend tooling and CI/CD quality gates with Java, C, Python, Shell, Jenkins and SonarQube.
+  \item Develop Python static analysis and test generation for constrained Linux environments.
+  \item Inspect test resources and dependencies to distinguish observed execution from inferred coverage.
+\end{itemize}
+
+\entry{Software Engineer Intern, Air Traffic Management}{Jan 2026 -- Jul 2026}
+\sub{Indra Sistemas, Spain}
+\begin{itemize}
+  \item Automated ATM pipeline checks with Java, Python, Jenkins, SonarQube and Git.
+\end{itemize}
+
+\section{Projects}
+\entry{CodeGuardian: AI-Assisted Code Review and Static Analysis}{2026}
+\sub{Final-year thesis (TFG), graded 10/10 \textbar{} \href{https://github.com/ajmedinaf/CodeGuardian}{github.com/ajmedinaf/CodeGuardian}}
+\begin{itemize}
+  \item Built local-first review with SonarQube, OpenGrep, Jenkins/Maven and credential-free Docker.
+  \item Identified 501 issues in Apache Commons Compress 1.28.0 and fixed a SonarQube S9354 finding.
+  \item Ran 4,132 JUnit tests offline (0 failures, 0 errors); compiling LLM patches could still fail tests.
+  \item First Prize, Cátedra INDRA Awards 2025--2026: 9.82/10, first of 22 submissions (\href{https://www.funiovi.org/documents/223560/6918530/Resoluci\%C3\%B3n+de+la+convocatoria/f5853c5b-8e07-4109-87e3-a228cefd743b}{official resolution}).
+\end{itemize}
+
+\entry{Biprism: Reproducible Research Software for LLM Reliability}{2026 -- Present}
+\sub{Master's thesis software, open source (Apache-2.0) \textbar{} \href{https://github.com/ajmedinaf/Biprism}{github.com/ajmedinaf/Biprism}}
+\begin{itemize}
+  \item Built a Python 3.12 package with locked uv dependencies, Ruff, pytest and cross-platform CI.
+  \item Designed held-out evaluations with frozen datasets, fixed decision rules and SHA-256 hashes.
+  \item Ran held-out studies on TruthfulQA, PopQA and NQ-Open (8,000 rows in the largest); pooled Brier reduction of +0.030 vs.\ the output-side baseline.
+  \item Found predictive, not causal, gains from layer-17 activations over output confidence.
+\end{itemize}
+
+\entry{Pulse: Rust CLI for LLM Benchmarking}{2025 -- Present}
+\sub{Open source (\href{https://github.com/ajmedinaf/Pulse}{github.com/ajmedinaf/Pulse}), \href{https://github.com/ajmedinaf/Pulse/releases/tag/v1.3.1}{v1.3.1}}
+\begin{itemize}
+  \item Built a native Rust CLI to benchmark streaming inference across LLM providers.
+  \item Configured CI checks for Linux, Windows and macOS.
+\end{itemize}
+
+\entry{IndraLLM and agentATM: LLM Tooling for Air Traffic Management}{2025}
+\begin{itemize}
+  \item IndraLLM: Built an automation workflow with local models, Jenkins, Kubernetes and deterministic checks.
+  \item agentATM: Fine-tuned an internal model and integrated tools for natural-language access to ATM systems.
+\end{itemize}
+
+\section{Education}
+\entry{Master's in Artificial Intelligence, Universidad Alfonso X el Sabio (UAX)}{2026 -- 2027 (in progress)}
+\begin{itemize}
+  \item Thesis: Mechanistic Interpretability for Safety Assurance in Large Language Models (Biprism).
+\end{itemize}
+
+\entry{B.Sc. in Computer Engineering (IT), University of Oviedo, EPI Gijón}{2021 -- 2026}
+\begin{itemize}
+  \item Thesis: CodeGuardian, graded 10/10.
+\end{itemize}
+
+\entry{Erasmus Exchange, Computer Engineering, Università degli Studi di Salerno, Italy}{2024 -- 2025}
+
+\section{Publications and Technical Reports}
+\begin{itemize}
+  \item \href{https://medinafdzz.is-a.dev/papers/beyond-compilation-llm-verification.pdf}{Beyond Compilation: Empirical Failure Modes of Bounded LLM Code Patches Under Fail-Closed Verification}
+  \item \href{https://medinafdzz.is-a.dev/papers/local-first-credential-free-verification.pdf}{Local-First, Credential-Free Verification: Isolating Coding Agents via Two-Process Execution}
+  \item \href{https://medinafdzz.is-a.dev/papers/biprism-causal-interpretability-protocol.pdf}{Biprism: Causal Attribution and Sparse Feature Decomposition Beyond Black-Box LLM Evaluation}
+\end{itemize}
+
+\section{Technical Skills}
+\textbf{Programming:} Python, Java, C/C++, Rust, Shell \\
+\textbf{AI:} PyTorch, Hugging Face Transformers, TransformerLens, LLM evaluation, interpretability \\
+\textbf{Infrastructure:} Docker, Kubernetes, Jenkins, GitHub Actions, CI/CD, static analysis \\
+\textbf{Spoken languages:} Spanish (native), English (C2)
+
+\end{document}
