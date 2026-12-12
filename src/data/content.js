@@ -4,7 +4,7 @@ export const LINKS = {
   pulseDocs: 'https://github.com/ajmedinaf/Pulse/blob/v1.3.0-rc.1/docs/user-guide.md',
   pulseEvidence: 'https://github.com/ajmedinaf/Pulse/blob/v1.3.0-rc.1/docs/compute-validation.md',
   biprismStudy:
-    'https://github.com/ajmedinaf/Biprism/blob/main/docs/validation/h1-study3-nqopen-result.md',
+    'https://github.com/ajmedinaf/Biprism/blob/main/docs/validation/closure-report.md',
   github: 'https://github.com/ajmedinaf',
   linkedin: 'https://www.linkedin.com/in/ajmedinaf/',
   email: 'mailto:amedinaf.it@gmail.com',
@@ -103,11 +103,11 @@ export const CONTENT = {
         },
         {
           id: 'biprism',
-          status: 'Ongoing research · Master’s thesis',
+          status: 'Independent research · Study complete',
           name: 'Biprism',
           focus: 'Mechanistic interpretability & AI safety',
           summary:
-            'Early-stage research examining internal model representations, sparse autoencoders, and causal activation patching beyond black-box evaluation.',
+            'Independent study testing what LLM activations add to predictions of answer correctness, and whether intervening on those signals changes correctness.',
           jumpHref: '#biprism',
           jumpLabel: 'Explore research',
           repoHref: LINKS.biprism,
@@ -221,55 +221,51 @@ export const CONTENT = {
       "study": "Benchmark evidence"
     },
     biprism: {
-      eyebrow: 'Ongoing research',
-      title: 'Biprism',
-      summary:
-        'Early-stage master’s thesis project studying whether internal representations in language models add predictive and causal safety signal beyond black-box behavior.',
-      highlights: [
-        { value: '8,000', label: 'NQ-Open evaluation rows (7,994 graded) in a frozen held-out study' },
-        { value: '+0.03043', label: 'Pooled Brier reduction across three studies (fixed effect, I² = 0%)' },
-        { value: 'Predictive', label: 'Not causal. About 70% of the gain is also available from a question-state predictor' },
+      "eyebrow": "Independent research · Study complete",
+      "title": "Biprism",
+      "summary": "Three preregistered research lines on whether signals inside a language model help predict correct answers and whether changing those signals changes correctness.",
+      "plainSummary": "Activations improved prediction in the main Gemma 3 4B IT experiment on NQ-Open. Most of the gain was already available from the question state, and it did not transfer reliably across the other models.",
+      "sourceLabel": "Read the closure report",
+      "inspectRepo": "Inspect repository",
+      "reproLink": "Reproducibility notes",
+      "verdicts": [
+        [
+          "Prediction",
+          "Supported in the tested Gemma 3 4B IT and NQ-Open setting."
+        ],
+        [
+          "Causal intervention",
+          "No effect above the prespecified margin for the tested directions and doses."
+        ],
+        [
+          "Instructed wrong choice",
+          "A prompt-time signal added predictive information in this setting. It does not show detection of objective following."
+        ]
       ],
-      sourceLabel: 'Source: study 3 result',
-      plainSummary:
-        'In plain terms: across three independent QA datasets, reading internal layer-17 activations predicts when the model is wrong more accurately than its own output confidence.',
-      inspectRepo: 'Inspect repository',
-      reproLink: 'Read reproducibility notes',
-      statusColumns: [
-        {
-          label: 'Implemented today',
-          tone: 'accent',
-          items: [
-            'Installable Python 3.12 package namespace (src/biprism/) with locked uv dependencies.',
-            'Cross-platform CI on Windows, Linux, and Apple Silicon macOS running ruff and pytest without accelerators.',
-            'Apache 2.0 license, CITATION.cff, SECURITY.md, and separated research-runtime documentation.',
-          ],
-        },
-        {
-          label: 'Planned experiments',
-          tone: 'muted',
-          items: [
-            'Residual stream inspection and linear probing across transformer layers.',
-            'Sparse autoencoder feature decomposition grounded in Gemma Scope 2 protocols.',
-            'Controlled causal activation patching (Zhang & Nanda, 2023) compared against behavioral baselines.',
-          ],
-        },
-      ],
-      hypothesisLabel: 'Open hypothesis',
-      hypothesisBody:
-        'Whether internal activations improve detection of incorrect answers or safety failures over behavioral baselines remains an open empirical question. No benchmarks or safety claims are published yet.',
-      heatmap: {
-        title: 'Activation patching matrix',
-        schematicTag: 'Schematic',
-        baselineBtn: 'Baseline',
-        interventionBtn: 'Causal patch Δ',
-        modeAria: 'Visualization mode',
-        axisLabel: 'Y: Transformer layers (L0–L7) · X: Token position',
-        layerPrefix: 'Layer',
-        tokenPrefix: 'token',
-        aria: 'Conceptual layer-by-token activation heatmap illustrating causal activation patching',
-        note: 'Illustrative diagram only; not experimental Biprism results',
-      },
+      "resultsPanel": {
+        "title": "Recorded study results",
+        "modeAria": "Result view",
+        "prediction": "Prediction",
+        "causal": "Interventions",
+        "predictContext": "Gemma 3 4B IT · NQ-Open replication · Layer 17 · Brier score (lower is better)",
+        "series": [
+          "Output only",
+          "Output + question state",
+          "Output + internal readout"
+        ],
+        "gain": "lower Brier",
+        "predictNote": "than output + question state. Predictive, not causal.",
+        "causalContext": "Gemma 3 4B IT · NQ-Open · Layers 13, 17 and 21 · ±2σ steering",
+        "causalLine": "All six 95% intervals stayed inside the preregistered ±0.03 margin.",
+        "metric": "Difference in proportion correct, +2σ vs. −2σ.",
+        "targetsKey": "A = answer-state direction; Q = question-state direction.",
+        "exact": "Show estimates and 95% intervals",
+        "target": "Target",
+        "estimate": "Estimate",
+        "interval": "95% interval",
+        "causalNote": "The result is limited to these directions, layers and doses. It does not show that the effect is zero.",
+        "source": "Source and methodology"
+      }
     },
     experience: {
       heading: 'Experience & education',
@@ -314,7 +310,7 @@ export const CONTENT = {
           degree: 'M.Sc. in Artificial Intelligence',
           institution: 'Universidad Alfonso X el Sabio, Madrid',
           period: '2026 – 2027 (In progress)',
-          note: 'Thesis: Mechanistic Interpretability for Safety Assurance in Large Language Models (Biprism).',
+          note: 'Independent open-source research: Biprism.',
         },
         {
           degree: 'B.Sc. in Computer Engineering (IT)',
@@ -339,16 +335,14 @@ export const CONTENT = {
         {
           index: '01',
           title: 'Mechanistic interpretability',
-          claim: 'Probing residual-stream representations, sparse features, and causal interventions inside transformer models.',
+          claim: 'Probing residual-stream representations and testing causal interventions in transformer models.',
           basis: 'Biprism',
           href: '#biprism',
           items: [
             'PyTorch',
             'TransformerLens',
             'NNsight',
-            'SAELens',
-            'Sparse autoencoders',
-            'Activation patching',
+            'Activation steering and ablation',
             'Linear probing',
             'Residual stream analysis',
           ],
@@ -524,11 +518,11 @@ export const CONTENT = {
         },
         {
           id: 'biprism',
-          status: 'Investigación activa · TFM',
+          status: 'Investigación independiente · Estudio cerrado',
           name: 'Biprism',
           focus: 'Interpretabilidad mecanística y AI safety',
           summary:
-            'Proyecto inicial de investigación sobre representaciones internas de modelos de lenguaje, sparse autoencoders y activation patching causal.',
+            'Estudio independiente sobre qué aportan las activaciones al predecir aciertos y si intervenir sobre esas señales cambia el resultado.',
           jumpHref: '#biprism',
           jumpLabel: 'Explorar investigación',
           repoHref: LINKS.biprism,
@@ -642,55 +636,51 @@ export const CONTENT = {
       "study": "Evidencia del benchmark"
     },
     biprism: {
-      eyebrow: 'Investigación activa',
-      title: 'Biprism',
-      summary:
-        'Proyecto inicial de TFM que estudia si las representaciones internas de modelos de lenguaje aportan señal predictiva y causal de seguridad más allá del comportamiento caja negra.',
-      highlights: [
-        { value: '8.000', label: 'Filas de evaluación NQ-Open (7.994 calificadas) en un estudio held-out congelado' },
-        { value: '+0,03043', label: 'Reducción agrupada de Brier en tres estudios (efecto fijo, I² = 0 %)' },
-        { value: 'Predictivo', label: 'No causal. Unos 70 % de la ganancia también se obtiene con un predictor del estado de la pregunta' },
+      "eyebrow": "Investigación independiente · Estudio cerrado",
+      "title": "Biprism",
+      "summary": "Tres líneas prerregistradas para comprobar si las señales internas de un modelo ayudan a predecir aciertos y si cambiarlas afecta a la corrección de sus respuestas.",
+      "plainSummary": "Las activaciones mejoraron la predicción en el estudio principal con Gemma 3 4B IT en NQ-Open. La mayor parte de la mejora ya estaba disponible en el estado de la pregunta y no se trasladó de forma fiable a los otros modelos.",
+      "sourceLabel": "Leer el informe de cierre",
+      "inspectRepo": "Inspeccionar repositorio",
+      "reproLink": "Notas de reproducibilidad",
+      "verdicts": [
+        [
+          "Predicción",
+          "Resultado respaldado para Gemma 3 4B IT en NQ-Open."
+        ],
+        [
+          "Intervención causal",
+          "No se detectó un efecto superior al margen fijado en las direcciones y dosis probadas."
+        ],
+        [
+          "Instrucción de responder mal",
+          "Una señal anterior a la respuesta añadió información predictiva en este caso. No demuestra detección del seguimiento del objetivo."
+        ]
       ],
-      sourceLabel: 'Fuente: resultado del estudio 3',
-      plainSummary:
-        'En lenguaje llano: en tres conjuntos independientes de preguntas, leer las activaciones internas de la capa 17 predice mejor cuándo el modelo falla que su propia confianza de salida.',
-      inspectRepo: 'Inspeccionar repositorio',
-      reproLink: 'Leer notas de reproducibilidad',
-      statusColumns: [
-        {
-          label: 'Implementado hoy',
-          tone: 'accent',
-          items: [
-            'Paquete Python 3.12 instalable (src/biprism/) con lockfile de dependencias en uv.',
-            'CI multiplataforma en Windows, Linux y macOS Apple Silicon ejecutando ruff y pytest sin acelerador.',
-            'Licencia Apache 2.0, CITATION.cff, SECURITY.md y documentación separando entorno de desarrollo y ejecución.',
-          ],
-        },
-        {
-          label: 'Experimentos planificados',
-          tone: 'muted',
-          items: [
-            'Inspección del residual stream y sondas lineales por capa.',
-            'Descomposición con sparse autoencoders siguiendo protocolos de Gemma Scope 2.',
-            'Activation patching causal controlado (Zhang y Nanda, 2023) comparado frente a baselines de comportamiento.',
-          ],
-        },
-      ],
-      hypothesisLabel: 'Hipótesis abierta',
-      hypothesisBody:
-        'Si las activaciones internas mejoran la detección de errores o fallos de seguridad frente a baselines de comportamiento es una cuestión empírica abierta. Aún no hay benchmarks publicados.',
-      heatmap: {
-        title: 'Matriz de activation patching',
-        schematicTag: 'Esquemático',
-        baselineBtn: 'Baseline',
-        interventionBtn: 'Parche causal Δ',
-        modeAria: 'Modo de visualización',
-        axisLabel: 'Y: Capas del transformer (L0–L7) · X: Posición de token',
-        layerPrefix: 'Capa',
-        tokenPrefix: 'token',
-        aria: 'Mapa conceptual de activaciones capa por token ilustrando activation patching causal',
-        note: 'Diagrama ilustrativo; no corresponde a datos experimentales de Biprism',
-      },
+      "resultsPanel": {
+        "title": "Resultados del estudio",
+        "modeAria": "Vista de resultados",
+        "prediction": "Predicción",
+        "causal": "Intervenciones",
+        "predictContext": "Gemma 3 4B IT · Réplica en NQ-Open · Capa 17 · Brier (menor es mejor)",
+        "series": [
+          "Solo salida",
+          "Salida + estado de la pregunta",
+          "Salida + lectura interna"
+        ],
+        "gain": "menos en Brier",
+        "predictNote": "que salida + estado de la pregunta. Resultado predictivo, no causal.",
+        "causalContext": "Gemma 3 4B IT · NQ-Open · Capas 13, 17 y 21 · Intervención de ±2σ",
+        "causalLine": "Los seis intervalos del 95 % quedaron dentro del margen prerregistrado de ±0,03.",
+        "metric": "Diferencia en la proporción de aciertos: +2σ frente a −2σ.",
+        "targetsKey": "A = dirección de respuesta; Q = dirección de pregunta.",
+        "exact": "Ver estimaciones e intervalos del 95 %",
+        "target": "Objetivo",
+        "estimate": "Estimación",
+        "interval": "Intervalo 95 %",
+        "causalNote": "Solo para las direcciones, capas y dosis probadas. No demuestra que el efecto sea cero.",
+        "source": "Fuente y metodología"
+      }
     },
     experience: {
       heading: 'Experiencia y formación',
@@ -735,7 +725,7 @@ export const CONTENT = {
           degree: 'Máster en Inteligencia Artificial',
           institution: 'Universidad Alfonso X el Sabio, Madrid',
           period: '2026 – 2027 (En curso)',
-          note: 'TFM: Mechanistic Interpretability for Safety Assurance in Large Language Models (Biprism).',
+          note: 'Investigación independiente de código abierto: Biprism.',
         },
         {
           degree: 'Grado en Ingeniería Informática (TI)',
@@ -760,16 +750,14 @@ export const CONTENT = {
         {
           index: '01',
           title: 'Interpretabilidad mecanística',
-          claim: 'Probing del residual stream, características dispersas e intervenciones causales en modelos transformer.',
+          claim: 'Sondas del residual stream e intervenciones causales en modelos transformer.',
           basis: 'Biprism',
           href: '#biprism',
           items: [
             'PyTorch',
             'TransformerLens',
             'NNsight',
-            'SAELens',
-            'Sparse autoencoders',
-            'Activation patching',
+            'Steering y ablación de activaciones',
             'Linear probing',
             'Análisis del residual stream',
           ],

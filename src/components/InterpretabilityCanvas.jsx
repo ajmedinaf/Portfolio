@@ -1,245 +1,107 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
-const LAYERS = 8;
-const TOKENS = 12;
-const TOKEN_LABELS = ['<bos>', 'def', 'verify', '(', 'patch', ')', ':', 'run', 'docker', '--no-net', 'assert', 'pass'];
+// NQ-Open replication, Gemma 3 4B IT, layer 17, primary judge J1.
+// Source: Biprism docs/validation/closure-report.md, “Baselines, kept separate”.
+const BRIER = [0.1925, 0.1690, 0.1600];
+const AXIS = [0.15, 0.16, 0.17, 0.18, 0.19, 0.20];
+// PRE-CAUSAL-001 primary D estimates and 95% intervals, from the pinned result
+// SHA-256 6f3a0eaa6da71ff0c14fe74329e78b385eb33a485ec6691bb970170270c7a606.
+const TARGETS = [["a13",0.0020017157563625965,-0.006545706926277904,0.010660469932018529],["q13",0.0037164093767867354,-0.005635413237015135,0.012820604160729544],["a17",0.0020017157563625965,-0.008410733853776477,0.012363590943062632],["q17",-0.0034315127251930227,-0.012849873915500166,0.006048474249326013],["a21",0.013440091507006004,0.004891910609443483,0.021910648379313592],["q21",0.0037174721189591076,-0.00589558084285911,0.01337126600284495]];
+const position = (x) => ((x - 0.15) / 0.05) * 100;
+const causalPosition = (x) => ((x + 0.035) / 0.07) * 100;
 
-function cellValue(layer, token, mode) {
-  const base =
-    0.18 +
-    0.42 * Math.exp(-((layer - 4.2) ** 2) / 5.5) * Math.exp(-((token - 7.5) ** 2) / 14) +
-    0.25 * Math.exp(-((layer - 2.1) ** 2) / 3.2) * Math.exp(-((token - 4.0) ** 2) / 6) +
-    0.08 * Math.sin(layer * 1.7 + token * 0.9);
-  const clampedBase = Math.max(0.05, Math.min(0.95, base));
-  if (mode === 'baseline') return clampedBase;
-  const circuit =
-    0.88 * Math.exp(-((layer - 5.0) ** 2) / 2.2) * Math.exp(-((token - 8.8) ** 2) / 3.6) -
-    0.18 * Math.exp(-((layer - 1.5) ** 2) / 2.0) * Math.exp(-((token - 2.0) ** 2) / 3.0);
-  return Math.max(-0.35, Math.min(0.95, circuit));
-}
-
-export default function InterpretabilityCanvas({ copy, theme }) {
-  const canvasRef = useRef(null);
-  const [mode, setMode] = useState('intervention');
-  const [hoverCell, setHoverCell] = useState({ layer: 5, token: 9 });
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const isDark = theme === 'dark';
-
-    const draw = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = canvas.clientWidth || 640;
-      const h = canvas.clientHeight || 260;
-      // Reassigning width/height reallocates the backing store, so only do it when the size changes
-      // (hovering or using arrow keys re-runs this effect on every cell change).
-      const pxW = Math.round(w * dpr);
-      const pxH = Math.round(h * dpr);
-      if (canvas.width !== pxW || canvas.height !== pxH) {
-        canvas.width = pxW;
-        canvas.height = pxH;
-      }
-      ctx.save();
-      ctx.scale(dpr, dpr);
-
-      ctx.fillStyle = isDark ? '#121010' : '#FFFFFF';
-      ctx.fillRect(0, 0, w, h);
-
-      const isCompact = w < 520;
-      const left = isCompact ? 34 : 46;
-      const top = 20;
-      const right = 14;
-      const bottom = isCompact ? 50 : 36;
-      const gridW = w - left - right;
-      const gridH = h - top - bottom;
-      const cellW = gridW / TOKENS;
-      const cellH = gridH / LAYERS;
-
-      for (let l = 0; l < LAYERS; l++) {
-        const rowY = top + (LAYERS - 1 - l) * cellH;
-        ctx.fillStyle = isDark ? '#A8978F' : '#5E5450';
-        ctx.font = '600 9.5px "Cascadia Mono", Consolas, monospace';
-        ctx.fillText(`L${l}`, isCompact ? 8 : 14, rowY + cellH * 0.62);
-
-        for (let t = 0; t < TOKENS; t++) {
-          const val = cellValue(l, t, mode);
-          const x = left + t * cellW;
-          if (mode === 'baseline') {
-            const alpha = Math.max(0.08, Math.min(0.88, val));
-            ctx.fillStyle = isDark
-              ? `rgba(241, 236, 232, ${(alpha * 0.65).toFixed(2)})`
-              : `rgba(26, 22, 21, ${alpha.toFixed(2)})`;
-          } else if (val >= 0) {
-            const alpha = Math.max(0.08, Math.min(0.92, val));
-            ctx.fillStyle = isDark
-              ? `rgba(184, 164, 155, ${alpha.toFixed(2)})`
-              : `rgba(111, 95, 88, ${alpha.toFixed(2)})`;
-          } else {
-            ctx.fillStyle = isDark
-              ? `rgba(168, 151, 143, ${Math.min(0.35, Math.abs(val)).toFixed(2)})`
-              : `rgba(94, 84, 80, ${Math.min(0.4, Math.abs(val)).toFixed(2)})`;
-          }
-          ctx.fillRect(x + 1.5, rowY + 1.5, cellW - 3, cellH - 3);
-
-          if (hoverCell.layer === l && hoverCell.token === t) {
-            ctx.strokeStyle = isDark ? '#F1ECE8' : '#1A1615';
-            ctx.lineWidth = 1.6;
-            ctx.strokeRect(x + 1.5, rowY + 1.5, cellW - 3, cellH - 3);
-          }
-        }
-      }
-
-      ctx.fillStyle = isDark ? '#A8978F' : '#5E5450';
-      ctx.font = '500 9px "Cascadia Mono", Consolas, monospace';
-      for (let t = 0; t < TOKENS; t++) {
-        if (isCompact) {
-          ctx.save();
-          ctx.translate(left + t * cellW + cellW * 0.55, top + gridH + 10);
-          ctx.rotate(-Math.PI / 4.5);
-          ctx.textAlign = 'right';
-          ctx.fillText(TOKEN_LABELS[t], 0, 0);
-          ctx.restore();
-        } else {
-          const x = left + t * cellW + 3;
-          ctx.fillText(TOKEN_LABELS[t], x, h - 12, cellW - 4);
-        }
-      }
-
-      ctx.restore();
-    };
-
-    draw();
-    window.addEventListener('resize', draw);
-    return () => window.removeEventListener('resize', draw);
-  }, [mode, hoverCell, theme]);
-
-  const handleMove = (event) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-    const isCompact = rect.width < 520;
-    const left = isCompact ? 34 : 46;
-    const top = 20;
-    const right = 14;
-    const bottom = isCompact ? 50 : 36;
-    const gridW = rect.width - left - right;
-    const gridH = rect.height - top - bottom;
-    if (x < left || x > rect.width - right || y < top || y > rect.height - bottom) return;
-    const t = Math.min(TOKENS - 1, Math.max(0, Math.floor(((x - left) / gridW) * TOKENS)));
-    const l = Math.min(LAYERS - 1, Math.max(0, LAYERS - 1 - Math.floor(((y - top) / gridH) * LAYERS)));
-    setHoverCell((prev) => (prev.layer === l && prev.token === t ? prev : { layer: l, token: t }));
-  };
-
-  const handleKeyDown = (event) => {
-    if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      setHoverCell((c) => ({ ...c, token: Math.min(TOKENS - 1, c.token + 1) }));
-    } else if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      setHoverCell((c) => ({ ...c, token: Math.max(0, c.token - 1) }));
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      setHoverCell((c) => ({ ...c, layer: Math.min(LAYERS - 1, c.layer + 1) }));
-    } else if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      setHoverCell((c) => ({ ...c, layer: Math.max(0, c.layer - 1) }));
-    }
-  };
-
-  const activeVal = cellValue(hoverCell.layer, hoverCell.token, mode);
+export default function InterpretabilityCanvas({ copy, lang }) {
+  const [mode, setMode] = useState('prediction');
+  const locale = lang === 'es' ? 'es-ES' : 'en-GB';
+  const format = (v, digits = 4) => new Intl.NumberFormat(locale, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(v);
+  const source = 'https://github.com/ajmedinaf/Biprism/blob/main/docs/validation/closure-report.md';
+  const signed = (v, digits = 4) => (v < 0 ? '−' : '+') + format(Math.abs(v), digits);
 
   return (
-    <div className="overflow-hidden rounded-md border border-[var(--border)] bg-[var(--surface)]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-[var(--ink)]">{copy.title}</span>
-          <span className="rounded border border-[var(--border-strong)] bg-[var(--bg)] px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-[var(--ink-secondary)]">
-            {copy.schematicTag}
-          </span>
-        </div>
-        <div
-          className="inline-flex rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5 text-xs"
-          role="group"
-          aria-label={copy.modeAria}
-        >
-          <button
-            type="button"
-            onClick={() => setMode('baseline')}
-            aria-pressed={mode === 'baseline'}
-            className={`min-h-[40px] rounded-full px-3.5 font-medium transition-colors ${
-              mode === 'baseline'
-                ? 'bg-[var(--ink)] text-[var(--bg)]'
-                : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
-            }`}
-          >
-            {copy.baselineBtn}
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode('intervention')}
-            aria-pressed={mode === 'intervention'}
-            className={`min-h-[40px] rounded-full px-3.5 font-medium transition-colors ${
-              mode === 'intervention'
-                ? 'bg-[var(--accent)] font-semibold text-white dark:text-[#0A0909]'
-                : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
-            }`}
-          >
-            {copy.interventionBtn}
-          </button>
+    <figure className="overflow-hidden rounded-md border border-[var(--border)] bg-[var(--surface)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-3">
+        <h3 className="text-sm font-semibold text-[var(--ink)]">{copy.title}</h3>
+        <div className="inline-flex max-w-full flex-wrap rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5 text-xs" role="group" aria-label={copy.modeAria}>
+          {['prediction', 'causal'].map((key) => (
+            <button type="button" key={key} aria-pressed={mode === key} aria-controls="biprism-panel"
+              onClick={() => setMode(key)}
+              className={'min-h-[44px] rounded-full px-3 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] ' +
+                (mode === key ? 'bg-[var(--accent)] text-white dark:text-[#0A0909]' : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]')}>
+              {copy[key]}
+            </button>
+          ))}
         </div>
       </div>
-
-      {/* Explicit scale & axis legend (WWDC22 110340: Design an effective chart) */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-2 font-mono text-xs text-[var(--ink-secondary)]">
-        <span>{copy.axisLabel}</span>
-        <span className="inline-flex items-center gap-2">
-          <span>{mode === 'intervention' ? '-0.35' : '0.00'}</span>
-          <span
-            aria-hidden="true"
-            className="inline-block h-2 w-20 rounded-sm"
-            style={{
-              background:
-                mode === 'intervention'
-                  ? 'linear-gradient(90deg, rgba(168,151,143,0.4) 0%, rgba(168,151,143,0.08) 30%, var(--accent) 100%)'
-                  : 'linear-gradient(90deg, rgba(168,151,143,0.12) 0%, var(--ink) 100%)',
-            }}
-          />
-          <span>{mode === 'intervention' ? '+0.95 Δ' : '1.00'}</span>
-        </span>
+      <div id="biprism-panel" aria-live="polite" className="px-4 pb-5 pt-4 sm:px-5">
+        <p className="font-mono text-xs leading-relaxed text-[var(--ink-secondary)]">{mode === 'prediction' ? copy.predictContext : copy.causalContext}</p>
+        {mode === 'prediction' ? (
+          <>
+            <ul className="mt-4 space-y-3">
+              {BRIER.map((value, i) => (
+                <li key={value} className="space-y-1.5">
+                  <div className="flex items-start justify-between gap-2 text-sm leading-tight">
+                    <span className={i === 2 ? 'font-semibold text-[var(--ink)]' : 'text-[var(--ink-secondary)]'}>{copy.series[i]}</span>
+                    <span className="shrink-0 font-mono font-semibold tabular-nums text-[var(--ink)]">{format(value)}</span>
+                  </div>
+                  <div aria-hidden="true" className="relative mx-1 flex h-3 items-center">
+                    <div className="w-full border-t border-[var(--border-strong)]" />
+                    <span style={{ left: position(value) + '%' }} className={'absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ' +
+                      (i === 2 ? 'bg-[var(--accent)] ring-1 ring-[var(--ink)]' : 'border border-[var(--ink-secondary)] bg-[var(--surface)]')} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="relative mx-1 mt-2 h-4 font-mono text-[10px] tabular-nums text-[var(--ink-secondary)]" aria-hidden="true">
+              {AXIS.map((value, i) => <span key={value} className="absolute" style={{ left: position(value) + '%', transform: 'translateX(' + (i === 0 ? '0%' : i === AXIS.length - 1 ? '-100%' : '-50%') + ')' }}>{format(value, 2)}</span>)}
+            </div>
+            <p className="mt-4 text-sm leading-relaxed text-[var(--ink-secondary)]"><strong className="font-semibold text-[var(--ink)]">{format(0.0090)} {copy.gain}</strong> {copy.predictNote}</p>
+          </>
+        ) : (
+          <>
+            <p className="mt-4 text-sm leading-relaxed text-[var(--ink)]">{copy.causalLine}</p>
+            <div className="mt-4 grid grid-cols-[max-content_minmax(0,1fr)] items-stretch gap-x-3">
+              <p className="sr-only">{copy.metric}</p>
+              <div aria-hidden="true" className="col-start-2 relative h-5 font-mono text-[10px] tabular-nums text-[var(--ink-secondary)]">
+                {[-0.03, 0, 0.03].map((value) => (
+                  <span key={value} className="absolute -translate-x-1/2" style={{ left: causalPosition(value) + '%' }}>
+                    {value === 0 ? '0' : signed(value, 2)}
+                  </span>
+                ))}
+              </div>
+              <div aria-hidden="true" className="col-start-2 row-start-2 relative overflow-hidden border-y border-[var(--border)]">
+                <div className="absolute inset-y-0 border-x border-dashed border-[var(--ink-secondary)] bg-[var(--surface-subtle)]" style={{ left: causalPosition(-0.03) + '%', right: (100 - causalPosition(0.03)) + '%' }} />
+                <div className="absolute inset-y-0 left-1/2 border-l border-[var(--ink-secondary)] opacity-60" />
+                {TARGETS.map(([id, estimate, low, high]) => (
+                  <div key={id} className="relative h-6 border-b border-[var(--border)] last:border-b-0">
+                    <div className="absolute top-1/2 h-0.5 -translate-y-1/2 bg-[var(--ink-secondary)]" style={{ left: causalPosition(low) + '%', width: (causalPosition(high) - causalPosition(low)) + '%' }} />
+                    <div className="absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--accent)] ring-1 ring-[var(--surface)]" style={{ left: causalPosition(estimate) + '%' }} />
+                  </div>
+                ))}
+              </div>
+              <ul aria-hidden="true" className="col-start-1 row-start-2 self-center font-mono text-[11px] leading-6 text-[var(--ink-secondary)]">
+                {TARGETS.map(([id]) => <li key={id}>{id.toUpperCase()}</li>)}
+              </ul>
+            </div>
+            <p className="mt-3 text-xs leading-relaxed text-[var(--ink-secondary)]">{copy.metric} {copy.targetsKey}</p>
+            <details className="mt-3 border-t border-[var(--border)] pt-2">
+              <summary className="cursor-pointer py-1 text-xs font-semibold text-[var(--ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">{copy.exact}</summary>
+              <table className="mt-1 w-full text-left font-mono text-[11px] tabular-nums text-[var(--ink-secondary)]">
+                <thead><tr><th scope="col">{copy.target}</th><th scope="col">{copy.estimate}</th><th scope="col">{copy.interval}</th></tr></thead>
+                <tbody>{TARGETS.map(([id, estimate, low, high]) => <tr key={id} className="border-t border-[var(--border)]">
+                  <th scope="row" className="py-1 font-semibold">{id.toUpperCase()}</th><td>{signed(estimate)}</td><td>{signed(low)} / {signed(high)}</td>
+                </tr>)}</tbody>
+              </table>
+            </details>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">{copy.causalNote}</p>
+          </>
+        )}
       </div>
-
-      <canvas
-        ref={canvasRef}
-        tabIndex={0}
-        onMouseMove={handleMove}
-        onClick={handleMove}
-        onKeyDown={handleKeyDown}
-        role="img"
-        aria-label={copy.aria}
-        className="block h-[270px] w-full cursor-crosshair touch-pan-y focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]"
-      />
-
-      <div
-        aria-live="polite"
-        className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5 font-mono text-xs text-[var(--ink-secondary)]"
-      >
-        <span>
-          {copy.layerPrefix} <strong className="text-[var(--ink)]">L{hoverCell.layer}</strong>,{' '}
-          {copy.tokenPrefix}{' '}
-          <strong className="text-[var(--ink)]">{TOKEN_LABELS[hoverCell.token]}</strong>:{' '}
-          <strong className="text-[var(--accent)]">
-            {mode === 'intervention' && activeVal >= 0 ? '+' : ''}
-            {activeVal.toFixed(2)}
-          </strong>
-        </span>
-        <span>{copy.note}</span>
-      </div>
-    </div>
+      <figcaption className="border-t border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-3 text-xs leading-relaxed text-[var(--ink-secondary)]">
+        <a className="font-semibold text-[var(--ink)] underline underline-offset-4" href={source + (mode === 'prediction' ? '#line-1-reliability-monitor-h1' : '#line-3-causal-auditing-steering-and-ablation')}>{copy.source}</a>
+      </figcaption>
+    </figure>
   );
 }

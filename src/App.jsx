@@ -573,9 +573,15 @@ export default function App() {
               <Reveal variant="group" className="flex flex-wrap items-end justify-between gap-6">
                 <div className="max-w-2xl">
                   <p className="rv text-sm font-medium text-[var(--accent)]">{copy.biprism.eyebrow}</p>
-                  <Split as="h2" className="mt-2 text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
-                    {copy.biprism.title}
-                  </Split>
+                  <div className="mt-2 flex items-center gap-2.5">
+                    <svg aria-hidden="true" width="36" height="36" viewBox="0 0 80 80" className="shrink-0" fill="none" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round">
+                      <path stroke="var(--ink)" d="M34 10 49 40 34 70 23 40Z M23 40h26" />
+                      <path stroke="var(--accent)" d="M6 27h17m24 0 27 10M6 53h17m24 0 27-10" />
+                    </svg>
+                    <Split as="h2" className="text-[clamp(1.85rem,2.8vw,2.65rem)] font-bold tracking-tight text-[var(--ink)]">
+                      {copy.biprism.title}
+                    </Split>
+                  </div>
                   <Split as="p" by="words" className="mt-3 text-base leading-relaxed text-[var(--ink-secondary)]">
                     {copy.biprism.summary}
                   </Split>
@@ -603,22 +609,6 @@ export default function App() {
                 </div>
               </Reveal>
 
-              <div className="mt-10 grid grid-cols-1 divide-y divide-[var(--border)] border-y border-[var(--border)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-                {copy.biprism.highlights.map((h, idx) => (
-                  <Reveal
-                    key={idx}
-                    className="py-5 sm:px-6 first:sm:pl-0 last:sm:pr-0"
-                  >
-                    <div className="font-mono text-xl font-bold text-[var(--ink)] tabular-nums">
-                      {h.value}
-                    </div>
-                    <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                      {h.label}
-                    </p>
-                  </Reveal>
-                ))}
-              </div>
-
               <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
                 <p className="max-w-3xl text-sm leading-relaxed text-[var(--ink)]">
                   {copy.biprism.plainSummary}
@@ -635,46 +625,17 @@ export default function App() {
               </div>
 
               <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
-                <div className="space-y-6 lg:col-span-5">
-                  {copy.biprism.statusColumns.map((col, idx) => (
-                    <Reveal
-                      key={idx}
-                      className="border-t border-[var(--border)] pt-4"
-                    >
-                      <h3
-                        className={`text-xs font-semibold ${
-                          col.tone === 'accent' ? 'text-[var(--accent)]' : 'text-[var(--ink-secondary)]'
-                        }`}
-                      >
-                        {col.label}
-                      </h3>
-                      <ul className="mt-3 space-y-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                        {col.items.map((item) => (
-                          <li key={item} className="flex items-start gap-2.5">
-                            <span
-                              className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--ink-secondary)]"
-                              aria-hidden="true"
-                            />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </Reveal>
+                <dl className="space-y-4 lg:col-span-5">
+                  {copy.biprism.verdicts.map(([label, details]) => (
+                    <div key={label} className="border-t border-[var(--border)] pt-3">
+                      <dt className="text-sm font-semibold text-[var(--ink)]">{label}</dt>
+                      <dd className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">{details}</dd>
+                    </div>
                   ))}
-
-                  <Reveal className="border-t border-[var(--accent)]/40 pt-4">
-                    <h3 className="text-xs font-semibold text-[var(--accent)]">
-                      {copy.biprism.hypothesisLabel}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[var(--ink)]">
-                      {copy.biprism.hypothesisBody}
-                    </p>
-                  </Reveal>
-                </div>
-
+                </dl>
                 <Reveal className="lg:col-span-7">
                   <Suspense fallback={<div className="min-h-[380px] rounded-md border border-[var(--border)] bg-[var(--surface)]/50" aria-hidden="true" />}>
-                    <InterpretabilityCanvas copy={copy.biprism.heatmap} theme={theme} />
+                    <InterpretabilityCanvas copy={copy.biprism.resultsPanel} lang={lang} />
                   </Suspense>
                 </Reveal>
               </div>
