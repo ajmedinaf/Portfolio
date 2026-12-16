@@ -77,26 +77,26 @@ export const PUBLICATIONS = [
     thumbSrc: '/papers/thumbs/biprism-causal-interpretability-protocol.webp',
     evidenceHref: LINKS.biprismRepro,
     en: {
-      date: '2026–2027',
-      type: 'Research protocol · In progress',
+      date: 'December 2026',
+      type: 'Research report · Closure preprint',
       title:
-        'Biprism: Causal Attribution and Sparse Feature Decomposition Beyond Black-Box LLM Evaluation',
+        'Biprism: Internal-State Predictive Gains and Causal Tests in Gemma 3 4B — Closure Report (RP-2026-03)',
       summary:
-        'Outlines the master’s thesis protocol combining sparse autoencoders and causal activation patching to inspect internal model behavior beyond output-only benchmarks. Clearly separates completed specifications from forthcoming experiments.',
+        'Closure report of three research lines: a predictive gain of internal states for answer correctness on NQ-Open that replicates, an instructed-objective readout supported under its frozen rule, and a bounded causal negative. Preprint, not peer-reviewed.',
       pdfLabel: 'Read PDF',
-      webLabel: 'Read research protocol',
+      webLabel: 'Read closure report',
       evidenceLabel: 'Reproducibility protocol',
-      thumbAlt: 'First page preview of Biprism research protocol PDF',
+      thumbAlt: 'First page preview of the Biprism closure report PDF',
     },
     es: {
-      date: '2026–2027',
-      type: 'Protocolo de investigación · En curso',
+      date: 'Diciembre 2026',
+      type: 'Informe de investigación · Preprint de cierre',
       title:
-        'Biprism: Causal Attribution and Sparse Feature Decomposition Beyond Black-Box LLM Evaluation',
+        'Biprism: Internal-State Predictive Gains and Causal Tests in Gemma 3 4B — Closure Report (RP-2026-03)',
       summary:
-        'Define el protocolo de trabajo de fin de máster combinando sparse autoencoders y activation patching causal para estudiar representaciones internas más allá de evaluaciones de caja negra, separando la especificación actual de los experimentos futuros.',
+        'Informe de cierre de tres líneas: una ganancia predictiva de los estados internos para la corrección de respuestas en NQ-Open que se replica, un lector de objetivo instruido apoyado bajo su regla congelada y un negativo causal acotado. Preprint, no revisado por pares.',
       pdfLabel: 'Leer PDF',
-      webLabel: 'Leer protocolo',
+      webLabel: 'Leer informe de cierre',
       evidenceLabel: 'Protocolo de reproducibilidad',
       thumbAlt: 'Vista previa de la primera página del PDF Biprism',
     },
