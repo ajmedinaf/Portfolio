@@ -22,7 +22,19 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="stylesheet" href="/papers/ieee.css" />
+    <link rel="stylesheet" href="ieee.css" />
+    <style>
+      @media print {
+        .ieee-columns { column-count: auto; }
+        .span-all { column-span: none; break-inside: avoid; }
+        table { break-inside: avoid; }
+        .eq { display: table; width: 100%; }
+        .eq-body { display: table-cell; width: 96%; text-align: center; vertical-align: middle; }
+        .eq-num { display: table-cell; width: 4%; text-align: right; vertical-align: middle; }
+        .frac { display: inline-block; vertical-align: middle; text-align: center; }
+        .frac > span { display: block; }
+      }
+    </style>
   </head>
   <body>
     <nav class="topbar" aria-label="Document navigation">
