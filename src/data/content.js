@@ -69,10 +69,10 @@ export const CONTENT = {
           linkLabel: 'Read official resolution',
         },
         {
-          title: 'Thesis Honors (10/10)',
+          title: 'Thesis graded 10/10',
           subtitle: 'B.Sc. in Computer Engineering, University of Oviedo',
           detail:
-            'Top academic distinction at the Escuela Politécnica de Ingeniería de Gijón, proposed for Honors (Matrícula de Honor) by the examining board on 22 July 2026.',
+            'Top grade at the Escuela Politécnica de Ingeniería de Gijón, proposed for Honors (Matrícula de Honor) by the examining board on 22 July 2026.',
           href: LINKS.thesisRecord,
           linkLabel: 'View official thesis grade record',
         },
@@ -316,7 +316,7 @@ export const CONTENT = {
           degree: 'B.Sc. in Computer Engineering (IT)',
           institution: 'University of Oviedo · EPI Gijón',
           period: '2021 – 2026',
-          note: 'Thesis: CodeGuardian (10/10 Honors; First Prize, Cátedra INDRA Awards 2025–2026, 9.82/10).',
+          note: 'Thesis: CodeGuardian (10/10, proposed for Matrícula de Honor; First Prize, Cátedra INDRA Awards 2025–2026, 9.82/10).',
         },
         {
           degree: 'Erasmus Exchange in Computer Science',
@@ -484,7 +484,7 @@ export const CONTENT = {
           linkLabel: 'Leer resolución oficial',
         },
         {
-          title: 'Matrícula de Honor TFG (10/10)',
+          title: 'TFG calificado con 10/10',
           subtitle: 'Grado en Ingeniería Informática, Universidad de Oviedo',
           detail:
             'Máxima calificación académica en la Escuela Politécnica de Ingeniería de Gijón, con propuesta de Matrícula de Honor del tribunal el 22 de julio de 2026.',
@@ -731,7 +731,7 @@ export const CONTENT = {
           degree: 'Grado en Ingeniería Informática (TI)',
           institution: 'Universidad de Oviedo · EPI Gijón',
           period: '2021 – 2026',
-          note: 'TFG: CodeGuardian (10/10 Matrícula de Honor; Primer Premio Cátedra INDRA 2025–2026, 9,82/10).',
+          note: 'TFG: CodeGuardian (10/10, propuesto para Matrícula de Honor; Primer Premio Cátedra INDRA 2025–2026, 9,82/10).',
         },
         {
           degree: 'Intercambio Erasmus en Ingeniería Informática',
