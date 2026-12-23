@@ -2,6 +2,10 @@
 
 Live at **[medinafdzz.is-a.dev](https://medinafdzz.is-a.dev/)**
 
+[![Alejandro Medina: AI research and systems engineering](public/images/og-card.png)](https://medinafdzz.is-a.dev/)
+
+The site presents CodeGuardian, Biprism and Pulse with the evidence behind each one, plus technical reports and a CV.
+
 Minimalist, high-assurance portfolio built with **React 19**, **Vite**, **Tailwind CSS**, **Motion**, and self-hosted **Satoshi** typography.
 
 ## Engineering & Security Posture
