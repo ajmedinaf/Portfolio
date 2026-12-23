@@ -148,7 +148,7 @@ const SPANISH_NOSCRIPT = `<noscript>
       <h1>Alejandro Medina — Ingeniería de IA fiable.</h1>
       <p>Construyo herramientas para verificar, evaluar y comprender sistemas de IA.</p>
       <ul>
-        <li><a href="https://github.com/ajmedinaf/CodeGuardian">CodeGuardian</a> — Verificación determinista de código generado por IA con pruebas aisladas en Docker.</li>
+        <li><a href="https://github.com/ajmedinaf/CodeGuardian">CodeGuardian</a> — Revisión de seguridad del código con reglas deterministas y parches aprobados por una persona.</li>
         <li><a href="https://github.com/ajmedinaf/Biprism">Biprism</a> — Investigación en interpretabilidad mecanística de modelos de lenguaje.</li>
         <li><a href="/papers/beyond-compilation-llm-verification.html">Beyond Compilation: Empirical Failure Modes of Bounded LLM Code Patches</a> (<a href="/papers/beyond-compilation-llm-verification.pdf">PDF</a>)</li>
         <li><a href="/papers/local-first-credential-free-verification.html">Local-First, Credential-Free Verification</a> (<a href="/papers/local-first-credential-free-verification.pdf">PDF</a>)</li>

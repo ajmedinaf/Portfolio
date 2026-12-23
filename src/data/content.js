@@ -1,8 +1,8 @@
 export const LINKS = {
   pulse: 'https://github.com/ajmedinaf/Pulse',
-  pulseRelease: 'https://github.com/ajmedinaf/Pulse/releases/tag/v1.3.0-rc.1',
-  pulseDocs: 'https://github.com/ajmedinaf/Pulse/blob/v1.3.0-rc.1/docs/user-guide.md',
-  pulseEvidence: 'https://github.com/ajmedinaf/Pulse/blob/v1.3.0-rc.1/docs/compute-validation.md',
+  pulseRelease: 'https://github.com/ajmedinaf/Pulse/releases/tag/v1.4.0',
+  pulseDocs: 'https://github.com/ajmedinaf/Pulse/blob/v1.4.0/docs/user-guide.md',
+  pulseEvidence: 'https://github.com/ajmedinaf/Pulse/blob/v1.4.0/docs/compute-validation.md',
   biprismStudy:
     'https://github.com/ajmedinaf/Biprism/blob/main/docs/validation/closure-report.md',
   github: 'https://github.com/ajmedinaf',
@@ -17,7 +17,7 @@ export const LINKS = {
   codeguardianApache:
     'https://github.com/ajmedinaf/CodeGuardian/blob/main/examples/apache-commons-compress/README.md',
   codeguardianQuickstart:
-    'https://github.com/ajmedinaf/CodeGuardian/blob/main/docs/developer-quickstart.md',
+    'https://github.com/ajmedinaf/CodeGuardian/blob/main/README.md#quickstart',
   noteCompilation: '/notes/why-compilation-is-insufficient.html',
   biprism: 'https://github.com/ajmedinaf/Biprism',
   biprismRepro: 'https://github.com/ajmedinaf/Biprism/blob/main/docs/reproducibility.md',
@@ -95,7 +95,7 @@ export const CONTENT = {
           name: 'CodeGuardian',
           focus: 'Deterministic AI verification',
           summary:
-            'Local-first code review tool that pairs offline static analysis with bounded LLM patches and credential-free Docker testing before human approval.',
+            'Security code review with deterministic rules and optional AI. You approve every patch, and every change can be undone.',
           jumpHref: '#codeguardian',
           jumpLabel: 'Read case study',
           repoHref: LINKS.codeguardian,
@@ -115,10 +115,10 @@ export const CONTENT = {
         },
         {
           id: 'pulse',
-          status: 'Open source · Release candidate',
+          status: 'Open source · v1.4.0',
           name: 'Pulse',
           focus: 'AI Infrastructure & Performance Engineering',
-          summary: 'Native Rust tooling for measuring streaming LLM inference, finding capacity within a latency budget, and catching regressions.',
+          summary: 'Cost, latency and capacity planning for company LLMs, with a native Rust load tester.',
           jumpHref: '#pulse',
           jumpLabel: 'Explore Pulse',
           repoHref: LINKS.pulse,
@@ -127,7 +127,7 @@ export const CONTENT = {
       ],
     },
     codeguardian: {
-      eyebrow: 'Case study',
+      eyebrow: 'Case study · thesis version (v1.0)',
       title: 'CodeGuardian',
       problem:
         'AI-generated patches often compile while introducing behavioral regressions. Unconstrained coding agents also mix detection, file edits, and test execution inside a privileged environment.',
@@ -207,14 +207,14 @@ export const CONTENT = {
       ],
       reproTitle: 'Run locally',
       reproCmd:
-        'python -m pip install ./codeguardian-core\ncodeguardian-app\npython examples/apache-commons-compress/demo.py verify',
+        'git clone https://github.com/ajmedinaf/CodeGuardian\ncd CodeGuardian\npython -m codeguardian demo',
     },
     pulse: {
-      "status": "Open source · Release candidate",
+      "status": "Open source · v1.4.0",
       "focus": "AI Infrastructure & Performance Engineering",
-      "summary": "Native Rust tooling for measuring streaming LLM inference, finding capacity within a latency budget, and catching regressions.",
+      "summary": "Cost, latency and capacity planning for company LLMs, with a native Rust load tester.",
       "jump": "Explore Pulse",
-      "body": "Pulse is a native Rust CLI for testing a running inference server. With Ollama running locally, start with pulse gemma3:4b. Add --tui to watch latency and throughput in the terminal, then use capacity or compare to check where the server misses its targets or regresses.",
+      "body": "Pulse compares a hosted API with your own GPUs on cost, latency and capacity; run cargo run --release -- studio from the repository. It also load-tests a running inference server. With Ollama running locally, start with pulse gemma3:4b. Add --tui to watch latency and throughput in the terminal, then use capacity or compare to check where the server misses its targets or regresses.",
       "evidence": "In a paired Gemma 3 4B study on one host, raising GPU client concurrency from 4 to 8 slightly improved short-prompt goodput (7.69 → 7.96 req/s) but reduced it for long prompts (5.09 → 4.46 req/s). This is a workload-specific result, not a universal concurrency recommendation.",
       "alt": "Pulse terminal showing a capacity study with observed concurrency and latency objectives",
       "docs": "User guide",
@@ -510,7 +510,7 @@ export const CONTENT = {
           name: 'CodeGuardian',
           focus: 'Verificación determinista de IA',
           summary:
-            'Herramienta local-first de revisión de código que combina análisis estático offline, parches acotados con LLM y pruebas aisladas en Docker antes de la aprobación humana.',
+            'Revisión de seguridad del código con reglas deterministas e IA opcional. Tú apruebas cada parche y cada cambio se puede deshacer.',
           jumpHref: '#codeguardian',
           jumpLabel: 'Leer caso de estudio',
           repoHref: LINKS.codeguardian,
@@ -530,10 +530,10 @@ export const CONTENT = {
         },
         {
           id: 'pulse',
-          status: 'Código abierto · Versión candidata',
+          status: 'Código abierto · v1.4.0',
           name: 'Pulse',
           focus: 'Infraestructura de IA e ingeniería de rendimiento',
-          summary: 'Herramienta nativa en Rust para medir inferencia de LLM en streaming, estimar capacidad con límites de latencia y detectar regresiones.',
+          summary: 'Planificación de coste, latencia y capacidad para LLM de empresa, con un medidor de carga nativo en Rust.',
           jumpHref: '#pulse',
           jumpLabel: 'Ver Pulse',
           repoHref: LINKS.pulse,
@@ -542,7 +542,7 @@ export const CONTENT = {
       ],
     },
     codeguardian: {
-      eyebrow: 'Caso de estudio',
+      eyebrow: 'Caso de estudio · versión del TFG (v1.0)',
       title: 'CodeGuardian',
       problem:
         'Los parches generados por IA suelen compilar mientras introducen regresiones de comportamiento. Además, los agentes sin límites mezclan detección, edición y ejecución en un entorno con privilegios.',
@@ -622,14 +622,14 @@ export const CONTENT = {
       ],
       reproTitle: 'Ejecutar en local',
       reproCmd:
-        'python -m pip install ./codeguardian-core\ncodeguardian-app\npython examples/apache-commons-compress/demo.py verify',
+        'git clone https://github.com/ajmedinaf/CodeGuardian\ncd CodeGuardian\npython -m codeguardian demo',
     },
     pulse: {
-      "status": "Código abierto · Versión candidata",
+      "status": "Código abierto · v1.4.0",
       "focus": "Infraestructura de IA e ingeniería de rendimiento",
-      "summary": "Herramienta nativa en Rust para medir inferencia de LLM en streaming, estimar capacidad con límites de latencia y detectar regresiones.",
+      "summary": "Planificación de coste, latencia y capacidad para LLM de empresa, con un medidor de carga nativo en Rust.",
       "jump": "Ver Pulse",
-      "body": "Pulse es una herramienta en Rust para medir el rendimiento de un servidor de inferencia. Con Ollama en marcha, empieza con pulse gemma3:4b. Añade --tui para ver la latencia y el ritmo de respuestas en la terminal, y usa capacity o compare para detectar cuándo deja de cumplir sus objetivos o pierde rendimiento.",
+      "body": "Pulse compara una API alojada con GPU propias en coste, latencia y capacidad; ejecuta cargo run --release -- studio desde el repositorio. También mide la carga de un servidor de inferencia. Con Ollama en marcha, empieza con pulse gemma3:4b. Añade --tui para ver la latencia y el ritmo de respuestas en la terminal, y usa capacity o compare para detectar cuándo deja de cumplir sus objetivos o pierde rendimiento.",
       "evidence": "En un estudio emparejado con Gemma 3 4B en un solo equipo, subir la concurrencia de cliente en GPU de 4 a 8 mejoró ligeramente las solicitudes por segundo dentro del objetivo con prompts cortos (7,69 → 7,96), pero las redujo con prompts largos (5,09 → 4,46). El resultado describe esta carga, no una recomendación universal.",
       "alt": "Terminal de Pulse con un estudio de capacidad, concurrencia observada y objetivos de latencia",
       "docs": "Guía de uso",
