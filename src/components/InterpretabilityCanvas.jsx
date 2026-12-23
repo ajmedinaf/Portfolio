@@ -10,25 +10,32 @@ const TARGETS = [["a13",0.0020017157563625965,-0.006545706926277904,0.0106604699
 const position = (x) => ((x - 0.15) / 0.05) * 100;
 const causalPosition = (x) => ((x + 0.035) / 0.07) * 100;
 
-export default function InterpretabilityCanvas({ copy, lang }) {
+export default function InterpretabilityCanvas({ copy, lang, theme = 'dark' }) {
   const [mode, setMode] = useState('prediction');
   const locale = lang === 'es' ? 'es-ES' : 'en-GB';
   const format = (v, digits = 4) => new Intl.NumberFormat(locale, {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   }).format(v);
-  const source = 'https://github.com/ajmedinaf/Biprism/blob/main/docs/validation/closure-report.md';
+  const sourceBase = 'https://github.com/ajmedinaf/Biprism/blob/main/docs/validation/';
+  const sourceMap = {
+    prediction: sourceBase + 'closure-report-2026-12-22.md',
+    causal: sourceBase + 'closure-report-2026-12-22.md',
+    erasure: sourceBase + 'mis5-key-erasure-result.md',
+    rag: sourceBase + 'pre-rag-001-result.md',
+  };
   const signed = (v, digits = 4) => (v < 0 ? '−' : '+') + format(Math.abs(v), digits);
+  const figSuffix = theme === 'light' ? 'light' : 'dark';
 
   return (
     <figure className="overflow-hidden rounded-md border border-[var(--border)] bg-[var(--surface)]">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-3">
         <h3 className="text-sm font-semibold text-[var(--ink)]">{copy.title}</h3>
         <div className="inline-flex max-w-full flex-wrap rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5 text-xs" role="group" aria-label={copy.modeAria}>
-          {['prediction', 'causal'].map((key) => (
+          {['prediction', 'causal', 'erasure', 'rag'].map((key) => (
             <button type="button" key={key} aria-pressed={mode === key} aria-controls="biprism-panel"
               onClick={() => setMode(key)}
-              className={'min-h-[44px] rounded-full px-3 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] ' +
+              className={'min-h-[40px] rounded-full px-3 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] ' +
                 (mode === key ? 'bg-[var(--accent)] text-white dark:text-[#0A0909]' : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]')}>
               {copy[key]}
             </button>
@@ -36,9 +43,9 @@ export default function InterpretabilityCanvas({ copy, lang }) {
         </div>
       </div>
       <div id="biprism-panel" aria-live="polite" className="px-4 pb-5 pt-4 sm:px-5">
-        <p className="font-mono text-xs leading-relaxed text-[var(--ink-secondary)]">{mode === 'prediction' ? copy.predictContext : copy.causalContext}</p>
-        {mode === 'prediction' ? (
+        {mode === 'prediction' && (
           <>
+            <p className="font-mono text-xs leading-relaxed text-[var(--ink-secondary)]">{copy.predictContext}</p>
             <ul className="mt-4 space-y-3">
               {BRIER.map((value, i) => (
                 <li key={value} className="space-y-1.5">
@@ -59,8 +66,10 @@ export default function InterpretabilityCanvas({ copy, lang }) {
             </div>
             <p className="mt-4 text-sm leading-relaxed text-[var(--ink-secondary)]"><strong className="font-semibold text-[var(--ink)]">{format(0.0090)} {copy.gain}</strong> {copy.predictNote}</p>
           </>
-        ) : (
+        )}
+        {mode === 'causal' && (
           <>
+            <p className="font-mono text-xs leading-relaxed text-[var(--ink-secondary)]">{copy.causalContext}</p>
             <p className="mt-4 text-sm leading-relaxed text-[var(--ink)]">{copy.causalLine}</p>
             <div className="mt-4 grid grid-cols-[max-content_minmax(0,1fr)] items-stretch gap-x-3">
               <p className="sr-only">{copy.metric}</p>
@@ -98,9 +107,39 @@ export default function InterpretabilityCanvas({ copy, lang }) {
             <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">{copy.causalNote}</p>
           </>
         )}
+        {mode === 'erasure' && (
+          <>
+            <p className="font-mono text-xs leading-relaxed text-[var(--ink-secondary)]">{copy.erasureContext}</p>
+            <img
+              src={`/images/biprism-erasure-${figSuffix}.svg`}
+              alt={copy.erasureAlt}
+              width="710"
+              height="374"
+              loading="lazy"
+              decoding="async"
+              className="mt-3 block h-auto w-full rounded border border-[var(--border)]"
+            />
+            <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">{copy.erasureNote}</p>
+          </>
+        )}
+        {mode === 'rag' && (
+          <>
+            <p className="font-mono text-xs leading-relaxed text-[var(--ink-secondary)]">{copy.ragContext}</p>
+            <img
+              src={`/images/biprism-rag-${figSuffix}.svg`}
+              alt={copy.ragAlt}
+              width="710"
+              height="374"
+              loading="lazy"
+              decoding="async"
+              className="mt-3 block h-auto w-full rounded border border-[var(--border)]"
+            />
+            <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">{copy.ragNote}</p>
+          </>
+        )}
       </div>
       <figcaption className="border-t border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-3 text-xs leading-relaxed text-[var(--ink-secondary)]">
-        <a className="font-semibold text-[var(--ink)] underline underline-offset-4" href={source + (mode === 'prediction' ? '#line-1-reliability-monitor-h1' : '#line-3-causal-auditing-steering-and-ablation')}>{copy.source}</a>
+        <a className="font-semibold text-[var(--ink)] underline underline-offset-4" href={sourceMap[mode]}>{copy.source}</a>
       </figcaption>
     </figure>
   );

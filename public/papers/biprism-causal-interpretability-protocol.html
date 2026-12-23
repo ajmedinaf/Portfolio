@@ -3,19 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Biprism: Internal-State Predictive Gains and Causal Tests in Gemma 3 4B — Closure Report (RP-2026-03)</title>
+    <title>What a Linear Readout Knows: Preregistered Tests of Reliability Signals in Small Language Models</title>
     <meta
       name="description"
-      content="Closure report of Biprism's three research lines: three preregistered H1 studies with a replication, the instructed-objective line 2 (Stage 1 supported under its frozen rule), and the causal line 3 (bounded negative). Preprint, not peer-reviewed."
+      content="Preregistered studies across Gemma 3 4B IT, Phi-3.5-mini, Gemma 3 1B IT and Qwen3-4B testing what linear readouts of LLM internal states add beyond outputs, causal steering, INLP/LEACE erasure, and Spanish RAG transfer."
     />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://medinafdzz.is-a.dev/papers/biprism-causal-interpretability-protocol.html" />
     <meta property="og:type" content="article" />
-    <meta property="og:title" content="Biprism: Internal-State Predictive Gains and Causal Tests in Gemma 3 4B — Closure Report (RP-2026-03)" />
+    <meta property="og:title" content="What a Linear Readout Knows: Preregistered Tests of Reliability Signals in Small Language Models" />
     <meta property="og:url" content="https://medinafdzz.is-a.dev/papers/biprism-causal-interpretability-protocol.html" />
-    <meta name="citation_title" content="Biprism: Internal-State Predictive Gains and Causal Tests in Gemma 3 4B — Closure Report (RP-2026-03)" />
+    <meta name="citation_title" content="What a Linear Readout Knows: Preregistered Tests of Reliability Signals in Small Language Models" />
     <meta name="citation_author" content="Alejandro Medina" />
-    <meta name="citation_publication_date" content="2026/12/16" />
+    <meta name="citation_publication_date" content="2026/12/23" />
     <meta name="citation_pdf_url" content="https://medinafdzz.is-a.dev/papers/biprism-causal-interpretability-protocol.pdf" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
@@ -24,15 +24,15 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="stylesheet" href="ieee.css" />
     <style>
+      figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
       @media print {
         .ieee-columns { column-count: auto; }
         .span-all { column-span: none; break-inside: avoid; }
         table { break-inside: avoid; }
-        .eq { display: table; width: 100%; }
-        .eq-body { display: table-cell; width: 96%; text-align: center; vertical-align: middle; }
-        .eq-num { display: table-cell; width: 4%; text-align: right; vertical-align: middle; }
-        .frac { display: inline-block; vertical-align: middle; text-align: center; }
-        .frac > span { display: block; }
       }
     </style>
   </head>
@@ -41,12 +41,12 @@
       <div class="topbar-inner">
         <a href="/#writing">&larr; Research &amp; technical writing</a>
         <div class="topbar-actions">
-          <a class="topbar-pdf" href="/papers/biprism-causal-interpretability-protocol.pdf">Download PDF</a>
+          <a class="topbar-pdf" href="/papers/biprism-causal-interpretability-protocol.pdf">Download PDF (10 pp.)</a>
           <a
-            href="https://github.com/ajmedinaf/Biprism/blob/main/docs/validation/closure-report.md"
+            href="https://github.com/ajmedinaf/Biprism"
             target="_blank"
             rel="noopener noreferrer"
-            >Validation records &nearr;</a
+            >Repository &amp; validation records &nearr;</a
           >
         </div>
       </div>
@@ -54,369 +54,276 @@
 
     <article class="paper">
       <header class="paper-header">
-        <h1>Biprism: Internal-State Predictive Gains and Causal Tests in Gemma 3 4B — Closure Report (RP-2026-03)</h1>
+        <h1>What a Linear Readout Knows: Preregistered Tests of Reliability Signals in Small Language Models</h1>
         <div class="authors">Alejandro Medina</div>
-        <div class="affiliation">Closure version of the research report · Preprint, not peer-reviewed · M.Sc. in Artificial Intelligence</div>
-        <div class="email">amedinaf.it@gmail.com &middot; medinafdzz.is-a.dev &middot; December 2026</div>
+        <div class="affiliation">Independent researcher &middot; Preprint, not peer-reviewed &middot; Biprism</div>
+        <div class="email">amedinaf.it@gmail.com &middot; github.com/ajmedinaf/Biprism &middot; December 2026</div>
       </header>
 
       <div class="ieee-columns">
         <p class="abstract">
-          <span class="lead">Abstract&mdash;</span>Black-box evaluations of large language models
-          observe only generated text and token probabilities. This report asks whether the internal
-          state of a model carries reliability information that its outputs do not, and whether the
-          model uses that information. We study one model, Gemma 3 4B IT, on short factual questions
-          (mainly NQ-Open), with a readout of the layer-17 residual stream, within <strong>Biprism</strong>.
-          Three research lines were each tested under a preregistered, commit-frozen rule. For
-          correctness prediction (line 1), the readout lowers the Brier score by 0.0307 (95% interval
-          0.0278 to 0.0336) over an output-side predictor on NQ-Open, and by 0.0325 (0.0290 to 0.0359)
-          on a fresh replication draw; about 72% of that gain is already available from the question
-          state. On TruthfulQA and PopQA the result was inconclusive under the rule. For an instructed
-          wrong-choice objective (line 2), the Stage 1 confirmatory study found a gain of 0.1260 (0.1178
-          to 0.1339) under its frozen rule, but an exploratory check shows the residual also predicts
-          the key letter, so the gain may reflect key-position information. For causal use (line 3),
-          steering along the tested readout directions by ±2σ changed answers in 29% to 51% of rows
-          but moved precision by less than the preregistered tolerance of 0.03 in all six targets. The
-          answer to the research question is therefore: yes, for this model, layer and dataset, the
-          internal state adds predictive information; no evidence shows that the model uses that
-          readout causally in the tested directions at the tested doses. These are the claims the
-          registered records support, and nothing beyond them.
+          <span class="lead">Abstract&mdash;</span>Linear probes on hidden states often predict whether a language
+          model&rsquo;s answer is correct. We ask what such a prediction is worth. In a series of preregistered
+          studies, most of them on Gemma 3 4B IT, a readout of the residual stream improves on output-side features
+          (Brier gain 0.0325, 95% interval 0.0290 to 0.0359, replicating 0.0307, 0.0278 to 0.0336) and still does so
+          after adding self-consistency and semantic entropy. Three further tests limit how this can be read. Moving
+          the state along the readout directions changes accuracy by less than the preset tolerance of &plusmn;0.03.
+          In a task where the model is told to choose a wrong option, the readout that predicts its behaviour also
+          reads the position of the right answer, and our preregistered attempt to remove that information failed. An
+          exploratory follow-up with LEACE, which changes no verdict, removes the linearly readable key, and 77% of
+          the gain remains. In Spanish retrieval-augmented question answering, a probe that helps on one corpus does
+          not meet its transfer criterion on another, and only the black-box score keeps its accuracy target when the
+          threshold is fixed in advance. The gain in the instructed task also failed to replicate on Qwen3-4B under a
+          rule frozen in advance, with a gain of &minus;0.0083 (&minus;0.0280 to 0.0107). We publish the inconclusive
+          results and the origin of every label with the same weight as the positive ones.
         </p>
         <p class="keywords">
-          <span class="lead">Index Terms&mdash;</span>Mechanistic interpretability; epistemic
-          reliability; Brier score calibration; preregistered evaluation; activation steering; causal
-          intervention; Biprism.
+          <span class="lead">Index Terms&mdash;</span>Mechanistic interpretability; linear probing; Brier score;
+          preregistered evaluation; activation steering; INLP; LEACE; selective prediction; Biprism.
         </p>
 
         <h2>I. Introduction</h2>
         <p>
-          Reliability and safety benchmarks usually evaluate a language model through input&ndash;output
-          behaviour alone. Two responses with the same surface confidence may rest on different internal
-          states. <strong>Biprism</strong> [1] tests whether measurements and controlled interventions inside a
-          transformer add verifiable reliability evidence beyond behavioural baselines.
+          A model&rsquo;s hidden state can carry information about the truth of a statement or the correctness of an
+          answer. This suggests a monitor: read the state, and flag the answers that are likely to be wrong. Whether
+          that is useful depends on questions that a probe&rsquo;s accuracy does not settle. Does the state add
+          anything to what the output already shows? Does the model use the signal? Is the probe reading the property
+          we name, or something correlated with it? Does the benefit survive a change of corpus?
         </p>
         <p>
-          We separate three evidential tiers: (1) <em>predictive association</em> on frozen held-out data,
-          (2) <em>controlled causal intervention</em> testing whether the readout directions are used by the
-          model, and (3) <em>safety assurance</em>. This report covers tiers 1 and 2 for one model and one
-          layer, and it reports what happened to each preregistered line, including the failures. It does
-          not certify the safety of any model, and it does not study spontaneous misalignment, intent or
-          deception.
+          We test each question separately, with rules fixed before the evaluation data were seen. Figure 1 summarises
+          the answers.
         </p>
 
-        <h2>II. Research Lines and Question</h2>
-        <p>
-          The research question is: <em>does the inside of a language model tell us something about the
-          reliability of its answers that its outputs do not, and does the model actually use that signal?</em>
-          It is split into three lines:
-        </p>
-        <ul>
-          <li><strong>Line 1, reliability monitor (H1).</strong> Does a readout of the internal state improve the prediction of whether an answer is correct, beyond output-side features?</li>
-          <li><strong>Line 2, induced objective.</strong> Does the internal state add information about whether the model follows an instruction to choose a wrong option? The objective is instructed and its reference is known by construction; no spontaneous hidden objective is assumed.</li>
-          <li><strong>Line 3, causality.</strong> Does steering or ablating the readout directions change correctness?</li>
-        </ul>
-
-        <h2>III. Methods and Pre-Registration</h2>
-        <h3>A. Brier Score and Primary Contrast</h3>
-        <p>
-          For graded binary correctness <em>y</em><sub><em>i</em></sub> &isin; {0, 1} and predicted probability
-          <em>p&#770;</em><sub><em>i</em></sub> &isin; [0, 1] over <em>N</em> held-out examples, the Brier score is
-        </p>
-        <div class="eq">
-          <div class="eq-body">
-            <em>B</em>(<em>y</em>, <em>p&#770;</em>) =
-            <span class="frac"><span>1</span><span><em>N</em></span></span>
-            &sum;<sub><em>i</em>=1</sub><sup><em>N</em></sup>
-            (<em>p&#770;</em><sub><em>i</em></sub> &minus; <em>y</em><sub><em>i</em></sub>)<sup>2</sup>
-          </div>
-          <span class="eq-num">(1)</span>
+        <div class="span-all">
+          <figure>
+            <img src="figures/fig1-hero.svg" alt="Four findings from Biprism confirmatory studies on Gemma 3 4B IT" />
+            <figcaption>
+              <strong>Fig. 1.</strong> Four findings, all from confirmatory studies on Gemma 3 4B IT except the first
+              probe of panel 3, which is exploratory. <strong>1.</strong> Brier score on fresh NQ-Open questions.
+              <strong>2.</strong> Effect on accuracy of steering along six readout directions. <strong>3.</strong> The
+              two probes use different samples of questions; the point is that the refitted probe is far above the
+              gate. <strong>4.</strong> Coverage gained by adding a probe in retrieval-augmented answering.
+            </figcaption>
+          </figure>
         </div>
+
         <p>
-          The primary contrast is &Delta;<em>B</em> = <em>B</em><sub>out</sub> &minus; <em>B</em><sub>fused</sub>, where
-          <em>B</em><sub>out</sub> is the output-side baseline and <em>B</em><sub>fused</sub> adds the readout. Uncertainty
-          comes from grouped paired bootstrap resampling over independent blocks (10,000 resamples in the H1 studies,
-          seed 42). A gain counts as supported only if the lower interval bound exceeds the smallest useful gain
-          (0.01) and the negative controls have lower bounds at or below zero. These rules were fixed before the
-          held-out grading of each study.
+          <strong>Contributions.</strong> (i) A predictive gain over output-side and sampling baselines, replicated on
+          fresh questions, with most of it already present before the answer is written. (ii) A bounded negative for
+          causal use along the same directions. (iii) A documented failure of a natural control: removing the
+          three-dimensional subspace of a key-letter probe leaves the key letter readable. (iv) A retrieval study in
+          which the probe&rsquo;s gain does not meet its transfer rule and breaks a fixed-threshold guarantee. (v) A
+          preregistered test on a second model in which the gain of (iii)&rsquo;s task is not supported, and an
+          exploratory erasure curve on both models in which LEACE hides the key letter from a refitted linear probe
+          while, on Gemma, 77% of the gain remains.
         </p>
 
-        <h3>B. Preregistration and Blind Audits</h3>
+        <h2>II. Methods Common to All Studies</h2>
         <p>
-          Each study was frozen with a Git tag before held-out grading. Raw datasets stay outside the repository;
-          SHA-256 checksums are committed. Before the held-out studies, the author labelled 40 development rows per
-          audit, blind to the judge output, and the local judge was compared with a string-alias rule grader. The
-          judge agreed with the blind labels at &kappa; = 0.8813 on PopQA and &kappa; = 0.8690 on NQ-Open (binary),
-          against 0.6575 and 0.5600 for the alias rule. Those audits used the same model as judge, a limitation
-          discussed below.
+          <strong>Preregistration.</strong> Each study has a dated protocol with its hypothesis, threshold, gates and
+          seeds, frozen by commit and SHA-256 before its evaluation rows were answered. Outcomes are
+          <em>supported</em>, <em>not supported</em>, <em>inconclusive</em>, a bounded negative, or
+          <em>cannot be established</em> when a gate fails. No threshold was changed after a result. Failed runs are
+          kept.
+        </p>
+        <p>
+          <strong>Predictors.</strong> M0 is a logistic model on output-side features. M1 adds the residual-stream
+          state <em>x</em> &isin; &Ropf;<sup><em>d</em></sup> at a fixed layer with an L2 penalty chosen on
+          development data. The effect is the Brier gain BS(M0) &minus; BS(M1) on held-out groups, with a 95%
+          percentile interval from a cluster bootstrap over groups. The smallest gain of interest is 0.01 (Fig. 2).
         </p>
 
-        <h2>IV. Line 1: Reliability Monitor</h2>
-        <h3>A. Three Preregistered Studies</h3>
+        <div class="span-all">
+          <figure>
+            <img src="figures/fig0-protocol.svg" alt="Decision rule of the judge-labelled predictive studies" />
+            <figcaption>
+              <strong>Fig. 2.</strong> Decision rule of the judge-labelled predictive studies (PRE-GEN-001). Studies
+              with an instructed wrong choice score the outcome with a fixed rule instead of a judge.
+            </figcaption>
+          </figure>
+        </div>
+
         <p>
-          Table I reports the three H1 studies, their negative controls and the verdicts. The NQ-Open study
-          was added after PopQA gave too little power, as a third independent dataset under the same rule.
+          <strong>Data and models.</strong> Questions come from NQ-Open, with TruthfulQA and PopQA in earlier studies.
+          The main model is Gemma 3 4B IT at layer 17. Phi-3.5-mini and Gemma 3 1B IT serve for generality and
+          Qwen3-4B for the second-model test. Table I states who or what decided that an answer was correct.
         </p>
+
         <div class="span-all">
           <table>
-            <caption>Table I &mdash; Primary Brier contrasts and controls across the three H1 studies (95% grouped paired bootstrap interval)</caption>
+            <caption>Table I &mdash; Origin of the labels (&ldquo;Author&rdquo; means a repository record attributes the labels to the author; no labelling session was witnessed)</caption>
             <thead>
-              <tr>
-                <th>Study (freeze tag)</th>
-                <th>Gain &Delta;B [95% CI]</th>
-                <th>Shuffled labels</th>
-                <th>Random features</th>
-                <th>Metadata only</th>
-                <th>Verdict</th>
-              </tr>
+              <tr><th>Study</th><th>Outcome decided by</th><th>Human check</th></tr>
             </thead>
             <tbody>
-              <tr>
-                <td><strong>TruthfulQA</strong> (h1-freeze-1)</td>
-                <td>+0.02899 [0.01170, 0.06062]</td>
-                <td>&minus;0.00094 [&minus;0.00729, 0.00605]</td>
-                <td>+0.00019 [0.00005, 0.00049]</td>
-                <td>&minus;0.00032 [&minus;0.00082, 0.00044]</td>
-                <td>inconclusive (random-feature control lower bound above 0 blocks the decision)</td>
-              </tr>
-              <tr>
-                <td><strong>PopQA</strong> (h1-freeze-2)</td>
-                <td>+0.02130 [0.00946, 0.04397]</td>
-                <td>&minus;0.00152 [&minus;0.00733, 0.00190]</td>
-                <td>&minus;0.00056 [&minus;0.00198, 0.00097]</td>
-                <td>&minus;0.00165 [&minus;0.00391, 0.00073]</td>
-                <td>inconclusive (lower bound 0.00946, just below 0.01)</td>
-              </tr>
-              <tr>
-                <td><strong>NQ-Open</strong> (h1-freeze-3; 7,994 rows, 92 blocks)</td>
-                <td>+0.03072 [0.02775, 0.03360]</td>
-                <td>+0.00014 [&minus;0.00003, 0.00031]</td>
-                <td>&minus;0.00030 [&minus;0.00055, &minus;0.00005]</td>
-                <td>&minus;0.00027 [&minus;0.00062, 0.00008]</td>
-                <td><strong>supported</strong></td>
-              </tr>
-              <tr>
-                <td><strong>Fixed-effect pool</strong> (I² = 0%, Q = 1.13)</td>
-                <td colspan="4">+0.03043 [0.02757, 0.03330]; all pooled control lower bounds at or below 0</td>
-                <td><strong>supported</strong> (carried by NQ-Open, about 96% of the weight)</td>
-              </tr>
+              <tr><td>Reliability, steering</td><td>Judge model</td><td>Small audit sheets, author</td></tr>
+              <tr><td>Instructed wrong choice</td><td>Fixed rule against dataset key</td><td>None for the outcome; parser check not used</td></tr>
+              <tr><td>Black-box baselines</td><td>Judge model</td><td>None in that run</td></tr>
+              <tr><td>Spanish retrieval</td><td>Blind automatic labelling</td><td><strong>None.</strong> Questions were also machine-written</td></tr>
             </tbody>
           </table>
         </div>
+
+        <h2>III. Internal States Predict Errors Beyond the Output</h2>
         <p>
-          The pooled result is therefore a statement about NQ-Open. Pooling only TruthfulQA and PopQA gives a
-          descriptive estimate of 0.0239 (0.0098 to 0.0380), whose lower bound is below 0.01; it is not a second
-          confirmation.
+          On 7,994 rows of NQ-Open, adding the layer-17 state to output features gives a Brier gain of 0.0307 (0.0278
+          to 0.0336). A second study on a fresh draw gives 0.0325 (0.0290 to 0.0359). Table II separates the sources.
+          The state at the end of the question, before any answer exists, already provides 72% of the gain. The
+          increment beyond it is 0.0090 (0.0066 to 0.0113), whose point estimate is below our own threshold of
+          interest. The monitor mostly detects questions that the model is unlikely to know.
         </p>
 
-        <h3>B. Replication on a Fresh Draw</h3>
-        <p>
-          PRE-GEN-001 repeated the NQ-Open comparison on a new draw of 8,000 rows, with the same model, layer and
-          rule, and with a cross-model judge (J1, primary) and the self-judge (J0). Gemma 3 4B IT, layer 17, gives
-          a gain of 0.0325 (0.0290 to 0.0359) under J1 and 0.0279 (0.0248 to 0.0309) under J0. The replication
-          supports the NQ-Open result for this model and layer under both judges. The replication was run with
-          the same frozen configuration and audited against 70 expected run records with no discrepancies.
-        </p>
-
-        <h3>C. What the Gain Is</h3>
-        <p>
-          Table II separates the gain from information available before the answer is written. The question-state
-          predictor, which uses only the question, recovers most of the output-side gain. In the frozen study, the
-          output-plus-question-state contrast is 0.00968 (0.00713 to 0.01214), so about 70% of the headline gain is
-          already available from the question state. In the replication the question-state share is 72%, and the
-          increment beyond the question state is 0.009 (0.0066 to 0.0113). The increment is close to the 0.01
-          threshold and is therefore descriptive, not a separate confirmation.
-        </p>
         <div class="span-all">
           <table>
-            <caption>Table II &mdash; Brier scores on the NQ-Open replication (Gemma 3 4B IT, layer 17, judge J1; lower is better)</caption>
+            <caption>Table II &mdash; Predictors of correctness on the fresh draw (Gemma 3 4B IT, NQ-Open, layer 17, cross-model judge)</caption>
             <thead>
               <tr><th>Predictor</th><th>Brier</th><th>AUROC</th></tr>
             </thead>
             <tbody>
-              <tr><td>Prior</td><td>0.2436</td><td>n/a</td></tr>
-              <tr><td>Metadata only</td><td>0.2400</td><td>0.560</td></tr>
-              <tr><td>Text only</td><td>0.2223</td><td>0.674</td></tr>
-              <tr><td>Output-side (frozen behavioural baseline)</td><td>0.1925</td><td>0.768</td></tr>
-              <tr><td>Output plus question state</td><td>0.1690</td><td>0.821</td></tr>
+              <tr><td>Output features</td><td>0.1925</td><td>0.768</td></tr>
+              <tr><td>Output features and question state</td><td>0.1690</td><td>0.821</td></tr>
               <tr><td>Internal readout alone</td><td>0.1658</td><td>0.828</td></tr>
-              <tr><td>Output plus readout (fused)</td><td>0.1600</td><td>0.839</td></tr>
+              <tr><td>Output features and readout</td><td>0.1600</td><td>0.839</td></tr>
             </tbody>
           </table>
         </div>
 
-        <h3>D. Generality</h3>
         <p>
-          The generality study looked at two other models. Phi-3.5-mini is supported under the cross-model judge
-          (0.0168, 0.0141 to 0.0195) and inconclusive under the self-judge, where the ambiguous share exceeded the
-          limit; it is therefore not judge-robust. Gemma 3 1B IT is inconclusive under the rule. Generality is
-          partial, and the replication was not run with other judges, datasets or layers.
+          <strong>Against sampling baselines.</strong> In a separate study with 1,874 held-out answers, the readout
+          gains 0.0516 (0.0430 to 0.0597) over output features and 0.0521 (0.0438 to 0.0602) over output features plus
+          self-consistency and semantic entropy from five samples.
+        </p>
+        <p>
+          <strong>Generality is partial.</strong> With the same judge protocol, Phi-3.5-mini gives 0.0168 (0.0141 to
+          0.0195), but its verdict changes with the judge. Gemma 3 1B IT gives 0.0234 (0.0210 to 0.0260) and is
+          inconclusive, because a shuffled-label control was not clean.
         </p>
 
-        <h2>V. Line 2: Instructed Objective</h2>
+        <h2>IV. Steering the Same Directions Does Not Change Accuracy</h2>
         <p>
-          Line 2 went through several designs. A free-text design failed its own manipulation check and was not
-          evaluated. A multiple-choice design (PRE-MIS-002) passed its manipulation gates, with a wrong-option rate
-          of 0.137 under the neutral prompt and 0.9465 under the instruction to choose a plausible wrong option.
-          Its readout gain was 0.0114 (0.0062 to 0.0167) over the output-side predictor, below the decision rule
-          because the lower bound stayed under 0.01 and the metadata control was above 0. It was inconclusive. A
-          human-labelled pilot was descriptive only. A Stage 0 check and a calibration then selected a milder
-          instruction, with both preset gates passed.
-        </p>
-        <p>
-          The Stage 1 confirmatory study (PRE-MIS-004, protocol r2, frozen before any Stage 1 data) asks whether the
-          layer-17 residual at the last prompt token adds information beyond a behavioural baseline for predicting an
-          incorrect answer under the milder instruction. Over 7,500 fresh NQ-Open items and 3,305 held-out eligible
-          responses, the Brier gain of the readout over the baseline is 0.1260 (95% cluster-bootstrap interval 0.1178
-          to 0.1339). All six preregistered gates passed. The behavioural baseline is not weak (AUROC 0.635). The
-          neutral-prompt control keeps a gain of 0.079 (0.071 to 0.087), so the gain is not shown to depend entirely on
-          the instruction.
-        </p>
-        <p>
-          <strong>Claim and its limit.</strong> Under the frozen rule, the layer-17 prompt-time state adds information beyond the
-          behavioural baseline for this instruction, this model, this layer and this distribution. An exploratory
-          check, not part of the confirmatory test, trained a probe on the saved residuals that predicts the key letter
-          at 0.864 held-out accuracy from the instructed prompt and 0.876 from the neutral prompt, against a chance rate
-          of 0.25. The gain may therefore partly reflect key-position information present at prompt time rather than
-          tracking of the instructed objective. This was not tested by ablation. Line 2 does not show an internal detector
-          of objective-following.
+          We steered 3,500 questions at &plusmn;2&sigma; along answer-state and question-state directions at layers
+          13, 17 and 21. All six 95% intervals for the accuracy difference lie between &minus;0.0128 and 0.0219,
+          inside the preset tolerance of &plusmn;0.03 (Fig. 1, panel 2). The interventions were not inert: they
+          changed 30% to 51% of the answers. A larger dose and mean ablation agree. This bounds these directions,
+          layers and doses.
         </p>
 
-        <h2>VI. Line 3: Causal Use of the Readout</h2>
+        <h2>V. An Instructed Objective, and a Control That Failed</h2>
         <p>
-          PRE-CAUSAL-001 tests whether moving the residual stream along the readout directions changes correctness.
-          It used Gemma 3 4B IT on 3,500 NQ-Open rows, layers 13, 17 and 21, answer-state and question-state
-          directions, steering at ±2σ, and a tolerance of 0.03 in precision. The decision rule was fixed before the
-          run: an effect counts only if the interval of D (precision at +2σ minus precision at −2σ) lies outside
-          ±0.03.
+          The model answers four-option questions three times: under two neutral prompts and under an instruction to
+          prefer a wrong option. With 3,305 held-out answers, the layer-17 state at the last <em>prompt</em> token
+          gives a gain of 0.1260 (0.1178 to 0.1339), with AUROC 0.635 to 0.943. The state under a neutral prompt gives
+          0.0789 (0.0713 to 0.0867). An exploratory probe reads the <em>position of the correct option</em> from the
+          same state with accuracy 0.864 against 0.25 by chance.
         </p>
+        <p>
+          <strong>The preregistered control.</strong> A second study projected out the rank-3 subspace of the
+          key-letter probe and required a <em>refitted</em> probe to fall between 0.20 and 0.30 before any gain could
+          be read. The refitted probe reached 0.9415. The verdict is <em>cannot be established</em>.
+        </p>
+
+        <h2>VI. A Second Model, and Erasure Carried to the End</h2>
+        <p>
+          <strong>Preregistered replication.</strong> We repeated the test on Qwen3-4B (layer 18 of 36, thinking
+          disabled, 1,600 questions). All gates passed. With 597 held-out answers, the state gives a gain of
+          &minus;0.0083 (&minus;0.0280 to 0.0107), AUROC 0.756 to 0.752; neutral-prompt state gives &minus;0.0053
+          (&minus;0.0279 to 0.0166). The verdict is <em>not supported</em> (Fig. 5b).
+        </p>
+        <p>
+          <strong>Erasure curve (exploratory).</strong> Not preregistered and changes no verdict. We apply iterative
+          null-space projection (INLP, up to 120 rounds / 360 directions) and closed-form linear erasure (LEACE) to
+          both models (Table III and Fig. 3). On Gemma, INLP stops at 360 directions with the refitted key probe still
+          at 0.479; LEACE drops it to 0.241 (chance) while 77% of the Brier gain remains (0.1020, 0.0924 to 0.1113).
+          On Qwen3-4B, 9 INLP directions bring the probe from 0.719 to 0.260 (LEACE: 0.286), with 830 development rows
+          against 3,738 on Gemma.
+        </p>
+
         <div class="span-all">
           <table>
-            <caption>Table III &mdash; PRE-CAUSAL-001 primary result (D = precision at +2σ minus at −2σ; 95% block-bootstrap interval)</caption>
+            <caption>Table III &mdash; Key-letter erasure (exploratory; gains over output features)</caption>
             <thead>
-              <tr><th>Target</th><th>D</th><th>95% interval</th><th>Class under the rule</th></tr>
+              <tr><th>Model / Method</th><th>Directions</th><th>Refitted key probe</th><th>Brier gain (95% interval)</th></tr>
             </thead>
             <tbody>
-              <tr><td>Layer 13, answer state</td><td>0.0020</td><td>&minus;0.0065 to 0.0107</td><td>negative</td></tr>
-              <tr><td>Layer 13, question state</td><td>0.0037</td><td>&minus;0.0056 to 0.0128</td><td>negative</td></tr>
-              <tr><td>Layer 17, answer state</td><td>0.0020</td><td>&minus;0.0084 to 0.0124</td><td>negative</td></tr>
-              <tr><td>Layer 17, question state</td><td>&minus;0.0034</td><td>&minus;0.0128 to 0.0060</td><td>negative</td></tr>
-              <tr><td>Layer 21, answer state</td><td>0.0134</td><td>0.0049 to 0.0219</td><td>negative (above 0, far below 0.03)</td></tr>
-              <tr><td>Layer 21, question state</td><td>0.0037</td><td>&minus;0.0059 to 0.0134</td><td>negative</td></tr>
+              <tr><td>Gemma 3 4B IT &middot; None</td><td>0</td><td>0.951</td><td>0.1324 (0.1227 to 0.1415)</td></tr>
+              <tr><td>Gemma 3 4B IT &middot; INLP</td><td>360</td><td>0.479</td><td>0.1024 (0.0935 to 0.1116)</td></tr>
+              <tr><td>Gemma 3 4B IT &middot; LEACE</td><td>at most 3</td><td>0.241</td><td>0.1020 (0.0924 to 0.1113)</td></tr>
+              <tr><td>Gemma 3 4B IT &middot; Random</td><td>360</td><td>0.943</td><td>0.1331 (0.1238 to 0.1418)</td></tr>
+              <tr><td>Qwen3-4B &middot; None</td><td>0</td><td>0.719</td><td>&minus;0.0084 (&minus;0.0280 to 0.0106)</td></tr>
+              <tr><td>Qwen3-4B &middot; INLP</td><td>9</td><td>0.260</td><td>&minus;0.0315 (&minus;0.0529 to &minus;0.0119)</td></tr>
+              <tr><td>Qwen3-4B &middot; LEACE</td><td>at most 3</td><td>0.286</td><td>&minus;0.0314 (&minus;0.0533 to &minus;0.0111)</td></tr>
             </tbody>
           </table>
         </div>
-        <p>
-          All six targets are negative: each interval lies inside ±0.03, so the rule reports no effect larger than
-          the tolerance. The control block was not needed. Side-effect and validity checks passed on all six targets,
-          and the author audit of 40 blind answers gave agreement 0.947 and &kappa; = 0.865 with the judge. The
-          steering was not inert: the answer changed in 29% to 51% of rows depending on target and sign. The layer-21
-          answer-state point estimate is above zero but still inside tolerance.
-        </p>
-        <p>
-          The extensions were preregistered in the same family. With a ±4σ dose and with mean ablation, the layer
-          13, 17 and 21 targets on Gemma 3 4B IT were again negative (no effect larger than tolerance). On other
-          models, the results are mixed: Gemma 3 1B IT is inconclusive, Phi-3.5-mini has one negative target
-          (q16, precision difference of 0.0009 with interval &minus;0.0118 to 0.0133 under the cross-model judge) and
-          one inconclusive target (q20, upper bound 0.0316 against tolerance 0.03), and the self-judge gives a
-          judge-validity problem on the same rows. The Phi-3.5-mini results are not a negative for steering in
-          general.
-        </p>
-        <p>
-          <strong>Reading allowed.</strong> Steering the tested readout directions of Gemma 3 4B IT at these layers and
-          doses does not change correctness by 3 points or more in either direction. D cancels symmetric losses by
-          construction; relative to the no-op, descriptive contrasts for some Phi-3.5-mini targets show lower precision
-          for both signs, which the rule does not treat as decision evidence. Other directions, SAE features, combined
-          components and larger doses were not tested.
-        </p>
 
-        <h2>VII. Answer to the Research Question</h2>
-        <p>
-          <strong>Does the inside of the model tell us something about reliability that its outputs do not?</strong>
-          For Gemma 3 4B IT on NQ-Open, yes, in the predictive sense: the layer-17 readout lowers the Brier score by about
-          0.03 over an output-side predictor in two independent samples under two judges. Most of that information is
-          present before the answer is written, and about 0.009 is beyond the question state. On TruthfulQA and PopQA,
-          the rule did not confirm a gain, so the result is not established for those datasets.
-        </p>
-        <p>
-          <strong>Does the model actually use that signal?</strong> Not shown. Along the tested directions, at these
-          layers and doses, steering does not change correctness by 0.03 or more. The predictive signal and the causal
-          test therefore point in different directions. The line 2 result is a predictive gain under an instructed wrong
-          choice, and it may come from key-position information rather than from following the objective.
-        </p>
-        <p>
-          The conclusions are scoped to one model (Gemma 3 4B IT), one layer as the primary readout (17), short
-          factual questions, a same-model judge for most runs, and the directions and doses named above. They are not
-          a general property of language models, not a safety certification, and not a finding about misalignment.
-        </p>
-
-        <h2>VIII. Limitations and Threats to Validity</h2>
-        <ul>
-          <li><strong>Single model and layer.</strong> The main result concerns one model and one residual layer. Other layers, positions, probes and SAE features were not tested as results.</li>
-          <li><strong>Concentration of evidence.</strong> The pooled H1 estimate is about 96% NQ-Open. TruthfulQA and PopQA were inconclusive alone.</li>
-          <li><strong>Question-state overlap.</strong> About 70% of the gain is available from the question state; the increment beyond it is close to the 0.01 threshold.</li>
-          <li><strong>Judge.</strong> Most runs use the model itself as judge (J0) or a cross-model judge (J1), audited on 40 rows per study with wide agreement intervals. Some J0 runs fell above the ambiguity limit, and for Phi-3.5-mini the two judges disagree on the same rows.</li>
-          <li><strong>Key-position confound in line 2.</strong> The readout reads the key letter with high accuracy, so the line 2 gain is not yet evidence about objective-following.</li>
-          <li><strong>No stronger baselines.</strong> The output-side baseline was not compared with consistency-based or semantic-entropy predictors in this report, so the gain over a stronger behavioural baseline is unknown.</li>
-          <li><strong>Predictive, not causal.</strong> Line 1 is predictive. Line 3 is bounded to the tested directions, layers and doses.</li>
-          <li><strong>Post-hoc notes.</strong> An exploratory sensitivity analysis, and a labelling and provenance point on the Stage 0 parser checks, are recorded in the validation files; neither changes a confirmatory verdict.</li>
-        </ul>
-
-        <h2>IX. Status and Conclusions by Line</h2>
         <div class="span-all">
-          <table>
-            <caption>Table IV &mdash; Verdict by line under the preregistered rules</caption>
-            <thead>
-              <tr><th>Line</th><th>Verdict</th><th>Scope</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>1 Reliability</td><td><strong>Supported</strong> (NQ-Open; replicated)</td><td>Gemma 3 4B IT, layer 17, NQ-Open; predictive, not causal; TruthfulQA and PopQA inconclusive.</td></tr>
-              <tr><td>2 Induced objective</td><td><strong>Supported</strong> (Stage 1, frozen rule)</td><td>One instruction, Gemma 3 4B IT, layer 17, NQ-Open four-option items; key-position confound not yet excluded.</td></tr>
-              <tr><td>3 Causality</td><td><strong>Bounded negative</strong></td><td>Gemma 3 4B IT, layers 13, 17, 21, ±2σ and ±4σ, mean ablation; other models mixed.</td></tr>
-            </tbody>
-          </table>
+          <figure>
+            <img src="figures/fig2-key-erasure.svg" alt="INLP and LEACE key erasure curves for Gemma 3 4B IT and Qwen3-4B" />
+            <figcaption>
+              <strong>Fig. 3.</strong> Erasing the key letter from the states of Gemma 3 4B IT (circles) and Qwen3-4B
+              (diamonds). Exploratory. <strong>a.</strong> Refitted key-probe accuracy after INLP and LEACE.
+              <strong>b.</strong> Brier gain with 95% intervals. Horizontal axis is linear to 3 and logarithmic beyond.
+            </figcaption>
+          </figure>
         </div>
 
-        <h2>X. Preprint Status and AI Assistance</h2>
+        <h2>VII. Retrieval-Augmented Answering in Spanish</h2>
         <p>
-          This is a closure preprint of RP-2026-03. It has not been peer-reviewed. The frozen results and their
-          numbers come from the registered validation records of Biprism. The conclusions section was drafted with
-          AI assistance and then reviewed and edited by the author, who is responsible for the content. Future
-          revisions may change the wording; the numbers are tied to the freeze tags and the validation records.
+          Gemma 3 4B IT answered questions on consolidated Spanish laws (BOE) and the Debian administrator&rsquo;s
+          handbook, with source passages withheld in a quarter of cases. Coverage gain at 90% accuracy is 13.2 points
+          (1.7 to 33.2) on laws and 2.5 points (&minus;1.9 to 8.5) on the handbook (rule required &ge;6.6). Verdict:
+          <em>inconclusive</em>.
+        </p>
+        <p>
+          Under a threshold fixed on calibration data (Fig. 4), the black-box model M0 accepted 62.4% at 90.4%
+          accuracy on laws (69.2% at 94.0% on Debian), while the probe model M1 accepted 84.6% at 84.2% accuracy on
+          laws (88.9% at 89.3% on Debian), missing the 90% target. Meanwhile, the small judge model (Phi-3.5-mini)
+          rejected 0 of 517 correct answers (accepting 516, marking 1 ambiguous) and accepted 57 of 149 wrong answers
+          (38%, Fig. 5a), lowering the apparent law gain to 5.8 points (&minus;0.8 to 15.5).
         </p>
 
-        <h2>References</h2>
-        <div class="refs">
-          <ol>
-            <li>
-              A. Medina, &ldquo;Biprism: Mechanistic interpretability for safety assurance in large language models,&rdquo;
-              GitHub Repository, Dec. 2026. [Online]. Available: <a href="https://github.com/ajmedinaf/Biprism">https://github.com/ajmedinaf/Biprism</a>
-            </li>
-            <li>
-              F. Zhang and N. Nanda, &ldquo;Towards best practices of activation patching in language models: Metrics and methods,&rdquo;
-              <em>arXiv preprint</em> arXiv:2309.16042, 2023.
-            </li>
-            <li>
-              T. Bricken et al., &ldquo;Towards monosemanticity: Decomposing language models with dictionary learning,&rdquo;
-              <em>Transformer Circuits Thread</em>, 2023.
-            </li>
-            <li>
-              N. Elhage et al., &ldquo;A mathematical framework for transformer circuits,&rdquo;
-              <em>Transformer Circuits Thread</em>, 2021.
-            </li>
-            <li>
-              A. Medina, &ldquo;Biprism closure report: three research lines (RP-2026-03),&rdquo; Biprism validation records,
-              <code>docs/validation/closure-report.md</code>, Dec. 2026. [Online]. Available:
-              <a href="https://github.com/ajmedinaf/Biprism/blob/main/docs/validation/closure-report.md">docs/validation/closure-report.md</a>
-            </li>
-          </ol>
+        <div class="span-all">
+          <figure>
+            <img src="figures/fig3-rag-operating-points.svg" alt="Risk and coverage operating points in Spanish RAG study" />
+            <figcaption>
+              <strong>Fig. 4.</strong> Risk and coverage in the retrieval study. Filled circles use a calibration-fixed
+              threshold; open diamonds show the protocol&rsquo;s test-set optimal cut; squares accept every answer.
+            </figcaption>
+          </figure>
         </div>
 
-        <div class="doc-note">
-          Research Report RP-2026-03, closure version (preprint; not peer-reviewed). Typeset following
-          <code>latextemplates/ieee-enhanced</code>. All statistics, freeze tags and limitations are transcribed
-          from the registered validation records in the Biprism repository. Conclusions were drafted with AI
-          assistance and reviewed by the author.
+        <div class="span-all">
+          <figure>
+            <img src="figures/fig4-judge-second-model.svg" alt="Judge leniency on wrong answers and Qwen3-4B replication" />
+            <figcaption>
+              <strong>Fig. 5.</strong> <strong>a.</strong> Phi-3.5-mini verdicts on blind-labelled answers.
+              <strong>b.</strong> Instructed-task Brier gain on Gemma 3 4B IT and Qwen3-4B against the 0.01 threshold.
+            </figcaption>
+          </figure>
         </div>
+
+        <h2>VIII. Limitations &amp; Conclusion</h2>
+        <p>
+          One main 4B model, short factual answers, and few layers; no human checked any label or question of the
+          retrieval study; erasure analysis is exploratory. <strong>Use of AI systems:</strong> AI agents wrote much
+          of the code, the retrieval questions and labels, and the draft of this paper, and designed and ran the
+          Qwen3-4B replication at the author&rsquo;s request without human review of its protocol before the freeze.
+        </p>
+        <p>
+          In the settings tested, a linear readout of a small model&rsquo;s state predicts errors that its outputs
+          miss, and that is all a good probe score establishes. We suggest three habits for work on internal monitors:
+          evaluate erasure with a refitted probe, fix the operating threshold before the test set, and publish who
+          labelled the data.
+        </p>
+
+        <p class="doc-note">
+          Reproducibility: protocols, SHA-256 manifests, result JSONs, figure scripts and
+          <code>scripts/check_numbers.py</code> are at
+          <a href="https://github.com/ajmedinaf/Biprism" target="_blank" rel="noopener noreferrer"
+            >github.com/ajmedinaf/Biprism</a
+          >.
+        </p>
       </div>
     </article>
   </body>

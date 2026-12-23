@@ -372,6 +372,15 @@ export default function App() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
+                  <a
+                    href={LINKS.codeguardianRelease}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[40px] items-center gap-1 whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--ink)] active:scale-[0.98]"
+                  >
+                    v2.0.0
+                    <ArrowUpRight size={13} />
+                  </a>
                   <button
                     type="button"
                     onClick={() => setBlueprintOpen(true)}
@@ -635,7 +644,7 @@ export default function App() {
                 </dl>
                 <Reveal className="lg:col-span-7">
                   <Suspense fallback={<div className="min-h-[380px] rounded-md border border-[var(--border)] bg-[var(--surface)]/50" aria-hidden="true" />}>
-                    <InterpretabilityCanvas copy={copy.biprism.resultsPanel} lang={lang} />
+                    <InterpretabilityCanvas copy={copy.biprism.resultsPanel} lang={lang} theme={theme} />
                   </Suspense>
                 </Reveal>
               </div>
@@ -663,7 +672,7 @@ export default function App() {
                   ))}
                 </div>
               </div>
-              <img src="/images/pulse-capacity.webp" srcSet="/images/pulse-capacity-384.webp 384w, /images/pulse-capacity-640.webp 640w, /images/pulse-capacity-960.webp 960w, /images/pulse-capacity.webp 1280w" sizes="(min-width: 1280px) 560px, (min-width: 1024px) 46vw, calc(100vw - 48px)" width="1280" height="720" alt={copy.pulse.alt} loading="lazy" decoding="async" className="h-auto w-full rounded-md border border-[var(--border)]" />
+              <img src="/images/pulse-studio.webp" srcSet="/images/pulse-studio-384.webp 384w, /images/pulse-studio-640.webp 640w, /images/pulse-studio-960.webp 960w, /images/pulse-studio.webp 1280w" sizes="(min-width: 1280px) 560px, (min-width: 1024px) 46vw, calc(100vw - 48px)" width="1280" height="960" alt={copy.pulse.alt} loading="lazy" decoding="async" className="h-auto w-full rounded-md border border-[var(--border)]" />
             </div>
           </Section>
 

@@ -78,27 +78,27 @@ export const PUBLICATIONS = [
     evidenceHref: LINKS.biprismRepro,
     en: {
       date: 'December 2026',
-      type: 'Research report · Closure preprint',
+      type: 'Research preprint · 10 pages',
       title:
-        'Biprism: Internal-State Predictive Gains and Causal Tests in Gemma 3 4B — Closure Report (RP-2026-03)',
+        'What a Linear Readout Knows: Preregistered Tests of Reliability Signals in Small Language Models',
       summary:
-        'Closure report of three research lines: a predictive gain of internal states for answer correctness on NQ-Open that replicates, an instructed-objective readout supported under its frozen rule, and a bounded causal negative. Preprint, not peer-reviewed.',
+        'Preregistered studies across Gemma 3 4B IT, Phi-3.5-mini, Gemma 3 1B IT and Qwen3-4B: internal states improve Brier score over output and sampling baselines (+0.0325 replicated; +0.0521 vs self-consistency/entropy), steering stays within ±0.03, exploratory LEACE removes linear key-letter leakage while preserving 77% of Gemma’s gain, Qwen3-4B fails to replicate (−0.0083), and Spanish RAG transfer is inconclusive under a fixed threshold. Preprint, not peer-reviewed.',
       pdfLabel: 'Read PDF',
-      webLabel: 'Read closure report',
+      webLabel: 'Read paper',
       evidenceLabel: 'Reproducibility protocol',
-      thumbAlt: 'First page preview of the Biprism closure report PDF',
+      thumbAlt: 'First page preview of What a Linear Readout Knows paper PDF',
     },
     es: {
       date: 'Diciembre 2026',
-      type: 'Informe de investigación · Preprint de cierre',
+      type: 'Preprint de investigación · 10 páginas',
       title:
-        'Biprism: Internal-State Predictive Gains and Causal Tests in Gemma 3 4B — Closure Report (RP-2026-03)',
+        'What a Linear Readout Knows: Preregistered Tests of Reliability Signals in Small Language Models',
       summary:
-        'Informe de cierre de tres líneas: una ganancia predictiva de los estados internos para la corrección de respuestas en NQ-Open que se replica, un lector de objetivo instruido apoyado bajo su regla congelada y un negativo causal acotado. Preprint, no revisado por pares.',
+        'Estudios prerregistrados en Gemma 3 4B IT, Phi-3.5-mini, Gemma 3 1B IT y Qwen3-4B: los estados internos mejoran el Brier frente a salida y muestreo (+0,0325 replicado; +0,0521 frente a autoconsistencia/entropía), el steering queda dentro de ±0,03, LEACE exploratorio borra la letra clave lineal manteniendo el 77 % de la ganancia en Gemma, Qwen3-4B no replica (−0,0083) y la transferencia en RAG en español resulta inconclusa con umbral fijo. Preprint, no revisado por pares.',
       pdfLabel: 'Leer PDF',
-      webLabel: 'Leer informe de cierre',
+      webLabel: 'Leer paper',
       evidenceLabel: 'Protocolo de reproducibilidad',
-      thumbAlt: 'Vista previa de la primera página del PDF Biprism',
+      thumbAlt: 'Vista previa de la primera página del PDF What a Linear Readout Knows',
     },
   },
 ];

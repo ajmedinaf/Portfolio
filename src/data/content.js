@@ -2,9 +2,9 @@ export const LINKS = {
   pulse: 'https://github.com/ajmedinaf/Pulse',
   pulseRelease: 'https://github.com/ajmedinaf/Pulse/releases/tag/v1.4.0',
   pulseDocs: 'https://github.com/ajmedinaf/Pulse/blob/v1.4.0/docs/user-guide.md',
-  pulseEvidence: 'https://github.com/ajmedinaf/Pulse/blob/v1.4.0/docs/compute-validation.md',
+  pulseEvidence: 'https://github.com/ajmedinaf/Pulse/blob/v1.4.0/docs/enterprise-test.md',
   biprismStudy:
-    'https://github.com/ajmedinaf/Biprism/blob/main/docs/validation/closure-report.md',
+    'https://github.com/ajmedinaf/Biprism/blob/main/docs/validation/closure-report-2026-12-22.md',
   github: 'https://github.com/ajmedinaf',
   linkedin: 'https://www.linkedin.com/in/ajmedinaf/',
   email: 'mailto:amedinaf.it@gmail.com',
@@ -14,6 +14,7 @@ export const LINKS = {
     'https://www.funiovi.org/empresas/noticias/-/asset_publisher/wBPvnuGZI84p/content/catedra-ind-8',
   thesisRecord: '/docs/Acta-TFG-Alejandro-Medina.pdf',
   codeguardian: 'https://github.com/ajmedinaf/CodeGuardian',
+  codeguardianRelease: 'https://github.com/ajmedinaf/CodeGuardian/releases/tag/v2.0.0',
   codeguardianApache:
     'https://github.com/ajmedinaf/CodeGuardian/blob/main/examples/apache-commons-compress/README.md',
   codeguardianQuickstart:
@@ -91,11 +92,11 @@ export const CONTENT = {
       cards: [
         {
           id: 'codeguardian',
-          status: 'Completed engineering · Open source',
+          status: 'Open source · v2.0.0',
           name: 'CodeGuardian',
           focus: 'Deterministic AI verification',
           summary:
-            'Security code review with deterministic rules and optional AI. You approve every patch, and every change can be undone.',
+            'Security code review with deterministic rules, SARIF import and optional AI. Four-column local review app with standalone executables; you approve every diff.',
           jumpHref: '#codeguardian',
           jumpLabel: 'Read case study',
           repoHref: LINKS.codeguardian,
@@ -103,11 +104,11 @@ export const CONTENT = {
         },
         {
           id: 'biprism',
-          status: 'Independent research · Study complete',
+          status: 'Independent research · Preprint complete',
           name: 'Biprism',
           focus: 'Mechanistic interpretability & AI safety',
           summary:
-            'Independent study testing what LLM activations add to predictions of answer correctness, and whether intervening on those signals changes correctness.',
+            'Preregistered studies across four open models testing what LLM internal states add beyond outputs, causal steering, LEACE erasure and Spanish RAG transfer.',
           jumpHref: '#biprism',
           jumpLabel: 'Explore research',
           repoHref: LINKS.biprism,
@@ -127,7 +128,7 @@ export const CONTENT = {
       ],
     },
     codeguardian: {
-      eyebrow: 'Case study · thesis version (v1.0)',
+      eyebrow: 'Case study · v2.0.0 & thesis audit',
       title: 'CodeGuardian',
       problem:
         'AI-generated patches often compile while introducing behavioral regressions. Unconstrained coding agents also mix detection, file edits, and test execution inside a privileged environment.',
@@ -176,12 +177,18 @@ export const CONTENT = {
         { value: '3 of 4', label: 'Compiling batch patches caught failing JUnit tests' },
         { value: '0', label: 'Host files modified or credentials passed to Docker' },
       ],
-      evidenceTitle: 'Recorded runs on Apache Commons Compress 1.28.0',
+      evidenceTitle: 'Recorded runs on Django & Apache Commons Compress',
       evidenceNote:
-        'Pinned commit 852d9c23. Each row reflects a separate recorded run. Small-sample audits are not generalized into fix rates, and passing tests does not prove semantic correctness.',
+        'Measured on Django (commit bb4be85, 3,054 files) in v2.0.0 and Apache Commons Compress 1.28.0 (commit 852d9c23). Passing tests is evidence, not formal proof of semantic equivalence.',
       evidenceRows: [
         {
-          run: 'Isolated Docker verifier (rc3)',
+          run: 'Django codebase audit (v2.0.0 · 3,054 files)',
+          observation:
+            'First scan in ~9 s (63 MB RAM); incremental accept in 0.6 s. 235 findings (65 in source code); 2 rule fixes applied with 0 new failures across 20,152 Django tests.',
+          takeaway: 'An unsafe MD5-to-SHA-256 rule broke 2 tests and was guarded off.',
+        },
+        {
+          run: 'Isolated Docker verifier (Apache 1.28.0)',
           observation:
             'Baseline and historical java:S9354 patch compiled and ran 4,132 JUnit tests (0 failures, 0 errors, 30 skipped) offline.',
           takeaway: 'End-to-end credential-free proof with an unchanged original checkout.',
@@ -191,12 +198,6 @@ export const CONTENT = {
           observation:
             'Six proposals accepted and four compiled. In post-build JUnit, three of the four compiling patches failed tests and one had no matching test.',
           takeaway: 'Compilation alone misses behavioral regressions.',
-        },
-        {
-          run: 'Fresh Ollama replay (java:S9354)',
-          observation:
-            'Proposed Integer::compare, passed static formatting checks, failed Maven compilation (COMPILE_FAILED), and restored the file byte-for-byte.',
-          takeaway: 'Negative case confirming fail-closed rejection of invalid edits.',
         },
       ],
       tradeoffsTitle: 'Trade-offs and current limits',
@@ -212,41 +213,47 @@ export const CONTENT = {
     pulse: {
       "status": "Open source · v1.4.0",
       "focus": "AI Infrastructure & Performance Engineering",
-      "summary": "Cost, latency and capacity planning for company LLMs, with a native Rust load tester.",
+      "summary": "Cost, latency and capacity planning for company LLMs, with a native Rust load tester and standalone binaries.",
       "jump": "Explore Pulse",
-      "body": "Pulse compares a hosted API with your own GPUs on cost, latency and capacity; run cargo run --release -- studio from the repository. It also load-tests a running inference server. With Ollama running locally, start with pulse gemma3:4b. Add --tui to watch latency and throughput in the terminal, then use capacity or compare to check where the server misses its targets or regresses.",
-      "evidence": "In a paired Gemma 3 4B study on one host, raising GPU client concurrency from 4 to 8 slightly improved short-prompt goodput (7.69 → 7.96 req/s) but reduced it for long prompts (5.09 → 4.46 req/s). This is a workload-specific result, not a universal concurrency recommendation.",
-      "alt": "Pulse terminal showing a capacity study with observed concurrency and latency objectives",
+      "body": "Pulse compares a hosted API with your own GPUs on cost, latency, concurrency and VRAM. Double-click the v1.4.0 binary (or run cargo run --release -- studio) to open the local Pulse Studio across six company scenarios, or use the native Rust load tester (capacity, compare, plan --calibrate) against Ollama and OpenAI-compatible servers.",
+      "evidence": "Tested on a real Qwen2.5 1.5B server (4-core CPU, ticket-classification workload): throughput saturated at 0.5 req/s, steady 0.4 req/s pushed p95 time-to-first-token to 28.8 s against a 3 s target, and a 3M tickets/day peak requires >170 such servers.",
+      "alt": "Pulse Studio dark interface comparing hosted API against owned GPUs on 24-month cost, latency and hardware",
       "docs": "User guide",
-      "study": "Benchmark evidence"
+      "study": "Enterprise load test"
     },
     biprism: {
-      "eyebrow": "Independent research · Study complete",
+      "eyebrow": "Independent research · Preprint & open data",
       "title": "Biprism",
-      "summary": "Three preregistered research lines on whether signals inside a language model help predict correct answers and whether changing those signals changes correctness.",
-      "plainSummary": "Activations improved prediction in the main Gemma 3 4B IT experiment on NQ-Open. Most of the gain was already available from the question state, and it did not transfer reliably across the other models.",
+      "summary": "Preregistered, commit-frozen tests of what linear readouts of LLM internal states add beyond behavior — across correctness prediction, causal steering, key-letter erasure and Spanish RAG transfer.",
+      "plainSummary": "Internal states beat output and sampling baselines on NQ-Open (+0.0325 replicated; +0.0521 over self-consistency and semantic entropy), yet steering stays within ±0.03, Qwen3-4B does not replicate the instructed-task gain (−0.0083), and Spanish RAG transfer is inconclusive under a fixed threshold.",
       "sourceLabel": "Read the closure report",
       "inspectRepo": "Inspect repository",
       "reproLink": "Reproducibility notes",
       "verdicts": [
         [
-          "Prediction",
-          "Supported in the tested Gemma 3 4B IT and NQ-Open setting."
+          "Prediction & sampling baselines",
+          "Supported on Gemma 3 4B IT (+0.0325 replicated; +0.0521 beyond self-consistency and semantic entropy). ~72% is already present before the answer."
         ],
         [
           "Causal intervention",
-          "No effect above the prespecified margin for the tested directions and doses."
+          "Bounded negative: all six ±2σ steering intervals stayed inside the preregistered ±0.03 tolerance despite changing 30%–51% of answers."
         ],
         [
-          "Instructed wrong choice",
-          "A prompt-time signal added predictive information in this setting. It does not show detection of objective following."
+          "Instructed task, LEACE & Qwen3-4B",
+          "Supported on Gemma (+0.1260), not supported on Qwen3-4B (−0.0083). Rank-3 erasure failed its gate (0.9415); exploratory LEACE drops key accuracy to chance (0.241) with 77% of Gemma’s gain remaining."
+        ],
+        [
+          "Spanish RAG & Biprism Audit",
+          "Inconclusive (+13.2 pts BOE laws, +2.5 pts Debian vs 6.6 needed). Under a fixed threshold, only black-box kept 90% accuracy (90.4% vs 84.2%), motivating probe-free Biprism Audit."
         ]
       ],
       "resultsPanel": {
         "title": "Recorded study results",
         "modeAria": "Result view",
         "prediction": "Prediction",
-        "causal": "Interventions",
+        "causal": "Steering",
+        "erasure": "INLP / LEACE",
+        "rag": "RAG transfer",
         "predictContext": "Gemma 3 4B IT · NQ-Open replication · Layer 17 · Brier score (lower is better)",
         "series": [
           "Output only",
@@ -264,6 +271,12 @@ export const CONTENT = {
         "estimate": "Estimate",
         "interval": "95% interval",
         "causalNote": "The result is limited to these directions, layers and doses. It does not show that the effect is zero.",
+        "erasureContext": "Gemma 3 4B IT (n = 2,497) & Qwen3-4B (n = 597) · Exploratory INLP vs LEACE",
+        "erasureAlt": "Two-panel chart showing INLP leaving Gemma key-probe accuracy at 0.479 after 360 directions while LEACE drops it to 0.241 and preserves 77% of Brier gain",
+        "erasureNote": "INLP reaches 360 directions on Gemma with the key still at 0.479. LEACE brings it to 0.241 (chance) while 77% of the Brier gain remains (+0.1020).",
+        "ragContext": "PRE-RAG-001 · Spanish BOE laws (n = 351) & Debian handbook (n = 315)",
+        "ragAlt": "Risk versus coverage operating points on Spanish laws and Debian handbook comparing black-box and probe models under fixed calibration thresholds",
+        "ragNote": "With thresholds fixed on calibration data, black-box kept its 90% accuracy promise (90.4% BOE, 94.0% Debian) while the probe dropped to 84.2% on BOE.",
         "source": "Source and methodology"
       }
     },
@@ -506,11 +519,11 @@ export const CONTENT = {
       cards: [
         {
           id: 'codeguardian',
-          status: 'Ingeniería completada · Open source',
+          status: 'Código abierto · v2.0.0',
           name: 'CodeGuardian',
           focus: 'Verificación determinista de IA',
           summary:
-            'Revisión de seguridad del código con reglas deterministas e IA opcional. Tú apruebas cada parche y cada cambio se puede deshacer.',
+            'Revisión de seguridad del código con reglas deterministas, importación SARIF e IA opcional. Interfaz local de 4 columnas con ejecutables descargables; tú apruebas cada diff.',
           jumpHref: '#codeguardian',
           jumpLabel: 'Leer caso de estudio',
           repoHref: LINKS.codeguardian,
@@ -518,11 +531,11 @@ export const CONTENT = {
         },
         {
           id: 'biprism',
-          status: 'Investigación independiente · Estudio cerrado',
+          status: 'Investigación independiente · Preprint cerrado',
           name: 'Biprism',
           focus: 'Interpretabilidad mecanística y AI safety',
           summary:
-            'Estudio independiente sobre qué aportan las activaciones al predecir aciertos y si intervenir sobre esas señales cambia el resultado.',
+            'Estudios prerregistrados en cuatro modelos abiertos sobre qué aportan las activaciones más allá de la salida, steering causal, borrado LEACE y transferencia en RAG en español.',
           jumpHref: '#biprism',
           jumpLabel: 'Explorar investigación',
           repoHref: LINKS.biprism,
@@ -542,7 +555,7 @@ export const CONTENT = {
       ],
     },
     codeguardian: {
-      eyebrow: 'Caso de estudio · versión del TFG (v1.0)',
+      eyebrow: 'Caso de estudio · v2.0.0 y auditoría del TFG',
       title: 'CodeGuardian',
       problem:
         'Los parches generados por IA suelen compilar mientras introducen regresiones de comportamiento. Además, los agentes sin límites mezclan detección, edición y ejecución en un entorno con privilegios.',
@@ -591,12 +604,18 @@ export const CONTENT = {
         { value: '3 de 4', label: 'Parches compilados bloqueados por fallar tests JUnit' },
         { value: '0', label: 'Archivos modificados o credenciales enviadas a Docker' },
       ],
-      evidenceTitle: 'Ejecuciones registradas en Apache Commons Compress 1.28.0',
+      evidenceTitle: 'Ejecuciones registradas en Django y Apache Commons Compress',
       evidenceNote:
-        'Commit fijado 852d9c23. Cada fila corresponde a una ejecución independiente. Los lotes pequeños no se extrapolan a tasas generales y pasar tests no demuestra corrección semántica.',
+        'Medido sobre Django (commit bb4be85, 3.054 archivos) en v2.0.0 y Apache Commons Compress 1.28.0 (commit 852d9c23). Pasar tests es evidencia empírica, no prueba formal de equivalencia semántica.',
       evidenceRows: [
         {
-          run: 'Verificador Docker aislado (rc3)',
+          run: 'Auditoría sobre Django (v2.0.0 · 3.054 archivos)',
+          observation:
+            'Primer escaneo en ~9 s (63 MB RAM); aceptar un parche en 0,6 s. 235 hallazgos (65 en código fuente); 2 parches por regla aplicados con 0 fallos nuevos en 20.152 tests de Django.',
+          takeaway: 'Una regla insegura de MD5 a SHA-256 rompió 2 tests y se bloqueó.',
+        },
+        {
+          run: 'Verificador Docker aislado (Apache 1.28.0)',
           observation:
             'Baseline y parche histórico java:S9354 compilaron y ejecutaron 4.132 tests JUnit (0 fallos, 0 errores, 30 omitidos) offline.',
           takeaway: 'Prueba reproducible sin credenciales manteniendo intacto el checkout original.',
@@ -606,12 +625,6 @@ export const CONTENT = {
           observation:
             'Seis propuestas aceptadas y cuatro compiladas. En JUnit posterior, tres de los cuatro parches compilados fallaron tests y uno no tenía test asociado.',
           takeaway: 'Compilar no detecta regresiones de comportamiento.',
-        },
-        {
-          run: 'Replay fresco con Ollama (java:S9354)',
-          observation:
-            'Propuso Integer::compare, pasó formato estático, falló la compilación Maven (COMPILE_FAILED) y restauró el archivo byte a byte.',
-          takeaway: 'Caso negativo que confirma bloqueo fail-closed de ediciones inválidas.',
         },
       ],
       tradeoffsTitle: 'Compromisos y límites actuales',
@@ -627,41 +640,47 @@ export const CONTENT = {
     pulse: {
       "status": "Código abierto · v1.4.0",
       "focus": "Infraestructura de IA e ingeniería de rendimiento",
-      "summary": "Planificación de coste, latencia y capacidad para LLM de empresa, con un medidor de carga nativo en Rust.",
+      "summary": "Planificación de coste, latencia y capacidad para LLM de empresa, con medidor de carga en Rust y binarios descargables.",
       "jump": "Ver Pulse",
-      "body": "Pulse compara una API alojada con GPU propias en coste, latencia y capacidad; ejecuta cargo run --release -- studio desde el repositorio. También mide la carga de un servidor de inferencia. Con Ollama en marcha, empieza con pulse gemma3:4b. Añade --tui para ver la latencia y el ritmo de respuestas en la terminal, y usa capacity o compare para detectar cuándo deja de cumplir sus objetivos o pierde rendimiento.",
-      "evidence": "En un estudio emparejado con Gemma 3 4B en un solo equipo, subir la concurrencia de cliente en GPU de 4 a 8 mejoró ligeramente las solicitudes por segundo dentro del objetivo con prompts cortos (7,69 → 7,96), pero las redujo con prompts largos (5,09 → 4,46). El resultado describe esta carga, no una recomendación universal.",
-      "alt": "Terminal de Pulse con un estudio de capacidad, concurrencia observada y objetivos de latencia",
+      "body": "Pulse compara una API alojada con GPU propias en coste, latencia, concurrencia y VRAM. Haz doble clic en el ejecutable v1.4.0 (o ejecuta cargo run --release -- studio) para abrir Pulse Studio en modo oscuro con seis escenarios empresariales, o usa el medidor nativo en Rust (capacity, compare, plan --calibrate) sobre Ollama y servidores compatibles con OpenAI.",
+      "evidence": "Probado en un servidor real con Qwen2.5 1.5B (CPU de 4 núcleos, clasificación de tickets): se satura en 0,5 req/s, mantener 0,4 req/s dispara el p95 del primer token a 28,8 s frente a un objetivo de 3 s, y 3 millones de tickets al día requieren >170 servidores.",
+      "alt": "Interfaz oscura de Pulse Studio comparando API alojada frente a GPU propias en coste a 24 meses, latencia y hardware",
       "docs": "Guía de uso",
-      "study": "Evidencia del benchmark"
+      "study": "Prueba empresarial real"
     },
     biprism: {
-      "eyebrow": "Investigación independiente · Estudio cerrado",
+      "eyebrow": "Investigación independiente · Preprint y datos abiertos",
       "title": "Biprism",
-      "summary": "Tres líneas prerregistradas para comprobar si las señales internas de un modelo ayudan a predecir aciertos y si cambiarlas afecta a la corrección de sus respuestas.",
-      "plainSummary": "Las activaciones mejoraron la predicción en el estudio principal con Gemma 3 4B IT en NQ-Open. La mayor parte de la mejora ya estaba disponible en el estado de la pregunta y no se trasladó de forma fiable a los otros modelos.",
+      "summary": "Estudios prerregistrados y congelados por hash sobre qué aportan las lecturas lineales de los estados internos de un LLM más allá de su salida: predicción, steering causal, borrado de clave y transferencia en RAG en español.",
+      "plainSummary": "Los estados internos superan a los baselines de salida y muestreo en NQ-Open (+0,0325 replicado; +0,0521 sobre autoconsistencia y entropía semántica), pero el steering queda dentro de ±0,03, Qwen3-4B no replica la ganancia de la tarea instruida (−0,0083) y la transferencia en RAG en español queda inconclusa con umbral fijo.",
       "sourceLabel": "Leer el informe de cierre",
       "inspectRepo": "Inspeccionar repositorio",
       "reproLink": "Notas de reproducibilidad",
       "verdicts": [
         [
-          "Predicción",
-          "Resultado respaldado para Gemma 3 4B IT en NQ-Open."
+          "Predicción y baselines de muestreo",
+          "Respaldado en Gemma 3 4B IT (+0,0325 replicado; +0,0521 sobre autoconsistencia y entropía semántica). ~72 % ya está disponible antes de responder."
         ],
         [
           "Intervención causal",
-          "No se detectó un efecto superior al margen fijado en las direcciones y dosis probadas."
+          "Negativo acotado: los seis intervalos de ±2σ quedaron dentro de la tolerancia prerregistrada de ±0,03 pese a cambiar el 30 %–51 % de las respuestas."
         ],
         [
-          "Instrucción de responder mal",
-          "Una señal anterior a la respuesta añadió información predictiva en este caso. No demuestra detección del seguimiento del objetivo."
+          "Tarea instruida, LEACE y Qwen3-4B",
+          "Respaldado en Gemma (+0,1260), no respaldado en Qwen3-4B (−0,0083). El borrado de rango 3 falló su compuerta (0,9415); LEACE exploratorio baja la clave al azar (0,241) conservando el 77 % de la ganancia en Gemma."
+        ],
+        [
+          "RAG en español y Biprism Audit",
+          "Inconcluso (+13,2 pts en leyes BOE, +2,5 pts en Debian frente a 6,6 necesarios). Con umbral fijo solo la caja negra mantuvo el 90 % de acierto (90,4 % frente a 84,2 %), motivando Biprism Audit sin sonda."
         ]
       ],
       "resultsPanel": {
         "title": "Resultados del estudio",
         "modeAria": "Vista de resultados",
         "prediction": "Predicción",
-        "causal": "Intervenciones",
+        "causal": "Steering",
+        "erasure": "INLP / LEACE",
+        "rag": "RAG español",
         "predictContext": "Gemma 3 4B IT · Réplica en NQ-Open · Capa 17 · Brier (menor es mejor)",
         "series": [
           "Solo salida",
@@ -679,6 +698,12 @@ export const CONTENT = {
         "estimate": "Estimación",
         "interval": "Intervalo 95 %",
         "causalNote": "Solo para las direcciones, capas y dosis probadas. No demuestra que el efecto sea cero.",
+        "erasureContext": "Gemma 3 4B IT (n = 2.497) y Qwen3-4B (n = 597) · INLP frente a LEACE (exploratorio)",
+        "erasureAlt": "Gráfica de dos paneles mostrando que INLP deja la sonda de clave de Gemma en 0,479 tras 360 direcciones mientras LEACE la baja a 0,241 y conserva el 77 % de la ganancia de Brier",
+        "erasureNote": "INLP llega a 360 direcciones en Gemma con la clave aún en 0,479. LEACE la lleva a 0,241 (azar) mientras se conserva el 77 % de la ganancia de Brier (+0,1020).",
+        "ragContext": "PRE-RAG-001 · Leyes BOE (n = 351) y Manual de Debian (n = 315)",
+        "ragAlt": "Puntos operativos de riesgo frente a cobertura en leyes españolas y manual de Debian comparando caja negra y sonda bajo umbrales fijos de calibración",
+        "ragNote": "Con umbrales fijados en calibración, la caja negra mantuvo su promesa del 90 % de acierto (90,4 % en BOE, 94,0 % en Debian) mientras la sonda bajó al 84,2 % en BOE.",
         "source": "Fuente y metodología"
       }
     },
