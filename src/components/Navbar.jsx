@@ -79,14 +79,13 @@ export default function Navbar({ copy, lang, setLang, theme, setTheme }) {
       <div className="section-shell flex h-full items-center justify-between">
         <a
           href="#top"
-          aria-label="Alejandro Medina"
           className="inline-flex min-h-[44px] items-center gap-2.5 whitespace-nowrap text-sm font-semibold tracking-tight text-[var(--ink)]"
         >
           <span aria-hidden="true" className="hidden h-7 w-7 items-center justify-center rounded border border-[var(--border-strong)] bg-[var(--surface)] font-mono text-xs font-bold text-[var(--ink)] sm:inline-flex">
             AM
           </span>
           <span className="max-[359px]:hidden">Alejandro Medina</span>
-          <span aria-hidden="true" className="hidden max-[359px]:inline">A. Medina</span>
+          <span className="hidden max-[359px]:inline">A. Medina</span>
         </a>
 
         <nav aria-label={copy.nav.primaryAria} className="hidden items-center gap-7 lg:flex">
