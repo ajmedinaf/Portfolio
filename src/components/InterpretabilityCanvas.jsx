@@ -20,6 +20,7 @@ export default function InterpretabilityCanvas({ copy, lang, theme = 'dark' }) {
   const sourceBase = 'https://github.com/ajmedinaf/Biprism/blob/main/docs/validation/';
   const sourceMap = {
     prediction: sourceBase + 'closure-report-2026-12-22.md',
+    ptrue: sourceBase + 'pre-rel-002-result.md',
     causal: sourceBase + 'closure-report-2026-12-22.md',
     erasure: sourceBase + 'mis5-key-erasure-result.md',
     rag: sourceBase + 'pre-rag-001-result.md',
@@ -32,7 +33,7 @@ export default function InterpretabilityCanvas({ copy, lang, theme = 'dark' }) {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-3">
         <h3 className="text-sm font-semibold text-[var(--ink)]">{copy.title}</h3>
         <div className="inline-flex max-w-full flex-wrap rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5 text-xs" role="group" aria-label={copy.modeAria}>
-          {['prediction', 'causal', 'erasure', 'rag'].map((key) => (
+          {['prediction', 'ptrue', 'causal', 'erasure', 'rag'].map((key) => (
             <button type="button" key={key} aria-pressed={mode === key} aria-controls="biprism-panel"
               onClick={() => setMode(key)}
               className={'min-h-[40px] rounded-full px-3 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)] ' +
@@ -65,6 +66,21 @@ export default function InterpretabilityCanvas({ copy, lang, theme = 'dark' }) {
               {AXIS.map((value, i) => <span key={value} className="absolute" style={{ left: position(value) + '%', transform: 'translateX(' + (i === 0 ? '0%' : i === AXIS.length - 1 ? '-100%' : '-50%') + ')' }}>{format(value, 2)}</span>)}
             </div>
             <p className="mt-4 text-sm leading-relaxed text-[var(--ink-secondary)]"><strong className="font-semibold text-[var(--ink)]">{format(0.0090)} {copy.gain}</strong> {copy.predictNote}</p>
+          </>
+        )}
+        {mode === 'ptrue' && (
+          <>
+            <p className="font-mono text-xs leading-relaxed text-[var(--ink-secondary)]">{copy.ptrueContext}</p>
+            <img
+              src={`/images/biprism-ptrue-${figSuffix}.svg`}
+              alt={copy.ptrueAlt}
+              width="710"
+              height="374"
+              loading="lazy"
+              decoding="async"
+              className="mt-3 block h-auto w-full rounded border border-[var(--border)]"
+            />
+            <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">{copy.ptrueNote}</p>
           </>
         )}
         {mode === 'causal' && (

@@ -64,7 +64,7 @@
       <div class="topbar-inner">
         <a href="/#writing">&larr; Research &amp; technical writing</a>
         <div class="topbar-actions">
-          <a class="topbar-pdf" href="/papers/biprism-causal-interpretability-protocol.pdf">Download PDF (10 pp.)</a>
+          <a class="topbar-pdf" href="/papers/biprism-causal-interpretability-protocol.pdf">Download PDF (12 pp.)</a>
           <a
             href="https://github.com/ajmedinaf/Biprism"
             target="_blank"
@@ -213,10 +213,31 @@
         </div>
 
         <p>
-          <strong>Against sampling baselines.</strong> In a separate study with 1,874 held-out answers, the readout
-          gains 0.0516 (0.0430 to 0.0597) over output features and 0.0521 (0.0438 to 0.0602) over output features plus
-          self-consistency and semantic entropy from five samples.
+          <strong>Against sampling baselines and P(True).</strong> In a separate study with 1,874 held-out answers
+          (PRE-MIS-006), the readout gains 0.0516 (0.0430 to 0.0597) over output features and 0.0521 (0.0438 to 0.0602)
+          over output features plus self-consistency and semantic entropy from five samples. A post-hoc descriptive
+          evaluation adding P(True) on the same 1,874 rows yields a Brier gain of 0.0484 (0.0399 to 0.0566) beyond
+          all black-box signals combined (Brier 0.2120 &rarr; 0.1636, AUROC 0.706 &rarr; 0.831, coverage at 90%
+          accuracy 0.0% &rarr; 14.0%).
         </p>
+        <p>
+          <strong>Judge-free P(True) test on Qwen3-4B (PRE-REL-002).</strong> To test a second model family against
+          P(True) without an LLM judge, we ran 4,320 fresh TriviaQA entity questions on Qwen3-4B using a deterministic
+          alias rule validated blind by the author (119 pilot rows, agreement 0.975, &kappa; = 0.946). With P(True) in
+          the baseline, the internal state adds only 0.0042 (0.0020 to 0.0065), below the 0.01 threshold
+          (<em>not supported</em>); P(True) alone achieves Brier 0.1524 (AUROC 0.859) versus 0.1791 for the internal
+          state alone (Fig. 6).
+        </p>
+
+        <div class="span-all">
+          <figure>
+            <img src="figures/fig5-ptrue.svg" alt="Head-to-head comparison of internal state versus P(True) on Qwen3-4B and Gemma 3 4B IT" />
+            <figcaption>
+              <strong>Fig. 6.</strong> Internal state versus P(True) on Qwen3-4B (TriviaQA, fixed rule, PRE-REL-002)
+              and Gemma 3 4B IT (NQ-Open, judge model, PRE-MIS-006 descriptive).
+            </figcaption>
+          </figure>
+        </div>
         <p>
           <strong>Generality is partial.</strong> With the same judge protocol, Phi-3.5-mini gives 0.0168 (0.0141 to
           0.0195), but its verdict changes with the judge. Gemma 3 1B IT gives 0.0234 (0.0210 to 0.0260) and is
@@ -303,7 +324,10 @@
           accuracy on laws (69.2% at 94.0% on Debian), while the probe model M1 accepted 84.6% at 84.2% accuracy on
           laws (88.9% at 89.3% on Debian), missing the 90% target. Meanwhile, the small judge model (Phi-3.5-mini)
           rejected 0 of 517 correct answers (accepting 516, marking 1 ambiguous) and accepted 57 of 149 wrong answers
-          (38%, Fig. 5a), lowering the apparent law gain to 5.8 points (&minus;0.8 to 15.5).
+          (38%, Fig. 5a), lowering the apparent law gain to 5.8 points (&minus;0.8 to 15.5). A post-hoc blind human
+          audit by the author on 100 rows (50 BOE, 50 Debian) agrees with the blind automatic labels on 97 of 100
+          (&kappa; = 0.935; 97 of 97, &kappa; = 1.000 on non-ambiguous rows) and confirms that Phi accepted 17 of 31
+          human-marked wrong answers (55%, &kappa; = 0.528).
         </p>
 
         <div class="span-all">
@@ -328,10 +352,12 @@
 
         <h2>VIII. Limitations &amp; Conclusion</h2>
         <p>
-          One main 4B model, short factual answers, and few layers; no human checked any label or question of the
-          retrieval study; erasure analysis is exploratory. <strong>Use of AI systems:</strong> AI agents wrote much
-          of the code, the retrieval questions and labels, and the draft of this paper, and designed and ran the
-          Qwen3-4B replication at the author&rsquo;s request without human review of its protocol before the freeze.
+          One main 4B model, short factual answers, and few layers; a Holm multiple-comparisons check across all
+          confirmatory contrasts leaves every main verdict unchanged (only Phi on TruthfulQA drops). The Spanish RAG
+          verdict rests on automatic labels (with 100 of 680 rows audited blind by the author), and erasure analysis
+          is exploratory. <strong>Use of AI systems:</strong> AI agents wrote much of the code, the retrieval
+          questions and labels, and drafts of this paper, and ran the Qwen3-4B instructed-task replication before
+          human review; PRE-REL-002 was approved and pilot-labelled by the author prior to freeze.
         </p>
         <p>
           In the settings tested, a linear readout of a small model&rsquo;s state predicts errors that its outputs

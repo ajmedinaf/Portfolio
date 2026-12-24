@@ -78,11 +78,11 @@ export const PUBLICATIONS = [
     evidenceHref: LINKS.biprismRepro,
     en: {
       date: 'December 2026',
-      type: 'Research preprint · 10 pages',
+      type: 'Research preprint · 12 pages',
       title:
         'What a Linear Readout Knows: Preregistered Tests of Reliability Signals in Small Language Models',
       summary:
-        'Preregistered studies across Gemma 3 4B IT, Phi-3.5-mini, Gemma 3 1B IT and Qwen3-4B: internal states improve Brier score over output and sampling baselines (+0.0325 replicated; +0.0521 vs self-consistency/entropy), steering stays within ±0.03, exploratory LEACE removes linear key-letter leakage while preserving 77% of Gemma’s gain, Qwen3-4B fails to replicate (−0.0083), and Spanish RAG transfer is inconclusive under a fixed threshold. Preprint, not peer-reviewed.',
+        'Preregistered, Holm-corrected studies across Gemma 3 4B IT, Phi-3.5-mini, Gemma 3 1B IT and Qwen3-4B: internal states beat output, sampling and P(True) on Gemma (+0.0484 beyond P(True), AUROC 0.706 → 0.831) yet add only +0.0042 on Qwen3-4B / TriviaQA (4,320 questions, human-validated κ = 0.946), steering stays within ±0.03, exploratory LEACE preserves 77% of Gemma’s instructed-task gain, and Spanish RAG transfer is inconclusive with a 100-row human judge audit (Phi accepts 55% of wrong answers). Preprint, not peer-reviewed.',
       pdfLabel: 'Read PDF',
       webLabel: 'Read paper',
       evidenceLabel: 'Reproducibility protocol',
@@ -90,11 +90,11 @@ export const PUBLICATIONS = [
     },
     es: {
       date: 'Diciembre 2026',
-      type: 'Preprint de investigación · 10 páginas',
+      type: 'Preprint de investigación · 12 páginas',
       title:
         'What a Linear Readout Knows: Preregistered Tests of Reliability Signals in Small Language Models',
       summary:
-        'Estudios prerregistrados en Gemma 3 4B IT, Phi-3.5-mini, Gemma 3 1B IT y Qwen3-4B: los estados internos mejoran el Brier frente a salida y muestreo (+0,0325 replicado; +0,0521 frente a autoconsistencia/entropía), el steering queda dentro de ±0,03, LEACE exploratorio borra la letra clave lineal manteniendo el 77 % de la ganancia en Gemma, Qwen3-4B no replica (−0,0083) y la transferencia en RAG en español resulta inconclusa con umbral fijo. Preprint, no revisado por pares.',
+        'Estudios prerregistrados con corrección de Holm en Gemma 3 4B IT, Phi-3.5-mini, Gemma 3 1B IT y Qwen3-4B: los estados internos baten a salida, muestreo y P(True) en Gemma (+0,0484 sobre P(True), AUROC 0,706 → 0,831) pero solo añaden +0,0042 en Qwen3-4B / TriviaQA (4.320 preguntas, κ = 0,946), el steering queda dentro de ±0,03, LEACE conserva el 77 % de la ganancia en Gemma y el RAG en español resulta inconcluso con auditoría humana de 100 filas (Phi acepta el 55 % de los errores). Preprint, no revisado por pares.',
       pdfLabel: 'Leer PDF',
       webLabel: 'Leer paper',
       evidenceLabel: 'Protocolo de reproducibilidad',

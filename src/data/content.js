@@ -225,14 +225,14 @@ export const CONTENT = {
       "eyebrow": "Independent research · Preprint & open data",
       "title": "Biprism",
       "summary": "Preregistered, commit-frozen tests of what linear readouts of LLM internal states add beyond behavior — across correctness prediction, causal steering, key-letter erasure and Spanish RAG transfer.",
-      "plainSummary": "Internal states beat output and sampling baselines on NQ-Open (+0.0325 replicated; +0.0521 over self-consistency and semantic entropy), yet steering stays within ±0.03, Qwen3-4B does not replicate the instructed-task gain (−0.0083), and Spanish RAG transfer is inconclusive under a fixed threshold.",
+      "plainSummary": "Internal states beat output, sampling and P(True) baselines on Gemma 3 4B IT (+0.0484 beyond P(True), AUROC 0.706 → 0.831), yet add little on Qwen3-4B / TriviaQA (+0.0042, κ = 0.946 human-validated rule), steering stays within ±0.03, and Spanish RAG transfer is inconclusive under a fixed threshold.",
       "sourceLabel": "Read the closure report",
       "inspectRepo": "Inspect repository",
       "reproLink": "Reproducibility notes",
       "verdicts": [
         [
-          "Prediction & sampling baselines",
-          "Supported on Gemma 3 4B IT (+0.0325 replicated; +0.0521 beyond self-consistency and semantic entropy). ~72% is already present before the answer."
+          "Prediction vs P(True) (Gemma vs Qwen)",
+          "Supported on Gemma 3 4B IT (+0.0325 replicated; +0.0521 vs sampling; +0.0484 descriptive beyond P(True), AUROC 0.706 → 0.831). Not supported on Qwen3-4B / TriviaQA (+0.0042 on 4,320 questions, human-validated κ = 0.946)."
         ],
         [
           "Causal intervention",
@@ -243,14 +243,15 @@ export const CONTENT = {
           "Supported on Gemma (+0.1260), not supported on Qwen3-4B (−0.0083). Rank-3 erasure failed its gate (0.9415); exploratory LEACE drops key accuracy to chance (0.241) with 77% of Gemma’s gain remaining."
         ],
         [
-          "Spanish RAG & Biprism Audit",
-          "Inconclusive (+13.2 pts BOE laws, +2.5 pts Debian vs 6.6 needed). Under a fixed threshold, only black-box kept 90% accuracy (90.4% vs 84.2%), motivating probe-free Biprism Audit."
+          "Spanish RAG & human judge audit",
+          "Inconclusive (+13.2 pts BOE, +2.5 pts Debian vs 6.6 needed); only black-box kept 90% accuracy at a fixed threshold (90.4% vs 84.2%). Author blind audit (100 rows): 97/97 (κ = 1.000) vs blind labels; Phi judge accepted 17/31 (55%) wrong answers."
         ]
       ],
       "resultsPanel": {
         "title": "Recorded study results",
         "modeAria": "Result view",
         "prediction": "Prediction",
+        "ptrue": "vs P(True)",
         "causal": "Steering",
         "erasure": "INLP / LEACE",
         "rag": "RAG transfer",
@@ -262,6 +263,9 @@ export const CONTENT = {
         ],
         "gain": "lower Brier",
         "predictNote": "than output + question state. Predictive, not causal.",
+        "ptrueContext": "PRE-REL-002 (Qwen3-4B, TriviaQA, n = 1,745) & PRE-MIS-006 (Gemma 3 4B, NQ-Open, n = 1,874)",
+        "ptrueAlt": "Two-panel comparison showing internal-state Brier gain and AUROC with and without P(True) on Qwen3-4B versus Gemma 3 4B IT",
+        "ptrueNote": "On Qwen3-4B, P(True) alone reaches AUROC 0.859 and the state adds only +0.0042 (not supported). On Gemma 3 4B IT, P(True) alone is 0.648 and the state adds +0.0484 (descriptive).",
         "causalContext": "Gemma 3 4B IT · NQ-Open · Layers 13, 17 and 21 · ±2σ steering",
         "causalLine": "All six 95% intervals stayed inside the preregistered ±0.03 margin.",
         "metric": "Difference in proportion correct, +2σ vs. −2σ.",
@@ -652,14 +656,14 @@ export const CONTENT = {
       "eyebrow": "Investigación independiente · Preprint y datos abiertos",
       "title": "Biprism",
       "summary": "Estudios prerregistrados y congelados por hash sobre qué aportan las lecturas lineales de los estados internos de un LLM más allá de su salida: predicción, steering causal, borrado de clave y transferencia en RAG en español.",
-      "plainSummary": "Los estados internos superan a los baselines de salida y muestreo en NQ-Open (+0,0325 replicado; +0,0521 sobre autoconsistencia y entropía semántica), pero el steering queda dentro de ±0,03, Qwen3-4B no replica la ganancia de la tarea instruida (−0,0083) y la transferencia en RAG en español queda inconclusa con umbral fijo.",
+      "plainSummary": "Los estados internos superan a salida, muestreo y P(True) en Gemma 3 4B IT (+0,0484 sobre P(True), AUROC 0,706 → 0,831), pero añaden muy poco en Qwen3-4B / TriviaQA (+0,0042, regla validada a ciegas κ = 0,946), el steering queda dentro de ±0,03 y el RAG en español queda inconcluso con umbral fijo.",
       "sourceLabel": "Leer el informe de cierre",
       "inspectRepo": "Inspeccionar repositorio",
       "reproLink": "Notas de reproducibilidad",
       "verdicts": [
         [
-          "Predicción y baselines de muestreo",
-          "Respaldado en Gemma 3 4B IT (+0,0325 replicado; +0,0521 sobre autoconsistencia y entropía semántica). ~72 % ya está disponible antes de responder."
+          "Predicción frente a P(True) (Gemma vs Qwen)",
+          "Respaldado en Gemma 3 4B IT (+0,0325 replicado; +0,0521 frente a muestreo; +0,0484 descriptivo sobre P(True), AUROC 0,706 → 0,831). No respaldado en Qwen3-4B / TriviaQA (+0,0042 en 4.320 preguntas, regla humana κ = 0,946)."
         ],
         [
           "Intervención causal",
@@ -670,14 +674,15 @@ export const CONTENT = {
           "Respaldado en Gemma (+0,1260), no respaldado en Qwen3-4B (−0,0083). El borrado de rango 3 falló su compuerta (0,9415); LEACE exploratorio baja la clave al azar (0,241) conservando el 77 % de la ganancia en Gemma."
         ],
         [
-          "RAG en español y Biprism Audit",
-          "Inconcluso (+13,2 pts en leyes BOE, +2,5 pts en Debian frente a 6,6 necesarios). Con umbral fijo solo la caja negra mantuvo el 90 % de acierto (90,4 % frente a 84,2 %), motivando Biprism Audit sin sonda."
+          "RAG en español y auditoría humana del juez",
+          "Inconcluso (+13,2 pts BOE, +2,5 pts Debian frente a 6,6 necesarios); con umbral fijo solo la caja negra mantuvo el 90 % (90,4 % vs 84,2 %). Auditoría humana a ciegas (100 filas): 97/97 (κ = 1,000); el juez Phi aceptó 17/31 (55 %) respuestas erróneas."
         ]
       ],
       "resultsPanel": {
         "title": "Resultados del estudio",
         "modeAria": "Vista de resultados",
         "prediction": "Predicción",
+        "ptrue": "vs P(True)",
         "causal": "Steering",
         "erasure": "INLP / LEACE",
         "rag": "RAG español",
@@ -689,6 +694,9 @@ export const CONTENT = {
         ],
         "gain": "menos en Brier",
         "predictNote": "que salida + estado de la pregunta. Resultado predictivo, no causal.",
+        "ptrueContext": "PRE-REL-002 (Qwen3-4B, TriviaQA, n = 1.745) y PRE-MIS-006 (Gemma 3 4B, NQ-Open, n = 1.874)",
+        "ptrueAlt": "Comparación de dos paneles mostrando la ganancia de Brier y el AUROC del estado interno con y sin P(True) en Qwen3-4B frente a Gemma 3 4B IT",
+        "ptrueNote": "En Qwen3-4B, P(True) solo alcanza AUROC 0,859 y el estado añade solo +0,0042 (no respaldado). En Gemma 3 4B IT, P(True) solo da 0,648 y el estado añade +0,0484 (descriptivo).",
         "causalContext": "Gemma 3 4B IT · NQ-Open · Capas 13, 17 y 21 · Intervención de ±2σ",
         "causalLine": "Los seis intervalos del 95 % quedaron dentro del margen prerregistrado de ±0,03.",
         "metric": "Diferencia en la proporción de aciertos: +2σ frente a −2σ.",
